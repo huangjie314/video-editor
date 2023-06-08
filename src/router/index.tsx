@@ -1,10 +1,7 @@
 import React from 'react'
 import { Navigate, useRoutes } from 'react-router-dom'
 import { RouteObject, AuthMenu } from './types'
-import AllRouters from './routers'
-import Page403 from 'src/view/403/index'
-import Page404 from 'src/view/404/index'
-import Home from "src/view/home/index"
+import routes from './routes'
 
 interface SideItem {
 	title?: string,
@@ -16,23 +13,6 @@ interface SideMenu {
 	list: SideItem[],
 }
 
-// 全局路由配置
-const routers: RouteObject[] = [
-	{
-		path: '/',
-		element: <Home />,
-	},
-	{
-		path: '/403',
-		element: <Page403 />
-	},
-	{
-		path: '*',
-		element: <Page404 />
-	},
-	...AllRouters
-]
-
 // 需要隐藏菜单等模块的页面
 export const hideLayoutPaths: string[] = [
 	'/403',
@@ -41,8 +21,8 @@ export const hideLayoutPaths: string[] = [
 
 export const getMenuList = (): AuthMenu[] => {
 	const menuList: AuthMenu[] = []
-	for (let i = 0; i < AllRouters.length; i++) {
-		const routerItem = AllRouters[i]
+	for (let i = 0; i < routes.length; i++) {
+		const routerItem = routes[i]
 		if (routerItem.meta) {
 			const { title, key = "", path = "", icon = "" } = routerItem.meta
 			let menuItem: AuthMenu = {
@@ -66,9 +46,4 @@ export const getMenuList = (): AuthMenu[] => {
 	return menuList
 }
 
-// 程序入口router配置
-const Router = () => {
-	return useRoutes(routers)
-}
-
-export default Router
+export default () => useRoutes(routes)

@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import commonjs from '@rollup/plugin-commonjs';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -10,7 +11,7 @@ export default defineConfig({
 		port: 8888,
 		open: false
 	},
-	plugins: [react()],
+	plugins: [react(), commonjs()],
 	resolve: {
 		alias: {
 			// src: resolveApp('src'),

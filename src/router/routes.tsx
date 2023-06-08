@@ -1,8 +1,9 @@
 import { RouteObject } from './types'
 import lazyLoad from './lazyLoad'
-import React from 'react'
+import Home from 'src/view/home/index'
+import Page404 from 'src/view/404/index'
 
-const routers: RouteObject[] = [
+const routes: RouteObject[] = [
 	{
 		path: '/workSpace',
 		element: lazyLoad(() => import('src/view/home/index')),
@@ -26,6 +27,23 @@ const routers: RouteObject[] = [
 			}
 		]
 	},
+	{
+		path: '/',
+		element: <Home />,
+		children: [{
+			path: 'login',
+			element: lazyLoad(() => import('src/view/login/index'))
+		},
+		{
+			path: 'register',
+			element: lazyLoad(() => import('src/view/register/index'))
+		}
+		]
+	},
+	{
+		path: '/403',
+		element: <Page404 />
+	},
 ]
 
-export default routers
+export default routes
