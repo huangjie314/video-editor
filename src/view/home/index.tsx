@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom'
 import { Button } from 'antd'
 // import Header from "src/components/header"
 import Side from "src/components/side";
-import { useOutlet, useNavigate  } from 'react-router-dom'; 
+import { Outlet, useNavigate  } from 'react-router-dom'; 
 import { Layout, Menu } from 'antd';
 import type { MenuProps } from 'antd';
 
@@ -49,11 +49,10 @@ function getItem(
 }
 
 const items: MenuProps['items'] = [
-  getItem('Group', 'grp', null, [getItem('login', 'login'), getItem('register', 'register')], 'group'),
+  getItem('Group', 'grp', null, [getItem('login', 'login'), getItem('register', 'register'), getItem('video', 'video')], 'group'),
 ];
 
 const Component: React.FC = () => {
-  const outlet = useOutlet();
   const navigate = useNavigate(); 
   const onClick: MenuProps['onClick'] = (e) => {
     console.log('click ', e);
@@ -74,7 +73,7 @@ const Component: React.FC = () => {
             />
         </Sider>
         <Content style={contentStyle}>
-          {outlet}
+          <Outlet />
         </Content>
       </Layout>
     </Layout>

@@ -37,6 +37,10 @@ const routes: RouteObject[] = [
 		{
 			path: 'register',
 			element: lazyLoad(() => import('src/view/register/index'))
+		},
+		{
+			path: 'video',
+			element: lazyLoad(() => import('src/view/video/index'))
 		}
 		]
 	},
