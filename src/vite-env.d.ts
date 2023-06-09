@@ -16,6 +16,7 @@ interface ImportMeta {
 interface Window {
   ssoclient: any
   T8TSSO: any
+  createjs: any
 }
 
 interface LooseObject {
