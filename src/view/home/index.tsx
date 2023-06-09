@@ -1,5 +1,5 @@
 import React from "react";
-import "./index.less";
+import styles from "./index.module.less";
 import { Outlet } from "react-router-dom";
 import { Layout } from "antd";
 import Header from "./header/index";
@@ -14,8 +14,6 @@ const headerStyle: React.CSSProperties = {
   backgroundColor: "#7dbcea",
 };
 
-const contentStyle: React.CSSProperties = {};
-
 const siderStyle: React.CSSProperties = {
   textAlign: "center",
   lineHeight: "120px",
@@ -25,16 +23,21 @@ const siderStyle: React.CSSProperties = {
 
 const Component: React.FC = () => {
   return (
-    <Layout>
+    <Layout style={{ height: "100vh" }}>
       <Layout.Header style={headerStyle}>
         <Header />
       </Layout.Header>
-      <Layout hasSider>
+      <Layout hasSider style={{ height: "100%" }}>
         <Layout.Sider style={siderStyle}>
           <Slider />
         </Layout.Sider>
-        <Layout.Content style={contentStyle}>
-          <Outlet />
+        <Layout.Content className={styles.layoutContent}>
+          <div className={styles.materialSection}>
+            <Outlet />
+          </div>
+          <div className={styles.previewSection}>
+            <div className={styles.bottomSection}></div>
+          </div>
         </Layout.Content>
       </Layout>
     </Layout>
