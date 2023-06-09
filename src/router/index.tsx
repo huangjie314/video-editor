@@ -1,17 +1,6 @@
-import React from 'react'
-import { Navigate, useRoutes } from 'react-router-dom'
-import { RouteObject, AuthMenu } from './types'
+import {  useRoutes } from 'react-router-dom'
+import {  AuthMenu } from './types'
 import routes from './routes'
-
-interface SideItem {
-	title?: string,
-	path?: string,
-	icon?: string,
-}
-interface SideMenu {
-	meta: SideItem,
-	list: SideItem[],
-}
 
 // 需要隐藏菜单等模块的页面
 export const hideLayoutPaths: string[] = [
@@ -24,8 +13,8 @@ export const getMenuList = (): AuthMenu[] => {
 	for (let i = 0; i < routes.length; i++) {
 		const routerItem = routes[i]
 		if (routerItem.meta) {
-			const { title, key = "", path = "", icon = "" } = routerItem.meta
-			let menuItem: AuthMenu = {
+			const { title, key = '', path = '', icon = '' } = routerItem.meta
+			const menuItem: AuthMenu = {
 				title,
 				key,
 				path,
@@ -33,11 +22,11 @@ export const getMenuList = (): AuthMenu[] => {
 			}
 
 			routerItem?.children?.map(item => {
-				let menuChild: AuthMenu = {
-					title: item.meta?.title || "",
-					key: item.meta?.key || "",
-					path: item.meta?.path || "",
-					icon: item.meta?.icon || "",
+				const menuChild: AuthMenu = {
+					title: item.meta?.title || '',
+					key: item.meta?.key || '',
+					path: item.meta?.path || '',
+					icon: item.meta?.icon || ''
 				}
 				menuItem.children?.push(menuChild)
 			})

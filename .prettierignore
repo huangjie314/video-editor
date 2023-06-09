@@ -1,0 +1,10 @@
+!**/.eslintrc*
+node_modules
+build
+.vscode
+*.svg
+*.ico
+.gitignore
+*.md
+*.log
+*.lock

@@ -8,7 +8,9 @@
     "test": "vite --mode test",
     "start": "vite --mode production",
     "build-test": "tsc && vite build --mode test",
-    "build-prod": "tsc && vite build --mode production"
+    "build-prod": "tsc && vite build --mode production",
+    "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "prepare": "husky install"
   },
   "dependencies": {
     "@ant-design/icons": "^4.7.0",
@@ -32,11 +34,21 @@
     "@typescript-eslint/eslint-plugin": "^5.31.0",
     "@typescript-eslint/parser": "^5.31.0",
     "@vitejs/plugin-react": "^2.0.0",
-    "eslint": "^8.20.0",
-    "eslint-plugin-react": "^7.30.1",
+    "eslint": "^8.42.0",
+    "eslint-config-prettier": "^8.8.0",
+    "eslint-plugin-prettier": "^4.2.1",
+    "eslint-plugin-react": "^7.32.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "husky": "^8.0.3",
     "less": "^4.1.3",
     "less-loader": "^11.0.0",
+    "prettier": "^2.8.8",
     "typescript": "^4.6.4",
     "vite": "^4.3.9"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,tsx,js}": [
+      "eslint --fix"
+    ]
   }
 }
