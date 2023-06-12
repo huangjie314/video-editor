@@ -2,15 +2,25 @@
 
 declare module '*.tsx' {
   import React from 'react'
-  const functionComponent: React.FunctionComponent<P>
+  const functionComponent: React.FunctionComponent
   export default functionComponent
 }
 
 declare module 'js-cookie'
 declare module 'lodash'
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv
+declare module '@to8to/signature' {
+  export interface ISignatureParams {
+    phone?: string,
+    phoneId?: string
+  }
+  export interface ISignatureResult {
+    sign: string
+    version: string
+    timestamp: number
+  }
+  export default class Signature {
+    createSign(p: ISignatureParams): ISignatureResult
+  }
 }
 
 interface Window {

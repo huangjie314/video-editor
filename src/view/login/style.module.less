@@ -1,0 +1,27 @@
+.loginTab {
+  background: rgba(26,28,26,0.90);
+  border-radius: 8px;
+  width: 620px;
+  height: 477px;
+  color: #FFFFFF;
+  padding: 50px 100px;
+  position: absolute;
+  bottom: 20%;
+  right: 100px;
+}
+.loginTab :global {
+  .input-item, .login-btn {
+    height: 60px;
+  }
+  .login-btn {
+    margin-top: 25px;
+  }
+  .verify-code-text {
+    user-select: none;
+    cursor: pointer;
+    color: #3A8EF0;
+  }
+  .counter-text {
+    pointer-events: none;
+  }
+}

@@ -1,48 +1,37 @@
-import useData, { Context } from "src/hooks/useData";
-import { useContext } from "react";
+import React from "react";
+import styles from "./style.module.less";
+import { Tabs } from "antd";
+import type { TabsProps } from "antd";
+import PwdLogin from "./pwd-login";
+import MsgLogin from "./msg-login";
 
-function A() {
-  const { state, setState } = useContext(Context);
-  console.log("A", state);
-  const handleClickX = () => {
-    setState({ x: state.x + 1, y: state.y });
-  };
-  return (
-    <>
-      <h1>A</h1>
-      <div onClick={handleClickX}>x: {state.x}</div>
-      <div>y: {state.y}</div>
-    </>
-  );
-}
+const onChange = (key: string) => {
+  console.log(key);
+};
 
-function B() {
-  const { state, setState } = useContext(Context);
-  console.log("B", state);
-  const handleClickX = () => {
-    setState({ x: state.x + 1, y: state.y });
-  };
-  return (
-    <>
-      <h1>B</h1>
-      <div onClick={handleClickX}>x: {state.x}</div>
-      <div>y: {state.y}</div>
-    </>
-  );
-}
+const items = [
+  {
+    key: "1",
+    label: `密码登录`,
+    children: <PwdLogin />,
+  },
+  {
+    key: "2",
+    label: `短信登录`,
+    children: <MsgLogin />,
+  },
+];
 
-export default function Login() {
-  const [state, setState] = useData();
-  console.log(state);
-  return (
-    <Context.Provider value={{ state, setState }}>
-      <h1>login</h1>
-      <div>
-        <A />
-      </div>
-      <div>
-        <B />
-      </div>
-    </Context.Provider>
-  );
-}
+const Login: React.FC<TabsProps> = () => (
+  <Tabs
+    centered
+    tabBarGutter={180}
+    size="large"
+    className={styles.loginTab}
+    defaultActiveKey="2"
+    items={items}
+    onChange={onChange}
+  />
+);
+
+export default Login;

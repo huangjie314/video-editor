@@ -16,7 +16,7 @@ const config: Config = {
 	userName: 't8t-video-username',
 	userId: 't8t-video-userid',
 	appName: 't8t-videoxcx',
-	serviceUrl: '',
+	serviceUrl: 'https://apigw.to8to.com/cgi',
 	accountRole: ''
 }
 
@@ -26,7 +26,7 @@ if (import.meta.env.MODE === 'development') {
 	config.userName = 't8t-video-username-dev'
 	config.userId = 't8t-video-userid-dev'
 	config.appName = 't8t-videoxcx-dev'
-	config.serviceUrl = ''
+	config.serviceUrl = 'https://apigw.to8to.com/cgi'
 }
 
 if (import.meta.env.MODE === 'test') {

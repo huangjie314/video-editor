@@ -1,7 +1,6 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import './assets/base.less'
-import 'antd/dist/antd.less'
 import App from './App'
 import checkLogin from 'src/utils/checkLogin'
 import Config from 'src/config/config'

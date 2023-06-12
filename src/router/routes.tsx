@@ -1,9 +1,9 @@
-import React from "react";
 import { RouteObject } from "./types";
 import lazyLoad from "./lazyLoad";
 import Home from "src/view/home/index";
 import Page404 from "src/view/404/index";
 import Page403 from "src/view/403/index";
+import Login from 'src/view/login';
 
 const routes: RouteObject[] = [
   {
@@ -30,13 +30,17 @@ const routes: RouteObject[] = [
     ],
   },
   {
+    path: '/login', 
+    element: <Login />,
+  },  
+  {
+    path: '/editor',
+    element: <Home/>
+  },
+  {
     path: "/",
     element: <Home />,
     children: [
-      {
-        path: "login",
-        element: lazyLoad(() => import("src/view/login/index")),
-      },
       {
         path: "register",
         element: lazyLoad(() => import("src/view/register/index")),
