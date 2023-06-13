@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCountDown } from "ahooks";
-import { sendVerifyCodeRequest, sendGraphCodeRequest } from "src/utils/login";
+import { sendVerifyCodeRequest, sendGraphCodeRequest } from "utils/login";
 
 export default function useVerifyCode(targetCountNum: number) {
   const [countNum, setCountNum] = useState(0);

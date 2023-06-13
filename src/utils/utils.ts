@@ -77,3 +77,7 @@ export const loadScript = (url: string) => {
 export const frameToTime = (frame: number, frameCount: number) => {
   return frame / frameCount;
 };
+
+export const classNames = (classNameList: Array<string | null>): string => {
+  return classNameList.join(" ");
+};

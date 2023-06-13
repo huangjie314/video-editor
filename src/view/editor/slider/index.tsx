@@ -2,6 +2,8 @@ import styles from "./style.module.less";
 import DigitalHuman from "../digital-human";
 import BgEdit from "../bg-edit";
 import React from "react";
+import {useState} from 'react';
+import { classNames } from 'utils/utils';
 
 export type TMenuItem = {
   key: string;
@@ -42,7 +44,10 @@ type TSliderProps = {
 };
 
 const Slider: React.FC<TSliderProps> = props => {
+  const [activeKey, setActiveKey] = useState<string>()
+
   const onClick = (item: TMenuItem) => {
+    setActiveKey(item.key)
     props.onClickSliderItem(item);
   };
 
@@ -52,7 +57,7 @@ const Slider: React.FC<TSliderProps> = props => {
         {items.map(item => {
           return (
             <li
-              className={[styles.menu__item, styles["is--active"]].join(" ")}
+              className={classNames([styles.menu__item, activeKey === item.key ? styles["is--active"] : null])}
               key={item.key}
               onClick={() => onClick(item)}
             >

@@ -1,4 +1,4 @@
-import http from 'src/utils/http'
+import http from 'utils/http'
 import type { CommonResult, ListResult } from 'src/types/apiCommonType'
 
 // // 检查账号信息，有就没返回，没有就先创建再返回

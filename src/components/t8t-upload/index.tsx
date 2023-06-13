@@ -22,7 +22,11 @@ const beforeUpload = (file: RcFile) => {
   return isJpgOrPng && isLt2M;
 };
 
-const T8tUplod: React.FC = () => {
+type TT8tUploadProps = {
+  className: string;
+};
+
+const T8tUplod: React.FC<TT8tUploadProps> = props => {
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>();
 
@@ -42,8 +46,11 @@ const T8tUplod: React.FC = () => {
 
   const uploadButton = (
     <div>
-      {loading ? <LoadingOutlined /> : <PlusOutlined />}
-      <div style={{ marginTop: 8 }}>Upload</div>
+      {loading ? (
+        <LoadingOutlined style={{ fontSize: "40px" }} />
+      ) : (
+        <PlusOutlined style={{ fontSize: "40px" }} />
+      )}
     </div>
   );
 
@@ -52,7 +59,7 @@ const T8tUplod: React.FC = () => {
       <Upload
         name="avatar"
         listType="picture-card"
-        className="avatar-uploader"
+        className={`avatar-uploader ${props.className}`}
         showUploadList={false}
         action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
         beforeUpload={beforeUpload}
