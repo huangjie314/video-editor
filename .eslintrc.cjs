@@ -62,7 +62,7 @@ module.exports = {
 	// 	'react/jsx-one-expression-per-line': 'off',
 	// 	'import/no-named-as-default': 0,
 	// 	'import/no-named-as-default-member': 0,
-	// 	'@typescript-eslint/no-explicit-any': ['off'],
+		'@typescript-eslint/no-explicit-any': ['off'],
 	// 	'no-async-promise-executor' : 'off',
 	// 	'no-misleading-character-class' : 'off',	
 		'no-useless-catch' : 'off',
