@@ -15,7 +15,7 @@ const config: Config = {
   ticketName: "t8t-video-ticket",
   userName: "t8t-video-username",
   userId: "t8t-video-userid",
-  appName: "t8t-vh-pc",
+  appName: 'to8to-pc', //"t8t-vh-pc",
   serviceUrl: "https://apigw.to8to.com/cgi",
   accountRole: "",
 };

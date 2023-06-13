@@ -1,5 +1,7 @@
 .menu {
-  background: #333533;
+  height: 100%;
+  background: @panel-color;
+  position: relative;
 }
 .menu__item {
   font-size: 12px;
@@ -18,14 +20,17 @@
     border-radius: 4px;
     color: #3A8EF0;
   }
+  .menu__sprite {
+    width: 24px;
+    height: 24px;
+    background-size: cover;
+    background-repeat: no-repeat;
+    margin-bottom: 6px;
+  }
+  .menu__text {}
 }
-.menu__sprite {
-  width: 24px;
-  height: 24px;
-  background-size: cover;
-  background-repeat: no-repeat;
-  margin-bottom: 6px;
-}
-.menu__text {
-
+.my {
+  position: absolute;
+  bottom: 0;
+  left: 0;
 }

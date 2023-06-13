@@ -658,6 +658,11 @@
     estree-walker "^2.0.2"
     picomatch "^2.3.1"
 
+"@to8to/oss-uploader@^2.0.3":
+  version "2.0.3"
+  resolved "http://npm.package.we.com/@to8to%2foss-uploader/-/oss-uploader-2.0.3.tgz#c520f06839af244fc311e330c4fdd4a65a70ab20"
+  integrity sha512-CnP5nD9gVvKBT4avZV+8jJ2ZY8pmcBl+xIH3iwaroYRb8NRHhswOzEMRRB37yvx+cr/2CGxOLvk+XLXAJbiJOQ==
+
 "@to8to/signature@^1.0.4":
   version "1.0.4"
   resolved "http://npm.package.we.com/@to8to%2fsignature/-/signature-1.0.4.tgz#26e839508104e5b5a7b497ec16dfdfe88a095344"

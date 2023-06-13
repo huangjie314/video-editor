@@ -15,7 +15,8 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'src': fileURLToPath(new URL('./src', import.meta.url)),
-			'utils': fileURLToPath(new URL('./src/utils', import.meta.url))
+			'utils': fileURLToPath(new URL('./src/utils', import.meta.url)),
+			'config': fileURLToPath(new URL('./src/config', import.meta.url))
 		}
 	},
 	css: {

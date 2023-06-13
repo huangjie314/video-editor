@@ -38,11 +38,11 @@ function useGraphCode() {
   const refreshGraphCode = () => {
     sendGraphCodeRequest().then(res => {
       if (res.img) {
-        setGraphCode({
-          ...graphCode,
+        setGraphCode(prevState => ({
+          ...prevState,
           verifyKey: res.verifyKey,
           img: res.img,
-        });
+        }));
       }
     });
   };
