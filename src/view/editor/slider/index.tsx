@@ -2,36 +2,44 @@ import styles from "./style.module.less";
 import DigitalHuman from "../digital-human";
 import BgEdit from "../bg-edit";
 import React from "react";
+import { useState } from "react";
+import { classNames } from "utils/utils";
+import { useMount } from "ahooks";
 
 export type TMenuItem = {
   key: string;
   icon: string;
+  activeIcon: string;
   label: string;
   element: React.ReactNode;
 };
 
 const items: TMenuItem[] = [
   {
-    key: "digital-human",
-    icon: new URL("src/assets/image/icon-digital-man.png", import.meta.url).href,
+    key: "digitalHuman",
+    icon: new URL("src/assets/image/icon-digitalman.png", import.meta.url).href,
+    activeIcon: new URL("src/assets/image/icon-digitalman-active.png", import.meta.url).href,
     label: "数字人编辑",
     element: <DigitalHuman />,
   },
   {
-    key: "bg",
+    key: "bgEdit",
     icon: new URL("src/assets/image/icon-bg.png", import.meta.url).href,
+    activeIcon: new URL("src/assets/image/icon-bg-active.png", import.meta.url).href,
     label: "背景编辑",
     element: <BgEdit />,
   },
   {
-    key: "music",
+    key: "musicEdit",
     icon: new URL("src/assets/image/icon-music.png", import.meta.url).href,
+    activeIcon: new URL("src/assets/image/icon-music-active.png", import.meta.url).href,
     label: "音乐编辑",
     element: <BgEdit />,
   },
   {
     key: "my",
     icon: new URL("src/assets/image/icon-my.png", import.meta.url).href,
+    activeIcon: new URL("src/assets/image/icon-my-active.png", import.meta.url).href,
     label: "我的",
     element: <BgEdit />,
   },
@@ -42,7 +50,14 @@ type TSliderProps = {
 };
 
 const Slider: React.FC<TSliderProps> = props => {
+  const [activeKey, setActiveKey] = useState<string>(items[0].key);
+
+  useMount(() => {
+    props.onClickSliderItem(items.find(item => item.key === activeKey)!);
+  });
+
   const onClick = (item: TMenuItem) => {
+    setActiveKey(item.key);
     props.onClickSliderItem(item);
   };
 
@@ -52,13 +67,19 @@ const Slider: React.FC<TSliderProps> = props => {
         {items.map(item => {
           return (
             <li
-              className={[styles.menu__item, styles["is--active"]].join(" ")}
+              className={classNames([
+                styles.menu__item,
+                styles[item.key],
+                activeKey === item.key ? styles["is--active"] : null,
+              ])}
               key={item.key}
               onClick={() => onClick(item)}
             >
               <div
                 className={styles.menu__sprite}
-                style={{ backgroundImage: `url(${item.icon}` }}
+                style={{
+                  backgroundImage: `url(${item[activeKey === item.key ? "activeIcon" : "icon"]}`,
+                }}
               ></div>
               <span className={styles.menu__text}>{item.label}</span>
             </li>

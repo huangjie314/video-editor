@@ -1,7 +1,5 @@
 .content__layout {
   height: '100%';
-  // border: 1px solid blue;
-  // display: flex;
   grid-template-columns: max(33.0418vw, 312px) auto;
   grid-template-rows: max(78vh, 684px) auto;
   display: grid;
@@ -9,10 +7,10 @@
   height: 100%;
   .material__area {
     height: 100%;
-    // flex: 0 1 400px;
-    padding: 18px;
     grid-row-start: 1;
     grid-row-end: 3;
+    background: @panel-color;
+    margin-right: 4px;
   }
   .preview__area {
     // display: flex;
@@ -23,7 +21,5 @@
     width: 100%;
     // border: 5px solid blue;
     grid-column-start: auto;
-    // grid-row-start: 2;
-    // grid-row-end: 3;
   }
 }

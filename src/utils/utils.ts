@@ -105,3 +105,7 @@ export const timeActuate = (time: string, speed: number): string => {
   const currentMin = tempSecond >= 60 ? parseInt(timer[0]) + 1 : parseInt(timer[0]);
   return fillInZero(currentMin) + ":" + fillInZero(currentSecond) + ":" + fillInZero(currentFrame);
 };
+
+export const classNames = (classNameList: Array<string | null>): string => {
+  return classNameList.join(" ");
+};

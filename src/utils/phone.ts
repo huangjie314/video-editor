@@ -1,5 +1,5 @@
 //@ts-ignore
-import RSAUtilszb from "src/utils/to8torsaszb";
+import RSAUtilszb from "utils/to8torsaszb";
 import Signature, { ISignatureResult, ISignatureParams } from "@to8to/signature";
 
 const signature = new Signature();

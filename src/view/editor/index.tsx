@@ -10,6 +10,7 @@ import Video from "../video";
 const headerStyle: React.CSSProperties = {
   backgroundColor: "#333533",
   marginBottom: "4px",
+  lineHeight: "50px",
   height: "50px",
 };
 
@@ -31,7 +32,7 @@ const Component: React.FC = () => {
       <Layout.Header style={headerStyle}>
         <Header />
       </Layout.Header>
-      <Layout hasSider style={{ height: "100%" }}>
+      <Layout hasSider style={{ height: "100%", background: "transparent" }}>
         <Layout.Sider style={siderStyle} width={108}>
           <Slider onClickSliderItem={onClickSliderItem} />
         </Layout.Sider>
