@@ -1,6 +1,7 @@
 import React from "react";
 import { Tabs } from "antd";
 import type { TabsProps } from "antd";
+import styles from "./style.module.less";
 
 const onChange = (key: string) => {
   console.log(key);
@@ -32,6 +33,14 @@ const items: ITabsProps["items"] = [
   },
 ];
 
-const DigitalHuman: React.FC = () => <Tabs onChange={onChange} type="card" items={items} />;
+const DigitalHuman: React.FC = () => (
+  <Tabs
+    defaultActiveKey="1"
+    tabBarGutter={0}
+    className={styles.digital_human_tabs}
+    onChange={onChange}
+    items={items}
+  />
+);
 
 export default DigitalHuman;

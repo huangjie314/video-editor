@@ -34,7 +34,6 @@ export default function Login() {
 
   const onClickVerifyCode = () => {
     onVerifyPhone().then(values => {
-      console.log(values);
       if (values) {
         sendVerifyCode({
           phone: values.phone,
@@ -86,12 +85,12 @@ export default function Login() {
   );
 }
 
-type IVerifyCodeProps = {
+type TVerifyCodeProps = {
   countdown: number;
   onClick(): void;
 };
 
-const VerifyCode: React.FC<IVerifyCodeProps> = props => {
+const VerifyCode: React.FC<TVerifyCodeProps> = props => {
   const { countdown, onClick } = props;
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
