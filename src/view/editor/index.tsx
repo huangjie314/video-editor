@@ -1,0 +1,49 @@
+import React from "react";
+import styles from "./index.module.less";
+import { Layout } from "antd";
+import Header from "./header/index";
+import Slider from "./slider/index";
+import type { TMenuItem } from "./slider";
+import { useState } from "react";
+import Video from "../video";
+
+const headerStyle: React.CSSProperties = {
+  backgroundColor: "#333533",
+  marginBottom: "4px",
+};
+
+const siderStyle: React.CSSProperties = {
+  padding: "20px 12px",
+  backgroundColor: "#333533",
+  marginRight: "4px",
+};
+
+const Component: React.FC = () => {
+  const [tabElement, setTabElement] = useState<React.ReactNode>(null);
+
+  const onClickSliderItem = (payload: TMenuItem) => {
+    setTabElement(payload.element);
+  };
+
+  return (
+    <Layout style={{ height: "100vh", background: "#191919" }}>
+      <Layout.Header style={headerStyle}>
+        <Header />
+      </Layout.Header>
+      <Layout hasSider style={{ height: "100%" }}>
+        <Layout.Sider style={siderStyle} width={108}>
+          <Slider onClickSliderItem={onClickSliderItem} />
+        </Layout.Sider>
+        <Layout.Content className={styles.content__layout}>
+          <div className={styles.material__area}>{tabElement}</div>
+          <div className={styles.preview__area}>
+            <Video />
+          </div>
+          <div className={styles.bottom__area}></div>
+        </Layout.Content>
+      </Layout>
+    </Layout>
+  );
+};
+
+export default Component;

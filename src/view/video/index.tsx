@@ -5,11 +5,8 @@ export default function player() {
   return (
     <>
       <div className="video-frame">
-        <div className="video-frame-nav"></div>
-        <div className="video-frame-right">
-          <Player></Player>
-          <PlayerControll></PlayerControll>
-        </div>
+        <Player></Player>
+        <PlayerControll></PlayerControll>
       </div>
     </>
   );

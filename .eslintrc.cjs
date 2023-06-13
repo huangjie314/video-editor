@@ -29,7 +29,7 @@ module.exports = {
 	// 	'eqeqeq': ['error'], // 非全等报错
 		'no-var': ['error'],
 		'no-console': 'off',
-    'no-unused-vars': 'error',
+    // 'no-unused-vars': 'error',
     'no-undef': 'error',
     'no-debugger': 'error',
 	// 	'prefer-const': ['error'], // 要求使用 const 声明那些声明后不再被修改的变量
@@ -62,9 +62,13 @@ module.exports = {
 	// 	'react/jsx-one-expression-per-line': 'off',
 	// 	'import/no-named-as-default': 0,
 	// 	'import/no-named-as-default-member': 0,
+		'@typescript-eslint/no-unused-vars': ['error'],
 		'@typescript-eslint/no-explicit-any': ['off'],
+		'@typescript-eslint/no-empty-function': 'off',
+		'@typescript-eslint/no-non-null-assertion': 'off',
 	// 	'no-async-promise-executor' : 'off',
 	// 	'no-misleading-character-class' : 'off',	
+		'@typescript-eslint/ban-ts-comment': 'off',
 		'no-useless-catch' : 'off',
 		'object-curly-newline': [
 			'error',
