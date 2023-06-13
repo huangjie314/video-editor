@@ -10,6 +10,7 @@ import Video from "../video";
 const headerStyle: React.CSSProperties = {
   backgroundColor: "#333533",
   marginBottom: "4px",
+  height: "50px",
 };
 
 const siderStyle: React.CSSProperties = {
