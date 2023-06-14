@@ -21,10 +21,10 @@ interface PlayerState {
 const initialState: PlayerState = {
   currentFrame: 0,
   currentTime: 0,
-  currentTimeStr: "00:00:00:00",
+  currentTimeStr: "00:00:00",
   totleFrame: 90,
   endTime: 3 * 30,
-  endTimeStr: "00:00:03:00",
+  endTimeStr: "00:03:00",
   rate: RATETYPE[0],
   speed: SPEEDTYPE[2],
   isPause: true,
@@ -51,8 +51,8 @@ export const slice = createSlice({
     setIsPause: (state, action: PayloadAction<boolean>) => {
       state.isPause = action.payload;
     },
-    setTotleFrame: (state, action: PayloadAction<boolean>) => {
-      state.isPause = action.payload;
+    setTotleFrame: (state, action: PayloadAction<number>) => {
+      state.totleFrame = action.payload;
     },
   },
 });

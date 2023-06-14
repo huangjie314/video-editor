@@ -2,7 +2,6 @@ import React from "react";
 import { Tabs } from "antd";
 import type { TabsProps } from "antd";
 import styles from "./style.module.less";
-
 import DigitalPane from "./digital-pane";
 import DubPane from "./dub-pane";
 import ContentPane from "./content-pane";

@@ -1,5 +1,7 @@
 // import { message } from 'antd'
 
+import { frameCount } from "src/config/playerInfo";
+
 export const RegExpObj = {
   zh: /^[u4E00-u9FFF]+$/g, // 匹配中文字符
 };
@@ -74,8 +76,34 @@ export const loadScript = (url: string) => {
   });
 };
 
-export const frameToTime = (frame: number, frameCount: number) => {
-  return frame / frameCount;
+export const fillInZero = (value: number): string => {
+  const temp = value >= 10 ? value : "0" + value.toString();
+  return "" + temp;
+};
+
+export const frameToTime = (frame: number): string => {
+  const currentFrame = frame % frameCount;
+  const tempSecond = Math.floor(frame / frameCount);
+  const currentSecond = tempSecond >= 60 ? tempSecond % 60 : tempSecond;
+  const currentMin = Math.floor(tempSecond / 60) >= 1 ? Math.floor(tempSecond / 60) : 0;
+  const time =
+    fillInZero(currentMin) + ":" + fillInZero(currentSecond) + ":" + fillInZero(currentFrame);
+  return time;
+};
+
+export const timeToFrame = (time: string): number => {
+  const timer = time.split(":");
+  return parseInt(timer[2]) + parseInt(timer[1]) * 30 + parseInt(timer[0]) * 30 * 60;
+};
+
+export const timeActuate = (time: string, speed: number): string => {
+  const timer = time.split(":");
+  const tempFrame = parseInt(timer[2]) + speed;
+  const currentFrame = tempFrame > frameCount ? tempFrame % frameCount : tempFrame;
+  const tempSecond = tempFrame > frameCount ? parseInt(timer[1]) + 1 : parseInt(timer[1]);
+  const currentSecond = tempSecond >= 60 ? tempSecond % 60 : tempSecond;
+  const currentMin = tempSecond >= 60 ? parseInt(timer[0]) + 1 : parseInt(timer[0]);
+  return fillInZero(currentMin) + ":" + fillInZero(currentSecond) + ":" + fillInZero(currentFrame);
 };
 
 export const classNames = (classNameList: Array<string | null>): string => {
