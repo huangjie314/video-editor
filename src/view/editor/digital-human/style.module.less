@@ -23,3 +23,68 @@
     }
   } 
 }
+.digital__pane {
+  padding: 0 12px;
+  .digital__items {
+    height: 138px;
+    background: #4C4E4C;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    cursor: pointer;
+    &.active{
+      border: 2px solid rgba(58,142,240,1);
+    }
+    img {
+      width: 74px;
+      height: 74px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .digital__items__nickname {
+      font-size: 14px;
+      color: #F6F8F6;
+      letter-spacing: 0.5px;
+      margin-top: 7px;
+    }
+  }
+}
+.dub__pane {
+  padding: 0 12px;
+  .dub__items {
+    height: 100px;
+    background: #4C4E4C;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    &.active{
+      border: 2px solid rgba(58,142,240,1);
+    }
+    img {
+      flex: 0 0 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin-right: 20px;
+      margin-left: 20px;
+    }
+    .dub__items__nickname {
+      font-size: 16px;
+      color: #F6F8F6;
+      letter-spacing: 0.57px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .dub__items__sex {
+      font-size: 14px;
+      color: #979997;
+      letter-spacing: 0.5px;
+    }
+  }
+}

@@ -20,16 +20,14 @@ const PictureGallery: React.FC = () => {
   return (
     <>
       <div className={styles.picture__gallery}>
-        {imageList.map((image, index) => {
-          return (
-            <div
-              className={classNames([styles.thumb, activeKey === index ? styles.active : null])}
-              key={index}
-            >
-              <img src={image} onClick={() => onChooseImg(index)} />
-            </div>
-          );
-        })}
+        {imageList.map((image, index) => (
+          <div
+            className={classNames([styles.thumb, activeKey === index ? styles.active : null])}
+            key={index}
+          >
+            <img src={image} onClick={() => onChooseImg(index)} />
+          </div>
+        ))}
       </div>
     </>
   );
