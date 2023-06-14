@@ -1,7 +1,7 @@
-import { genSignature, encryptStr } from "./phone";
-import http from "./http";
+import { genSignature, encryptStr } from "utils/phone";
+import http from "utils/http";
 import { message } from "antd";
-import config from 'config/config';
+import config from "config/config";
 
 enum EPlatform {
   /** app */
@@ -68,8 +68,9 @@ export const sendGraphCodeRequest = async () => {
 };
 
 export type TLoginParams = {
-  phone: string; code: string
-}
+  phone: string;
+  code: string;
+};
 
 export const sendLoginRequest = async (params: TLoginParams) => {
   const res = await http.post(`/user/h5/login`, {

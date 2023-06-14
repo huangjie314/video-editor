@@ -22,10 +22,20 @@ const Interaction: React.FC = () => {
       children: `Content of Tab Pane 2`,
     },
   ];
+
+  const beforeUpload = () => {
+    return true;
+  };
+
   return (
     <>
       <div className={styles.upload__section}>
-        <T8tUplod className={styles.upload} />
+        <T8tUplod
+          className={styles.upload}
+          beforeUpload={beforeUpload}
+          format={["jpg", "png"]}
+          maxWhSize={[100, 100]}
+        />
       </div>
       <Tabs className={styles.gallery__tabs} tabBarGutter={12} defaultActiveKey="1" items={items} />
     </>
