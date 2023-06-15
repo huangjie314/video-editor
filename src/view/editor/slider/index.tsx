@@ -3,9 +3,7 @@ import React from "react";
 import { useState } from "react";
 import { classNames } from "utils/utils";
 import { useMount } from "ahooks";
-import DigitalHuman from "../digital-human";
-import BgEdit from "../bg-edit";
-import My from "../my";
+import lazyLoad from "src/router/lazyLoad";
 
 export type TMenuItem = {
   key: string;
@@ -21,28 +19,28 @@ const items: TMenuItem[] = [
     icon: new URL("src/assets/image/icon-digitalman.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-digitalman-active.png", import.meta.url).href,
     label: "数字人编辑",
-    element: <DigitalHuman />,
+    element: lazyLoad(() => import("../digital-human")),
   },
   {
     key: "bgEdit",
     icon: new URL("src/assets/image/icon-bg.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-bg-active.png", import.meta.url).href,
     label: "背景编辑",
-    element: <BgEdit />,
+    element: lazyLoad(() => import("../bg-edit")),
   },
   {
     key: "musicEdit",
     icon: new URL("src/assets/image/icon-music.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-music-active.png", import.meta.url).href,
     label: "音乐编辑",
-    element: <BgEdit />,
+    element: lazyLoad(() => import("../bg-edit")),
   },
   {
     key: "my",
     icon: new URL("src/assets/image/icon-my.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-my-active.png", import.meta.url).href,
     label: "我的",
-    element: <My />,
+    element: lazyLoad(() => import("../my")),
   },
 ];
 
