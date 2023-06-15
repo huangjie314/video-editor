@@ -1,0 +1,98 @@
+.home {
+  width: 100%;
+  height: 100vh;
+  .home__bg {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: #000000;
+    background-image: url('/home-bg.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+  .home__stage {
+    max-width: 1200px;
+    height: 100vh;
+    margin: auto;
+    position: relative;
+    user-select: none;
+  }
+}
+.header { 
+  width: 100%;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  .logo__img {
+    width: 180px;
+    height: 50px;
+  }
+  .login__btn {
+    width: 96px;
+    height: 40px;
+    border-radius: 6px;
+    border-width: 2px;
+    border-style: solid;
+    border-color: #3A8EF0 #6CC1F9 #6CC1F9 #3A8EF0;
+    background-color: transparent;
+    cursor: pointer;
+    span {
+      font-family: PingFangSC-Semibold;
+        font-size: 14px;
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+  }
+}
+.section {
+  height: 100%;
+  position: absolute;
+  width: 100%;
+  .section__txt {
+    position: absolute;
+    left: 0;
+    top: 180px;
+    width: 536px;
+    height: 137px;
+  }
+  .use__btn {
+    position: absolute;
+    left: 0;
+    top: 417px;
+    width: 250px;
+    height: 60px;    
+    background-image: linear-gradient(270deg, #6CC1F9 0%, #3A8EF0 100%);
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    span {
+      font-family: MiSans-Regular;
+      font-size: 16px;
+      color: #FFFFFF;
+      font-weight: 400;
+    }
+  }
+  .section__bottom {
+    position: absolute;
+    left: 50%;
+    top: 630px;
+    transform: translate(-50%, 0);
+    width: 1200px;
+    height: 192px;
+  }
+  .play__icon {
+    width: 500px;
+    height: 500px;
+    position: absolute;
+    top: 180px;
+    right: 50px;
+  }
+}
+  
