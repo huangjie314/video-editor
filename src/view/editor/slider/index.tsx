@@ -1,10 +1,11 @@
 import styles from "./style.module.less";
-import DigitalHuman from "../digital-human";
-import BgEdit from "../bg-edit";
 import React from "react";
 import { useState } from "react";
 import { classNames } from "utils/utils";
 import { useMount } from "ahooks";
+import DigitalHuman from "../digital-human";
+import BgEdit from "../bg-edit";
+import My from "../my";
 
 export type TMenuItem = {
   key: string;
@@ -41,7 +42,7 @@ const items: TMenuItem[] = [
     icon: new URL("src/assets/image/icon-my.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-my-active.png", import.meta.url).href,
     label: "我的",
-    element: <BgEdit />,
+    element: <My />,
   },
 ];
 

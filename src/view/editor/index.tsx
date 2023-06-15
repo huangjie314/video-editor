@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "./index.module.less";
+import styles from "./style.module.less";
 import { Layout } from "antd";
 import Header from "./header/index";
 import Slider from "./slider/index";
