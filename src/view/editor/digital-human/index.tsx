@@ -2,34 +2,29 @@ import React from "react";
 import { Tabs } from "antd";
 import type { TabsProps } from "antd";
 import styles from "./style.module.less";
+import DigitalPane from "./digital-pane";
+import DubPane from "./dub-pane";
+import ContentPane from "./content-pane";
 
 const onChange = (key: string) => {
   console.log(key);
 };
 
-interface ITabsProps extends TabsProps {
-  items: Array<{
-    key: string;
-    label: string;
-    children: string;
-  }>;
-}
-
-const items: ITabsProps["items"] = [
+const items: TabsProps["items"] = [
   {
     key: "1",
     label: `数字人`,
-    children: `Content of Tab Pane 1`,
+    children: <DigitalPane />,
   },
   {
     key: "2",
     label: `配音`,
-    children: `Content of Tab Pane 2`,
+    children: <DubPane />,
   },
   {
     key: "3",
     label: `内容`,
-    children: `Content of Tab Pane 3`,
+    children: <ContentPane />,
   },
 ];
 

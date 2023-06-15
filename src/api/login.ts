@@ -1,6 +1,7 @@
-import { genSignature, encryptStr } from "./phone";
-import http from "./http";
+import { genSignature, encryptStr } from "utils/phone";
+import http from "utils/http";
 import { message } from "antd";
+import config from "config/config";
 
 enum EPlatform {
   /** app */
@@ -26,7 +27,7 @@ export const sendVerifyCodeRequest = async (params: TVerifyCodeParams) => {
     [phoneKey]: params[phoneKey],
   });
   const res = await http.post(`/user/h5/login/sms`, {
-    appName: "to8to-pc",
+    appName: config.appName,
     imgUuid: params.imgUuid,
     imgCode: params.imgCode,
     platform: EPlatform.H5,
@@ -66,15 +67,22 @@ export const sendGraphCodeRequest = async () => {
   }
 };
 
-export const sendLoginRequest = async (params: { phone: string; code: string }) => {
+export type TLoginParams = {
+  phone: string;
+  code: string;
+};
+
+export const sendLoginRequest = async (params: TLoginParams) => {
   const res = await http.post(`/user/h5/login`, {
     args: JSON.stringify({
+      appName: config.appName,
       encodePhoneNumber: encryptStr(params.phone),
       msgCode: params.code,
     }),
   });
   if (res && res.status === 200) {
-    message.error("登录成功");
+    message.success("登录成功");
+    return res.result;
   } else {
     message.error(res.message || "登录失败，请稍后重试");
   }

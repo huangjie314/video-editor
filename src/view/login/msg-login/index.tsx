@@ -1,18 +1,22 @@
 import React from "react";
 import { Button, Form, Input } from "antd";
-import { sendLoginRequest } from "src/utils/login";
 import useVerifyCode from "src/hooks/useVerifyCode";
+import {useLogin} from "src/hooks/useLogin";
 
 export default function Login() {
   const [form] = Form.useForm();
   const { countdown, graphCode, sendVerifyCode, refreshGraphCode } = useVerifyCode(60);
+  const doLogin = useLogin();
 
   const onFinish = (values: any) => {
     console.log("Success:", form, values);
-    sendLoginRequest({
+    doLogin({
       phone: values.phone,
       code: values.code,
-    });
+    }, {
+      url: '/editor',
+      replace: true
+    })
   };
 
   const onFinishFailed = (errorInfo: any) => {

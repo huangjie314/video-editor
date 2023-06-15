@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCountDown } from "ahooks";
-import { sendVerifyCodeRequest, sendGraphCodeRequest } from "utils/login";
+import { sendVerifyCodeRequest, sendGraphCodeRequest } from "src/api/login";
 
 export default function useVerifyCode(targetCountNum: number) {
   const [countNum, setCountNum] = useState(0);
@@ -38,11 +38,11 @@ function useGraphCode() {
   const refreshGraphCode = () => {
     sendGraphCodeRequest().then(res => {
       if (res.img) {
-        setGraphCode({
-          ...graphCode,
+        setGraphCode(prevState => ({
+          ...prevState,
           verifyKey: res.verifyKey,
           img: res.img,
-        });
+        }));
       }
     });
   };

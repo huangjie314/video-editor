@@ -1,6 +1,7 @@
 .content__layout {
   height: '100%';
-  grid-template-columns: max(33.0418vw, 312px) auto;
+  // grid-template-columns: max(33.0418vw, 312px) auto;
+  grid-template-columns: 412px auto;
   grid-template-rows: max(78vh, 684px) auto;
   display: grid;
   width: 100%;
@@ -11,15 +12,15 @@
     grid-row-end: 3;
     background: @panel-color;
     margin-right: 4px;
+    :global .ant-tabs {
+      color: #979997;
+      font-size: 12px;
+    }
   }
   .preview__area {
-    // display: flex;
-    // flex: 1;
-    // border: 1px solid red;
   }
   .bottom__area {
     width: 100%;
-    // border: 5px solid blue;
     grid-column-start: auto;
     background: #333533;
   }

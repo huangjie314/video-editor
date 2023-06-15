@@ -1,27 +1,48 @@
-.loginTab {
+.login__tabs {
   background: rgba(26,28,26,0.90);
   border-radius: 8px;
   width: 620px;
   height: 477px;
   color: #FFFFFF;
-  padding: 50px 100px;
   position: absolute;
   bottom: 20%;
   right: 100px;
-}
-.loginTab :global {
-  .input-item, .login-btn {
-    height: 48px;
-  }
-  .login-btn {
-    margin-top: 25px;
-  }
-  .verify-code-text {
-    user-select: none;
-    cursor: pointer;
-    color: #3A8EF0;
-  }
-  .counter-text {
-    pointer-events: none;
+  :global {
+    .ant-tabs-nav {
+      .ant-tabs-tab {
+        font-size: 20px;
+        color: #979997;
+        padding: 30px 0;
+      }
+      &::before {
+        content: '';
+        border-color: rgba(0,0,0,0.5);
+      }
+      .ant-tabs-tab-active {
+        .ant-tabs-tab-btn {
+          color: #FFFFFF;
+        }
+      }
+    }
+    .ant-tabs-ink-bar {
+      border: 1px solid rgba(255,255,255,1);
+    }
+    .ant-tabs-content-holder {
+      padding: 0 100px;
+    }
+    .input-item, .login-btn {
+      height: 48px;
+    }
+    .login-btn {
+      margin-top: 25px;
+    }
+    .verify-code-text {
+      user-select: none;
+      cursor: pointer;
+      color: #3A8EF0;
+    }
+    .counter-text {
+      pointer-events: none;
+    }
   }
 }

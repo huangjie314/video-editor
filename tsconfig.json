@@ -18,7 +18,8 @@
     "baseUrl": "./",
     "paths": {
       "src/*": ["./src/*"],
-      "utils/*": ["./src/utils/*"]
+      "utils/*": ["./src/utils/*"],
+      "config/*": ["./src/config/*"],
     },
   },
   "include": ["src"],

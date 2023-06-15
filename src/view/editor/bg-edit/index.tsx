@@ -9,7 +9,7 @@ const onChange = (key: string) => {
   console.log(key);
 };
 
-const Interaction: React.FC = () => {
+const EidtPane: React.FC = () => {
   const items: TabsProps["items"] = [
     {
       key: "1",
@@ -19,13 +19,23 @@ const Interaction: React.FC = () => {
     {
       key: "2",
       label: `竖屏`,
-      children: `Content of Tab Pane 2`,
+      children: <PictureGallery />,
     },
   ];
+
+  const beforeUpload = () => {
+    return true;
+  };
+
   return (
     <>
       <div className={styles.upload__section}>
-        <T8tUplod className={styles.upload} />
+        <T8tUplod
+          className={styles.upload}
+          beforeUpload={beforeUpload}
+          format={["jpg", "png"]}
+          maxWhSize={[100, 100]}
+        />
       </div>
       <Tabs className={styles.gallery__tabs} tabBarGutter={12} defaultActiveKey="1" items={items} />
     </>
@@ -42,7 +52,7 @@ const BgEdit: React.FC = () => (
       {
         key: "1",
         label: `编辑`,
-        children: <Interaction />,
+        children: <EidtPane />,
       },
     ]}
   />
