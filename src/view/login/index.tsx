@@ -23,15 +23,19 @@ const items = [
 ];
 
 const Login: React.FC<TabsProps> = () => (
-  <Tabs
-    centered
-    tabBarGutter={180}
-    size="large"
-    className={styles.login__tabs}
-    defaultActiveKey="msgLogin"
-    items={items}
-    onChange={onChange}
-  />
+  <div className={styles.login}>
+    <div className={styles.login__bg}></div>
+    <img className={styles.login__txt} src="/login-txt.png" />
+    <Tabs
+      centered
+      tabBarGutter={180}
+      size="large"
+      className={styles.login__tabs}
+      defaultActiveKey="msgLogin"
+      items={items}
+      onChange={onChange}
+    />
+  </div>
 );
 
 export default Login;
