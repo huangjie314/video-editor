@@ -9,7 +9,6 @@ const lazyLoad = (callback: () => Promise<{ default: ComponentType<any> }>): Rea
     <Suspense
       fallback={
         <Spin
-          tip="Loading"
           size="large"
           style={{ position: "absolute", top: "40%", left: "50%", transform: "translate(-50%)" }}
         />

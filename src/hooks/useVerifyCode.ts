@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCountDown } from "ahooks";
-import { sendVerifyCodeRequest, sendGraphCodeRequest } from "src/api/login";
+import { smsRequest, graphCodeRequest } from "src/api/user";
 
 export default function useVerifyCode(targetCountNum: number) {
   const [countNum, setCountNum] = useState(0);
@@ -11,7 +11,7 @@ export default function useVerifyCode(targetCountNum: number) {
 
   const sendVerifyCode = async <T extends Record<string, any>>(params: T) => {
     setCountNum(Date.now() + targetCountNum * 1000);
-    const res = await sendVerifyCodeRequest({
+    const res = await smsRequest({
       ...params,
       imgUuid: graphCode.verifyKey,
     });
@@ -36,7 +36,7 @@ function useGraphCode() {
   });
 
   const refreshGraphCode = () => {
-    sendGraphCodeRequest().then(res => {
+    graphCodeRequest().then(res => {
       if (res.img) {
         setGraphCode(prevState => ({
           ...prevState,

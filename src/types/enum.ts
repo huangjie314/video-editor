@@ -1,0 +1,28 @@
+export enum EContentType {
+  /** 背景图 */
+  IMAGE,
+  /** 背景视频 */
+  VIDEO,
+  /** 背景音乐 */
+  MUSIC,
+  /** 音频 */
+  AUDIO,
+}
+
+export enum EPlatform {
+  /** app */
+  APP = 1,
+  /** 小程序 */
+  MINIP = 2,
+  /** pc */
+  PC = 3,
+  /** h5 */
+  H5 = 4,
+}
+
+export enum EDriveMode {
+  /** 文本驱动 */
+  TEXT = 0,
+  /** 音频驱动 */
+  AUDIO = 1,
+}

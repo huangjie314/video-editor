@@ -1,0 +1,51 @@
+import http from "src/utils/http";
+import { message } from "antd";
+import type { TSaveDraftParams } from "src/types/api";
+
+export const fetchDraftList = () => {
+  return http.post("/vms/user/draft/page", {
+    page: "",
+    size: "",
+  });
+};
+
+export const fetchDraftDetail = (draftId: number) => {
+  return http.post("/vms/user/draft/detail", {
+    draftId,
+  });
+};
+
+export const saveDraft = async (params: TSaveDraftParams) => {
+  const res = await http.post("/vms/user/save/draft", params);
+  if (res.status === 200) {
+    message.success("保存成功");
+    return res;
+  } else {
+    message.error("保存失败");
+  }
+};
+
+export const delDraft = async (draftId: number) => {
+  const res = await http.post("/vms/user/draft/delete", {
+    draftId,
+  });
+  if (res.status === 200) {
+    message.success("删除成功");
+    return res;
+  } else {
+    message.error("删除失败");
+  }
+};
+
+export const renameDraft = async (draftId: string, draftName: string) => {
+  const res = await http.post("/vms/user/draft/delete", {
+    draftId,
+    draftName,
+  });
+  if (res.status === 200) {
+    message.success("重命名成功");
+    return res;
+  } else {
+    message.error("重命名失败");
+  }
+};
