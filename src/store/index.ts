@@ -7,10 +7,10 @@ export const store = configureStore({
     player,
     // 这里放入各个模块
   },
-  // middleware: (getDefaultMiddleware) =>
-  //     getDefaultMiddleware({
-  //         serializableCheck: false,
-  //     }),
+  middleware: getDefaultMiddleware =>
+    getDefaultMiddleware({
+      serializableCheck: false,
+    }),
 });
 
 // Infer the `RootState` and `AppDispatch` types from the store itself

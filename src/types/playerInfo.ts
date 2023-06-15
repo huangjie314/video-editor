@@ -9,3 +9,8 @@ export interface ISpeedType {
   value: number;
   label: string;
 }
+
+export enum EOffesetDirection {
+  x,
+  y,
+}

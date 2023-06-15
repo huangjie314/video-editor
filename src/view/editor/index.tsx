@@ -6,7 +6,7 @@ import Slider from "./slider/index";
 import type { TMenuItem } from "./slider";
 import { useState } from "react";
 import Video from "../video";
-
+import SynthesisPop from "./synthesis";
 const headerStyle: React.CSSProperties = {
   backgroundColor: "#333533",
   marginBottom: "4px",
@@ -22,29 +22,39 @@ const siderStyle: React.CSSProperties = {
 
 const Component: React.FC = () => {
   const [tabElement, setTabElement] = useState<React.ReactNode>(null);
+  const [isSynthesisPopShow, setIsSynthesisPopShow] = useState(false);
 
   const onClickSliderItem = (payload: TMenuItem) => {
     setTabElement(payload.element);
   };
+  const handleSynthesisClick = (isShow: boolean) => {
+    setIsSynthesisPopShow(isShow);
+  };
 
   return (
-    <Layout style={{ height: "100vh", background: "#191919" }}>
-      <Layout.Header style={headerStyle}>
-        <Header />
-      </Layout.Header>
-      <Layout hasSider style={{ height: "100%", background: "transparent" }}>
-        <Layout.Sider style={siderStyle} width={108}>
-          <Slider onClickSliderItem={onClickSliderItem} />
-        </Layout.Sider>
-        <Layout.Content className={styles.content__layout}>
-          <div className={styles.material__area}>{tabElement}</div>
-          <div className={styles.preview__area}>
-            <Video />
-          </div>
-          <div className={styles.bottom__area}></div>
-        </Layout.Content>
+    <>
+      <Layout style={{ height: "100vh", background: "#191919" }}>
+        <Layout.Header style={headerStyle}>
+          <Header onShowSynthesisPop={handleSynthesisClick} />
+        </Layout.Header>
+        <Layout hasSider style={{ height: "100%", background: "transparent" }}>
+          <Layout.Sider style={siderStyle} width={108}>
+            <Slider onClickSliderItem={onClickSliderItem} />
+          </Layout.Sider>
+          <Layout.Content className={styles.content__layout}>
+            <div className={styles.material__area}>{tabElement}</div>
+            <div className={styles.preview__area}>
+              <Video />
+            </div>
+            <div className={styles.bottom__area}></div>
+          </Layout.Content>
+        </Layout>
       </Layout>
-    </Layout>
+      <SynthesisPop
+        isShowSynthesisPop={isSynthesisPopShow}
+        onShowSynthesisPop={handleSynthesisClick}
+      ></SynthesisPop>
+    </>
   );
 };
 

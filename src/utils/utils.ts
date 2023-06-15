@@ -109,3 +109,54 @@ export const timeActuate = (time: string, speed: number): string => {
 export const classNames = (classNameList: Array<string | null>): string => {
   return classNameList.join(" ");
 };
+
+// 获取图片的宽高
+export const getImageSize = async (url: string): Promise<{ width: number; height: number }> => {
+  return new Promise((resolve, reject) => {
+    try {
+      let image: HTMLImageElement | null = new Image();
+      image.onload = function () {
+        const width = image?.width || 0;
+        const height = image?.height || 0;
+        resolve({ width, height });
+        image?.removeAttribute("src");
+        image = null;
+      };
+      image.onerror = error => {
+        reject(error);
+        image = null;
+      };
+      // 换成你自己的URL
+      image.src = url;
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
+// 获取视频的宽高
+export const getVideoWidth = (
+  url: string,
+): Promise<{ width: number; height: number; videoTime: number }> => {
+  return new Promise((resolve, reject) => {
+    try {
+      const newvideoUrl = url;
+      let videoObj: HTMLVideoElement | null = document.createElement("video");
+      videoObj.preload = "metadata";
+      videoObj.src = newvideoUrl;
+      videoObj.onloadedmetadata = () => {
+        URL.revokeObjectURL(newvideoUrl);
+        const videoTime = videoObj?.duration || 0; // 获取视频的时长
+        const width = videoObj?.videoWidth || 0; //获取视频的宽
+        const height = videoObj?.videoHeight || 0; //获取视频的高
+        resolve({ videoTime, width, height });
+      };
+      videoObj.onerror = error => {
+        reject(error);
+        videoObj = null;
+      };
+    } catch (error) {
+      reject(error);
+    }
+  });
+};

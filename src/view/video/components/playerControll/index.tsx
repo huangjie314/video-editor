@@ -1,12 +1,20 @@
 import "./index.less";
 import { useEffect, useRef, useState } from "react";
 import { Select, Slider } from "antd";
-import { setSpeed, setRate, setIsPause } from "src/store/modules/player";
+import {
+  setSpeed,
+  setRate,
+  setIsPause,
+  setMaterialMap,
+  setBackgoundMaterial,
+  setPreviewVideo,
+} from "src/store/modules/player";
 import { RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
 import { RootState } from "src/store";
 import { useAppSelector, useAppDispatch } from "src/hooks/hooks";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
 import { frameToTime, timeActuate, timeToFrame } from "src/utils/utils";
+import { EMaterialType, IBackground, IMaterialKeyValue, TMateirals } from "src/types/materialType";
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
@@ -18,6 +26,7 @@ export default function Video() {
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   // const endTime = useAppSelector((state: RootState) => state.player.endTime)
   const endTimeStr = useAppSelector((state: RootState) => state.player.endTimeStr);
+  const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dispatch = useAppDispatch();
   const [sliderValue, setSliderValue] = useState<number>(0);
   const [currentTimeStr, setCurrentTimeStr] = useState<string>("00:00:00");
@@ -104,6 +113,29 @@ export default function Video() {
     setSliderValue(frameToSliderValue(tempFrame));
     dispatch(setIsPause(true));
   };
+  const handleTestAddPic = () => {
+    const picH: IBackground = {
+      type: EMaterialType.PICTURE,
+      url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/gAob4GJE.png/720p_webp",
+    };
+    const picW: IBackground = {
+      type: EMaterialType.PICTURE,
+      url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/U1mtsE2j.jpg/720p_webp",
+    };
+
+    const bcakground: IMaterialKeyValue = {
+      type: EMaterialType.BACKGROUND,
+      value: picW,
+    };
+    dispatch(setBackgoundMaterial(bcakground));
+    const videoUrl =
+      "https://outin-ca2aab8bad2511e9b12400163e1c9256.oss-cn-shanghai.aliyuncs.com/customerTrans/7d05b5a381ec6c706e352e241f652337/b7b890f-1878d131ef9-0000-0000-013-7f844.mp4";
+    const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(materialMap);
+    tempMaterialMap.set(EMaterialType.DIGITALMAN, [picH]);
+
+    dispatch(setPreviewVideo(videoUrl));
+    dispatch(setMaterialMap(tempMaterialMap));
+  };
   const sliderValueToFrame = (value: number) => Math.floor((value / 100) * totleFrame);
   const frameToSliderValue = (value: number) => Math.ceil((value / totleFrame) * 100);
 
@@ -149,7 +181,7 @@ export default function Video() {
             <i className="video-player-end" onClick={handlePlayerEnd}></i>
           </div>
           <div className="video-controller-end">
-            <i className="video-controller-fullscreen"></i>
+            <i className="video-controller-fullscreen" onClick={handleTestAddPic}></i>
           </div>
         </div>
       </div>
