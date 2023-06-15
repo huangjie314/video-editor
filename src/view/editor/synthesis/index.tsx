@@ -1,5 +1,14 @@
 import "./index.less";
 import { Button, Form, Input, Modal, Select } from "antd";
+import { useState } from "react";
+import { fetchSynthesis } from "src/api/video";
+import {
+  ISynthesis,
+  IVideoSynthesisParams,
+  TPicResource,
+  TSpeechSynthesisParams,
+} from "src/types/api";
+import { EDriveMode } from "src/types/enum";
 const { useForm } = Form;
 
 interface ISynthesisPopProp {
@@ -17,18 +26,11 @@ export default function SynthesisPop({
   onShowSynthesisPop,
 }: ISynthesisPopProp) {
   const [form] = useForm<ISynthsisFormData>();
+  const [isShowExpendTip, setIsShowExpendTip] = useState<boolean>(false);
   const formInitData = {
     username: "",
     format: "mp4",
     resolution: null,
-  };
-
-  // const showModal = () => {
-  //     onShowSynthesisPop(true);
-  // };
-
-  const handleOk = () => {
-    onShowSynthesisPop(false);
   };
 
   const hideModal = () => {
@@ -36,11 +38,58 @@ export default function SynthesisPop({
     onShowSynthesisPop(false);
   };
   const onFinish = (values: any) => {
-    console.log("Success:", values);
+    setIsShowExpendTip(true);
+    console.log("values:", values);
   };
 
-  const onFinishFailed = () => {
-    onShowSynthesisPop(false);
+  const onFinishFailed = () => {};
+
+  const handleExpendTipOk = () => {
+    const pictureResourceList: Array<TPicResource> = [
+      {
+        resourceId: 0,
+        resourceUrl: "",
+        type: "BACKGROUND",
+        resourceMetadata: {
+          positionX: "0",
+          positionY: "0",
+          scaling: "1",
+        },
+      },
+    ];
+    const speechSynthesisParam: TSpeechSynthesisParams = {
+      styleId: "1",
+      styleType: "1",
+      timbreId: 1,
+      toneId: "toneId",
+    };
+    const videoSynthesisParam: IVideoSynthesisParams = {
+      anchorId: 1,
+      apparelId: "1",
+      colorId: "#c03d35",
+      digitalHumanId: "yidan",
+      positionHorizontal: -0.25,
+      positionVertical: 0.1,
+      postureId: "string",
+      zoom: 1,
+    };
+    // 发送请求，关闭弹窗
+    const params: ISynthesis = {
+      drivingInput: "你好我是数字人大哥，别打我",
+      drivingMode: EDriveMode.TEXT,
+      enableSubtitle: false,
+      pictureResourceList,
+      speechSynthesisParam,
+      videoCover: "",
+      videoName: "",
+      videoSynthesisParam,
+    };
+    fetchSynthesis(params).then(() => {
+      onShowSynthesisPop(false);
+    });
+  };
+  const handleExpendTipHide = () => {
+    setIsShowExpendTip(false);
   };
   return (
     <>
@@ -49,8 +98,6 @@ export default function SynthesisPop({
         width={426}
         title="合成设置"
         open={isShowSynthesisPop}
-        onOk={handleOk}
-        onCancel={hideModal}
         footer={null}
       >
         <div className="header-line"></div>
@@ -104,6 +151,21 @@ export default function SynthesisPop({
             </Button>
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        className="header-expend-tip"
+        width={426}
+        title="合成设置"
+        open={isShowExpendTip}
+        onOk={handleExpendTipOk}
+        onCancel={handleExpendTipHide}
+      >
+        <div className="header-expend-content">
+          本次合成预计使用数字人 1分30秒(按每15秒整数计算)
+        </div>
+        <div className="header-expend-content">当前数字人剩象可用2小时1分45秒</div>
+        <div className="header-line"></div>
       </Modal>
     </>
   );

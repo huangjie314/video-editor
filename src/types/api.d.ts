@@ -47,3 +47,5 @@ export type TSaveDraftParams = {
   videoName: string;
   videoSynthesisParam: IVideoSynthesisParams;
 };
+
+export type ISynthesis = TSaveDraftParams;

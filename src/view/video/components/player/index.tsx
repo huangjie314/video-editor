@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
 import { EMaterialType, IAudio, IDigitalMan, IText } from "src/types/materialType";
-import { getImageSize, getVideoWidth } from "src/utils/utils";
+import { getImageSize, getVideoInfo } from "src/utils/utils";
 import { EOffesetDirection } from "src/types/playerInfo";
 
 const videoStyle: React.CSSProperties = {
@@ -21,8 +21,10 @@ export default function Player() {
   const currentSpeed = useAppSelector((state: RootState) => state.player.speed);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const backgoundMaterial = useAppSelector((state: RootState) => state.player.backgoundMaterial);
-  const previewVideo = useAppSelector((state: RootState) => state.player.previewVideo);
+  const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
   const isPause = useAppSelector((state: RootState) => state.player.isPause);
+  const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame);
+  const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const [bgWidth, setBgWidth] = useState<number>(0);
   const [bgHeight, setBgHeight] = useState<number>(0);
   const [canvasOffsetLeft, setCanvasOffsetLeft] = useState<number>();
@@ -40,6 +42,8 @@ export default function Player() {
   window.createjs.Ticker.addEventListener("tick", () => {
     stage.update();
   });
+
+  window.createjs.Sound.registerPlugins([window.createjs.HTMLAudioPlugin]);
 
   useEffect(() => {
     videodiv.current.playbackRate = currentSpeed.value;
@@ -70,7 +74,7 @@ export default function Player() {
   }, [bgHeight, bgWidth, currentRate]);
 
   useEffect(() => {
-    if (!previewContain || !previewVideo) {
+    if (!previewContain || finishedVideoUrl) {
       return;
     }
     clearPreviewContainer(previewContain);
@@ -80,16 +84,16 @@ export default function Player() {
     addAudioToStage();
     addDigitalManVoiceToStage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvasOffsetLeft, canvasOffsetTop, materialMap, previewVideo]);
+  }, [canvasOffsetLeft, canvasOffsetTop, materialMap, finishedVideoUrl]);
 
   useEffect(() => {
-    if (!previewContain || !previewVideo) {
+    if (!previewContain || !finishedVideoUrl) {
       return;
     }
     console.log("11111");
     clearPreviewContainer(previewContain);
-    setVideoUrl(previewVideo);
-    getVideoWidth(previewVideo).then(({ height, width }) => {
+    setVideoUrl(finishedVideoUrl);
+    getVideoInfo(finishedVideoUrl).then(({ height, width }) => {
       const videoBitMap = new window.createjs.Bitmap(videodiv.current);
       const scale = currentRate.height / height;
       const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
@@ -98,7 +102,7 @@ export default function Player() {
       previewContain.addChild(videoBitMap);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewVideo]);
+  }, [finishedVideoUrl]);
 
   useEffect(() => {
     videoPlayPause();
@@ -120,8 +124,8 @@ export default function Player() {
     if (!backgoundMaterial) {
       return;
     }
-    if (backgoundMaterial.value.type === EMaterialType.PICTURE) {
-      const { width, height } = await getImageSize(backgoundMaterial.value.url);
+    if (backgoundMaterial.type === EMaterialType.PICTURE) {
+      const { width, height } = await getImageSize(backgoundMaterial.url);
       if (width && height) {
         setBgWidth(() => width);
         setBgHeight(() => height);
@@ -135,8 +139,8 @@ export default function Player() {
     if (!backgoundMaterial) {
       return;
     }
-    if (backgoundMaterial.value.type === EMaterialType.PICTURE) {
-      const bgBitMap = new window.createjs.Bitmap(backgoundMaterial.value.url);
+    if (backgoundMaterial.type === EMaterialType.PICTURE) {
+      const bgBitMap = new window.createjs.Bitmap(backgoundMaterial.url);
       let scale;
       if (offsetDirection === EOffesetDirection.x) {
         scale = currentRate.height / bgHeight;
@@ -147,7 +151,7 @@ export default function Player() {
       }
       bgBitMap.scale = scale;
       container.addChild(bgBitMap);
-    } else if (backgoundMaterial.value.type === EMaterialType.VIDEO) {
+    } else if (backgoundMaterial.type === EMaterialType.VIDEO) {
       const videoBitMap = new window.createjs.Bitmap(videodiv.current);
       const scale = currentRate.height / bgHeight;
       videoBitMap.x = canvasOffsetLeft;
@@ -207,14 +211,46 @@ export default function Player() {
   };
 
   const videoPlayPause = () => {
+    const audios = document.getElementsByTagName("audio") || [];
     if (!isPause) {
+      let tempCurrentFrame;
+      if (totleFrame <= currentFrame) {
+        tempCurrentFrame = 0;
+      } else {
+        tempCurrentFrame = currentFrame;
+      }
+      videodiv.current.currentTime = tempCurrentFrame / 30;
       videodiv.current.play(); // 播放
-      window.createjs.Sound.play(EMaterialType.DIGITALMANVOICE.toString()); //声音播放
-      window.createjs.Sound.play(EMaterialType.AUDIO.toString()); //声音播放
+      for (let i = 0; i < audios.length; i++) {
+        const item = audios[i];
+        // item.playbackRate = 2.0;
+        item.currentTime = tempCurrentFrame / 30;
+        item.play();
+      }
+      // if(digitalManAudioInstance){
+      //   digitalManAudioInstance.setPaused(false)
+      // }else{
+      //   const tempAudioInstance = window.createjs.Sound.play(EMaterialType.DIGITALMANVOICE.toString()); //声音播放
+      //   tempAudioInstance && setDigitalManAudioInstance(tempAudioInstance)
+      // }
+      // if(backgroundAudioInstance){
+      //   backgroundAudioInstance.setPaused(false)
+      // }else{
+      //   const tempAudioInstance = window.createjs.Sound.play(EMaterialType.AUDIO.toString()); //声音播放
+      //   tempAudioInstance && setDigitalManAudioInstance(tempAudioInstance)
+      // }
     } else {
-      videodiv.current.pause(); // 暂停
-      window.createjs.Sound.stop(EMaterialType.DIGITALMANVOICE.toString()); //暂停
-      window.createjs.Sound.stop(EMaterialType.AUDIO.toString()); //暂停
+      videodiv.current.pause(); // 视频暂停
+      // 音频暂停
+      for (let i = 0; i < audios.length; i++) {
+        const item = audios[i];
+        // item.playbackRate = 2.0;
+        item.pause();
+      }
+      // digitalManAudioInstance && (digitalManAudioInstance.setPaused(true))
+      // backgroundAudioInstance && (backgroundAudioInstance.setPaused(true))
+      // window.createjs.Sound.stop(EMaterialType.DIGITALMANVOICE.toString()); //暂停
+      // window.createjs.Sound.stop(EMaterialType.AUDIO.toString()); //暂停
     }
   };
 
