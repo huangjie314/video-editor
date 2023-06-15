@@ -8,6 +8,7 @@ import { useState } from "react";
 import Video from "../video";
 import SynthesisPop from "./synthesis";
 const headerStyle: React.CSSProperties = {
+  position: "relative",
   backgroundColor: "#333533",
   marginBottom: "4px",
   lineHeight: "50px",
