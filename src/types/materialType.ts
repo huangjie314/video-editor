@@ -40,6 +40,7 @@ export interface IText extends IControlBase {
   color: string;
 }
 export interface IBackground {
+  id: number;
   type: EMaterialType;
   url: string;
   color?: string;

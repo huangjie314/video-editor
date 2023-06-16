@@ -79,8 +79,10 @@ export const slice = createSlice({
     },
     setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue>) => {
       state.selectMaterial = action.payload;
+      const tempMaterialMap = new Map(state.materialMap);
+      tempMaterialMap.set(action.payload.type, [action.payload.value]);
+      state.materialMap = tempMaterialMap;
     },
-
     setMaterialMap: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
       state.materialMap = action.payload;
     },

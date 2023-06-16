@@ -86,7 +86,9 @@ export default function SynthesisPop({
       videoSynthesisParam,
     };
     fetchSynthesis(params).then(() => {
+      form.resetFields();
       onShowSynthesisPop(false);
+      setIsShowExpendTip(false);
     });
   };
   const handleExpendTipHide = () => {

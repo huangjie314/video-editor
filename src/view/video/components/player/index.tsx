@@ -3,8 +3,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
 import { EMaterialType, IAudio, IDigitalMan, IText } from "src/types/materialType";
-import { getImageSize, getVideoInfo } from "src/utils/utils";
+import { dataURLtoFile, getImageSize, getVideoInfo } from "src/utils/utils";
 import { EOffesetDirection } from "src/types/playerInfo";
+import { useHotkeys } from "react-hotkeys-hook";
+import { postObject } from "src/components/t8t-upload/api";
+import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
@@ -12,9 +15,10 @@ const videoStyle: React.CSSProperties = {
   top: "-1000px",
   right: "-1000px",
 };
-
 export default function Player() {
   const videodiv = useRef() as any;
+  const backgroundRef = useRef() as any;
+  const digitalManRef = useRef() as any;
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const currentSpeed = useAppSelector((state: RootState) => state.player.speed);
@@ -32,6 +36,25 @@ export default function Player() {
   const [videoUrl, setVideoUrl] = useState(
     "https://outin-ca2aab8bad2511e9b12400163e1c9256.oss-cn-shanghai.aliyuncs.com/customerTrans/7d05b5a381ec6c706e352e241f652337/b7b890f-1878d131ef9-0000-0000-013-7f844.mp4",
   );
+
+  useHotkeys("ctrl+s", e => cutImageByCanvas(e));
+  const cutImageByCanvas = async (event: Event) => {
+    event.stopPropagation();
+    event.preventDefault();
+    const imgBase64 = canvas?.current?.toDataURL("image/jpg", 1);
+    const uploadRes = await postObject({
+      file: dataURLtoFile(imgBase64, "nihao.jpg"),
+      accessType: ACCESS_TYPE.PUBLIC,
+      customPath: "draft",
+      bizId: BIZ_ID_TYPE.TC,
+    });
+    if (uploadRes && uploadRes.status === 200) {
+      const url = uploadRes.result.url;
+      console.log("URL：", url);
+      // 保存草稿
+    }
+  };
+
   // const audioUrl = new URL("src/assets/audio.mp3", import.meta.url).href;
   const stage: any = new window.createjs.Stage(canvas.current);
   const previewContain = new window.createjs.Container();
@@ -83,7 +106,7 @@ export default function Player() {
     addAudioToStage();
     addDigitalManVoiceToStage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvasOffsetLeft, canvasOffsetTop, materialMap, finishedVideoUrl]);
+  }, [canvasOffsetLeft, canvasOffsetTop, materialMap, finishedVideoUrl, backgoundMaterial]);
 
   useEffect(() => {
     if (!previewContain || !finishedVideoUrl) {
@@ -139,7 +162,8 @@ export default function Player() {
       return;
     }
     if (backgoundMaterial.type === EMaterialType.PICTURE) {
-      const bgBitMap = new window.createjs.Bitmap(backgoundMaterial.url);
+      backgroundRef.current.src = backgoundMaterial.url + "?tamp=" + new Date().valueOf();
+      const bgBitMap = new window.createjs.Bitmap(backgroundRef.current);
       let scale;
       if (offsetDirection === EOffesetDirection.x) {
         scale = currentRate.height / bgHeight;
@@ -166,7 +190,8 @@ export default function Player() {
       return;
     }
     const { width, height } = await getImageSize(digitalManMaterial[0].url);
-    const bgBitMap = new window.createjs.Bitmap(digitalManMaterial[0].url);
+    digitalManRef.current.src = digitalManMaterial[0].url + "?tamp=" + new Date().valueOf();
+    const bgBitMap = new window.createjs.Bitmap(digitalManRef.current);
     const scale = currentRate.height / height;
     bgBitMap.scale = scale;
     const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
@@ -256,13 +281,15 @@ export default function Player() {
   return (
     <>
       <div className="video-player-frame">
+        <img style={videoStyle} ref={backgroundRef} crossOrigin="anonymous" />
+        <img style={videoStyle} ref={digitalManRef} crossOrigin="anonymous" />
         <video
           style={videoStyle}
           width="250"
           ref={videodiv}
           src={videoUrl}
           autoPlay={false}
-          crossOrigin="Anonymous"
+          crossOrigin="anonymous"
           muted
         ></video>
         <canvas
