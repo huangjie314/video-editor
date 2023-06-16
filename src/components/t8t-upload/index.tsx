@@ -151,9 +151,11 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
     ) {
       return false;
     }
-
-    const before = props.beforeUpload(file);
-    return before;
+    if (props.beforeUpload) {
+      const before = props.beforeUpload(file);
+      return before;
+    }
+    return true;
   };
 
   const customRequest = async (payload: UploadRequestOption) => {
@@ -164,8 +166,7 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
       bizId: props.bizId || BIZ_ID_TYPE.TC,
     });
     if (uploadRes && uploadRes.status === 200) {
-      console.log(uploadRes);
-      props.onUploadSuccess(uploadRes.result);
+      props.onUploadSuccess && props.onUploadSuccess(uploadRes.result);
     }
     setLoading(false);
   };

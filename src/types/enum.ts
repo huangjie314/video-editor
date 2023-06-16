@@ -29,7 +29,7 @@ export enum EDriveMode {
 
 export enum EPicRule {
   /** 横图 */
-  Horizontal = 0,
+  Horizontal = "0",
   /** 竖图 */
-  Vertical = 1,
+  Vertical = "1",
 }

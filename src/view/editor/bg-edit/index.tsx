@@ -3,42 +3,30 @@ import { Tabs } from "antd";
 import T8tUplod from "src/components/t8t-upload";
 import PictureGallery from "./picture-gallery";
 import styles from "./style.module.less";
-import { uploadMaterial, fetchMaterialList } from "src/api/material";
+import { uploadMaterial } from "src/api/material";
 import type { UploadResponse } from "src/components/t8t-upload/api";
-import { EPicRule } from "src/types/enum";
-import { useMount } from "ahooks";
-
-const onChange = (key: string) => {
-  console.log(key);
-};
+import { EContentType, EPicRule } from "src/types/enum";
+import useMaterialList from "src/hooks/useMaterialList";
 
 const EidtPane: React.FC = () => {
-  const [rows, setRows] = useState<Array<{ id: number; contentUrl: string }>>([]);
-
-  const fetchList = async (page = 1) => {
-    const res = await fetchMaterialList({
-      contentType: 0,
-      pictureRule: 0,
-      page,
-      size: 50,
-    });
-    if (res) {
-      const { rows } = res;
-      setRows(rows);
-    }
-  };
-
-  useMount(() => {
-    fetchList();
+  const [picRule, setPicRule] = useState<EPicRule>(EPicRule.Horizontal);
+  const { rows, refetch } = useMaterialList({
+    page: 1,
+    contentType: EContentType.IMAGE,
+    pictureRule: picRule,
   });
+
+  const onChange = (key: string) => {
+    setPicRule(key as EPicRule);
+  };
 
   const onUploadSuccess = (result: UploadResponse["result"]) => {
     uploadMaterial({
-      contentType: 0,
       contentUrl: result.url,
-      pictureRule: 0,
+      contentType: EContentType.IMAGE,
+      pictureRule: picRule,
     }).then(res => {
-      res && fetchList();
+      res && refetch();
     });
   };
 
@@ -52,17 +40,18 @@ const EidtPane: React.FC = () => {
         />
       </div>
       <Tabs
+        onChange={onChange}
         className={styles.gallery__tabs}
         tabBarGutter={12}
-        defaultActiveKey={EPicRule.Horizontal.toString()}
+        defaultActiveKey={EPicRule.Horizontal}
         items={[
           {
-            key: EPicRule.Horizontal.toString(),
+            key: EPicRule.Horizontal,
             label: `横屏`,
             children: <PictureGallery data={rows} />,
           },
           {
-            key: EPicRule.Vertical.toString(),
+            key: EPicRule.Vertical,
             label: `竖屏`,
             children: <PictureGallery data={rows} />,
           },
@@ -77,7 +66,6 @@ const BgEdit: React.FC = () => (
     defaultActiveKey="editpane"
     tabBarGutter={0}
     className={styles.bg__edit__tabs}
-    onChange={onChange}
     items={[
       {
         key: "editpane",

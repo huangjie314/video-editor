@@ -2,7 +2,7 @@ import type { EDriveMode, EContentType, EPicRule } from "./enum";
 
 export interface IPageParams {
   page: number;
-  size: number;
+  size?: number;
 }
 
 export type TLoginParams = {
@@ -61,7 +61,7 @@ export type TUploadMaterialParams = {
 
 export type TFetchMaterialParams = {
   contentType: EContentType;
-  pictureRule: EPicRule;
+  pictureRule?: EPicRule;
 } & IPageParams;
 
 export type ISynthesis = TSaveDraftParams;
