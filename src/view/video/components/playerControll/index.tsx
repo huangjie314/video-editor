@@ -13,7 +13,7 @@ import {
   setTotleFrame,
   setCurrentFrame,
 } from "src/store/modules/player";
-import { RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
+import { defaultRateType, defaultSpeedType, RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
 import { RootState } from "src/store";
 import { useAppSelector, useAppDispatch } from "src/hooks/hooks";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
@@ -73,6 +73,8 @@ export default function Video() {
 
   useEffect(() => {
     if (finishedVideoUrl) {
+      dispatch(setRate(defaultRateType));
+      dispatch(setSpeed(defaultSpeedType));
       setdisableRateAndSpeed(true);
       getVideoInfo(finishedVideoUrl).then(({ duration }) => {
         const tempFrame = Math.floor(duration * 30);
