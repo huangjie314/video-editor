@@ -26,3 +26,10 @@ export enum EDriveMode {
   /** 音频驱动 */
   AUDIO = 1,
 }
+
+export enum EPicRule {
+  /** 横图 */
+  Horizontal = 0,
+  /** 竖图 */
+  Vertical = 1,
+}

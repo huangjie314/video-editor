@@ -3,14 +3,13 @@ import styles from "./style.module.less";
 import { useState } from "react";
 import { classNames } from "utils/utils";
 
-const imageList = [
-  new URL("src/assets/image/1.jpeg", import.meta.url).href,
-  new URL("src/assets/image/2.jpg", import.meta.url).href,
-  new URL("src/assets/image/3.jpg", import.meta.url).href,
-  new URL("src/assets/image/150.jpg", import.meta.url).href,
-];
+type TPictureGalleryProps = {
+  data: Array<any>;
+};
 
-const PictureGallery: React.FC = () => {
+const PictureGallery: React.FC<TPictureGalleryProps> = props => {
+  console.log("PictureGallery render");
+
   const [activeKey, setActiveKey] = useState<number>();
 
   const onChooseImg = (index: number) => {
@@ -20,12 +19,12 @@ const PictureGallery: React.FC = () => {
   return (
     <>
       <div className={styles.picture__gallery}>
-        {imageList.map((image, index) => (
+        {props.data.map(image => (
           <div
-            className={classNames([styles.thumb, activeKey === index ? styles.active : null])}
-            key={index}
+            className={classNames([styles.thumb, activeKey === image.id ? styles.active : null])}
+            key={image.id}
           >
-            <img src={image} onClick={() => onChooseImg(index)} />
+            <img src={image.contentUrl} onClick={() => onChooseImg(image.id)} />
           </div>
         ))}
       </div>

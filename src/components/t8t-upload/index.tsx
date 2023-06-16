@@ -7,6 +7,7 @@ import type { UploadRequestOption } from "rc-upload/lib/interface";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { notification } from "antd";
 import { postObject } from "./api";
+import type { UploadResponse } from "./api";
 
 interface IT8tUploadProps extends UploadProps {
   className: string;
@@ -15,7 +16,9 @@ interface IT8tUploadProps extends UploadProps {
   whSize?: [number, number];
   minWhSize?: [number, number];
   maxWhSize?: [number, number];
-  beforeUpload(file: RcFile): boolean | Promise<boolean>;
+  bizId?: BIZ_ID_TYPE;
+  beforeUpload?: (file: RcFile) => boolean | Promise<boolean>;
+  onUploadSuccess?: (p: UploadResponse["result"]) => void;
 }
 
 const isDef = (s: unknown): boolean => typeof s === "number";
@@ -158,10 +161,11 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
       file: payload.file as File,
       accessType: ACCESS_TYPE.PUBLIC,
       customPath: "digitalhuman",
-      bizId: BIZ_ID_TYPE.TC,
+      bizId: props.bizId || BIZ_ID_TYPE.TC,
     });
-    if (uploadRes!.status === 200) {
+    if (uploadRes && uploadRes.status === 200) {
       console.log(uploadRes);
+      props.onUploadSuccess(uploadRes.result);
     }
     setLoading(false);
   };

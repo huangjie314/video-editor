@@ -1,4 +1,9 @@
-import type { EDriveMode } from "./enum";
+import type { EDriveMode, EContentType, EPicRule } from "./enum";
+
+export interface IPageParams {
+  page: number;
+  size: number;
+}
 
 export type TLoginParams = {
   phone: string;
@@ -47,3 +52,14 @@ export type TSaveDraftParams = {
   videoName: string;
   videoSynthesisParam: IVideoSynthesisParams;
 };
+
+export type TUploadMaterialParams = {
+  contentType: EContentType;
+  contentUrl: string;
+  pictureRule: EPicRule;
+};
+
+export type TFetchMaterialParams = {
+  contentType: EContentType;
+  pictureRule: EPicRule;
+} & IPageParams;
