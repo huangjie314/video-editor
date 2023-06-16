@@ -16,7 +16,7 @@ interface ISynthesisPopProp {
   onShowSynthesisPop: (isShow: boolean) => void;
 }
 export interface ISynthsisFormData {
-  username: string;
+  videoName: string;
   format: string;
   resolution: string;
 }
@@ -28,9 +28,9 @@ export default function SynthesisPop({
   const [form] = useForm<ISynthsisFormData>();
   const [isShowExpendTip, setIsShowExpendTip] = useState<boolean>(false);
   const formInitData = {
-    username: "",
+    videoName: "",
     format: "mp4",
-    resolution: null,
+    resolution: "1080P",
   };
 
   const hideModal = () => {
@@ -45,6 +45,7 @@ export default function SynthesisPop({
   const onFinishFailed = () => {};
 
   const handleExpendTipOk = () => {
+    const { videoName } = form.getFieldsValue();
     const pictureResourceList: Array<TPicResource> = [
       {
         resourceId: 0,
@@ -81,7 +82,7 @@ export default function SynthesisPop({
       pictureResourceList,
       speechSynthesisParam,
       videoCover: "",
-      videoName: "",
+      videoName,
       videoSynthesisParam,
     };
     fetchSynthesis(params).then(() => {
@@ -114,7 +115,7 @@ export default function SynthesisPop({
         >
           <Form.Item
             label="名称"
-            name="username"
+            name="videoName"
             rules={[{ required: true, message: "请输入名称" }]}
           >
             <Input placeholder="请输入名称" maxLength={32} />

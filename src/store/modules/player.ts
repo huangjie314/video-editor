@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import { RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
+import { defaultRateType, defaultSpeedType } from "src/config/playerInfo";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
 import {
   EMaterialType,
@@ -40,8 +40,8 @@ const initialState: PlayerState = {
   totleFrame: 90,
   endTime: 3 * 30,
   endTimeStr: "00:03:00",
-  rate: RATETYPE[0],
-  speed: SPEEDTYPE[2],
+  rate: defaultRateType,
+  speed: defaultSpeedType,
   isPause: true,
   materialMap: new Map(),
   backgoundMaterial: null,
