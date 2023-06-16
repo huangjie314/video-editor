@@ -9,9 +9,8 @@ import { EOffesetDirection } from "src/types/playerInfo";
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
   position: "absolute",
-  left: "-1000",
-  right: "-1000",
-  zIndex: "100",
+  top: "-1000px",
+  right: "-1000px",
 };
 
 export default function Player() {
