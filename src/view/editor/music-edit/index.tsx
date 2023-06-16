@@ -1,0 +1,55 @@
+import React from "react";
+import { Tabs } from "antd";
+import T8tUplod from "src/components/t8t-upload";
+import styles from "./style.module.less";
+import MusicList from "./music-list";
+import { uploadMaterial } from "src/api/material";
+import type { UploadResponse } from "src/components/t8t-upload/api";
+import { EContentType } from "src/types/enum";
+import useMaterialList from "src/hooks/useMaterialList";
+
+const EidtPane: React.FC = () => {
+  const { rows, refetch } = useMaterialList({
+    page: 1,
+    contentType: EContentType.MUSIC,
+  });
+
+  const onUploadSuccess = (result: UploadResponse["result"]) => {
+    uploadMaterial({
+      contentUrl: result.url,
+      contentType: EContentType.MUSIC,
+    }).then(res => {
+      res && refetch();
+    });
+  };
+
+  return (
+    <>
+      <div className={styles.upload__section}>
+        <T8tUplod
+          className={styles.upload}
+          format={["mp3", "mp4", "wav", "ogg"]}
+          onUploadSuccess={onUploadSuccess}
+        />
+      </div>
+      <MusicList data={rows} />
+    </>
+  );
+};
+
+const BgEdit: React.FC = () => (
+  <Tabs
+    defaultActiveKey="editpane"
+    tabBarGutter={0}
+    className={styles.music__edit__tabs}
+    items={[
+      {
+        key: "editpane",
+        label: `编辑`,
+        children: <EidtPane />,
+      },
+    ]}
+  />
+);
+
+export default BgEdit;

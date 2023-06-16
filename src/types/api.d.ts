@@ -56,7 +56,7 @@ export type TSaveDraftParams = {
 export type TUploadMaterialParams = {
   contentType: EContentType;
   contentUrl: string;
-  pictureRule: EPicRule;
+  pictureRule?: EPicRule;
 };
 
 export type TFetchMaterialParams = {

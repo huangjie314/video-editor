@@ -32,8 +32,8 @@ const items: TMenuItem[] = [
     key: "musicEdit",
     icon: new URL("src/assets/image/icon-music.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-music-active.png", import.meta.url).href,
-    label: "音乐编辑",
-    element: lazyLoad(() => import("../bg-edit")),
+    label: "配乐编辑",
+    element: lazyLoad(() => import("../music-edit")),
   },
   {
     key: "my",
