@@ -5,59 +5,114 @@ import {
   setSpeed,
   setRate,
   setIsPause,
-  setMaterialMap,
-  setBackgoundMaterial,
-  setPreviewVideo,
+  // setMaterialMap,
+  // setBackgoundMaterial,
+  setFinishedVideoUrl,
+  // setDigitalMan,
+  // setBackgoundMusic,
+  setTotleFrame,
+  setCurrentFrame,
 } from "src/store/modules/player";
 import { RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
 import { RootState } from "src/store";
 import { useAppSelector, useAppDispatch } from "src/hooks/hooks";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
-import { frameToTime, timeActuate, timeToFrame } from "src/utils/utils";
-import { EMaterialType, IBackground, IMaterialKeyValue, TMateirals } from "src/types/materialType";
+import { frameToTime, getAudioDuration, getVideoInfo } from "src/utils/utils";
+import { EMaterialType, IAudio, IDigitalManVoice, TMateirals } from "src/types/materialType";
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const currentSpeed = useAppSelector((state: RootState) => state.player.speed);
   const isPause = useAppSelector((state: RootState) => state.player.isPause);
-  // const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame)
-  // const currentTime = useAppSelector((state: RootState) => state.player.currentTime)
-  // const currentTimeStr = useAppSelector((state: RootState) => state.player.currentTimeStr);
+  const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame);
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
-  // const endTime = useAppSelector((state: RootState) => state.player.endTime)
-  const endTimeStr = useAppSelector((state: RootState) => state.player.endTimeStr);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
   const dispatch = useAppDispatch();
   const [sliderValue, setSliderValue] = useState<number>(0);
   const [currentTimeStr, setCurrentTimeStr] = useState<string>("00:00:00");
-  const currentTimeStrTemp = useRef(currentTimeStr);
+  const [endTimeStr, setEndTimeStr] = useState<string>(frameToTime(totleFrame));
+  const currentTimeTemp = useRef(currentFrame);
   const [timer, setTimer] = useState<any>();
-  useEffect(() => {
-    if (!isPause) {
-      const timer = setInterval(() => {
-        // 帧数+1
-        const tempTime = timeActuate(currentTimeStrTemp.current, currentSpeed.value);
-        // time 转frame
-        const tempFrame = timeToFrame(tempTime);
-        // frame 转 sliderValue
-        const tempSliderValue = frameToSliderValue(tempFrame);
+  const [disableRateAndSpeed, setdisableRateAndSpeed] = useState<boolean>(false);
 
-        if (tempFrame <= totleFrame) {
-          setCurrentTimeStr(tempTime);
-          currentTimeStrTemp.current = tempTime;
-          setSliderValue(tempSliderValue);
-        } else {
-          currentTimeStrTemp.current = "00:00:00";
-          clearInterval(timer);
-          dispatch(setIsPause(true));
-        }
-      }, 33);
-      setTimer(timer);
-    } else {
-      clearInterval(timer);
+  useEffect(() => {
+    setEndTimeStr(frameToTime(totleFrame));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [totleFrame]);
+
+  useEffect(() => {
+    // 帧换成时间
+    setCurrentTimeStr(frameToTime(currentFrame));
+    // 帧换成值
+    setSliderValue(frameToSliderValue(currentFrame));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentFrame]);
+
+  useEffect(() => {
+    dispatch(setIsPause(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSpeed]);
+
+  useEffect(() => {
+    playAndPause();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPause]);
+
+  useEffect(() => {
+    const digitalManVoice = materialMap.get(EMaterialType.DIGITALMANVOICE) as IAudio[];
+    if (digitalManVoice && digitalManVoice.length > 0) {
+      getAudioDuration(digitalManVoice[0].url).then(({ duration }) => {
+        const tempFrame = duration * 30;
+        dispatch(setCurrentFrame(0));
+        dispatch(setTotleFrame(tempFrame));
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPause, currentSpeed]);
+  }, [materialMap]);
+
+  useEffect(() => {
+    if (finishedVideoUrl) {
+      setdisableRateAndSpeed(true);
+      getVideoInfo(finishedVideoUrl).then(({ duration }) => {
+        const tempFrame = Math.floor(duration * 30);
+        dispatch(setCurrentFrame(0));
+        dispatch(setTotleFrame(tempFrame));
+      });
+    } else {
+      setdisableRateAndSpeed(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finishedVideoUrl]);
+
+  const playAndPause = () => {
+    if (!isPause && !timer) {
+      if (currentTimeTemp.current >= totleFrame || currentFrame >= totleFrame) {
+        dispatch(setCurrentFrame(0));
+        currentTimeTemp.current = 0;
+      } else {
+        currentTimeTemp.current = currentFrame;
+      }
+      const tempTimer = setInterval(() => {
+        // 帧数+1
+        // TODO: 待优化可以节流
+        currentTimeTemp.current += 1 * currentSpeed.value;
+        if (currentTimeTemp.current <= totleFrame) {
+          dispatch(setCurrentFrame(currentTimeTemp.current));
+        } else {
+          console.log("currentTimeTemp.current：", currentTimeTemp);
+          clearInterval(timer);
+          setTimer(null);
+          dispatch(setCurrentFrame(totleFrame));
+          dispatch(setIsPause(true));
+        }
+      }, 33.33);
+      setTimer(tempTimer);
+    } else if (timer) {
+      clearInterval(timer);
+      setTimer(null);
+    }
+  };
   const handleRateChange = (rate: number) => {
     const rateType = RATETYPE.find((item: IRateType) => {
       return item.value === rate;
@@ -72,31 +127,20 @@ export default function Video() {
   };
   const handleSliderChange = (value: number) => {
     // 值换成帧
-    let tempFrame = sliderValueToFrame(value);
-    if (tempFrame > totleFrame) {
-      tempFrame = totleFrame;
-    } else if (tempFrame < 0) {
-      tempFrame = 0;
-    }
-    // 帧换成时间
-    setCurrentTimeStr(frameToTime(tempFrame));
-    // 帧换成值
-    setSliderValue(value);
-    dispatch(setIsPause(true));
+    const tempFrame = sliderValueToFrame(value);
+    currentFrameChange(tempFrame);
   };
   const handlePlayerBegin = () => {
     currentFrameChange(0);
   };
   const handlePlayerPrev = () => {
-    const tempFrame = sliderValueToFrame(sliderValue);
-    currentFrameChange(tempFrame - 30);
+    currentFrameChange(currentFrame - 30);
   };
   const handlePlayerPlay = () => {
     dispatch(setIsPause(!isPause));
   };
   const handlePlayerNext = () => {
-    const tempFrame = sliderValueToFrame(sliderValue);
-    currentFrameChange(tempFrame + 30);
+    currentFrameChange(currentFrame + 30);
   };
   const handlePlayerEnd = () => {
     currentFrameChange(totleFrame);
@@ -107,34 +151,43 @@ export default function Video() {
     } else if (tempFrame < 0) {
       tempFrame = 0;
     }
-    // 帧换成时间
-    setCurrentTimeStr(frameToTime(tempFrame));
-    // 帧换成值
-    setSliderValue(frameToSliderValue(tempFrame));
+    dispatch(setCurrentFrame(tempFrame));
     dispatch(setIsPause(true));
   };
   const handleTestAddPic = () => {
-    const picH: IBackground = {
-      type: EMaterialType.PICTURE,
-      url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/gAob4GJE.png/720p_webp",
-    };
-    const picW: IBackground = {
-      type: EMaterialType.PICTURE,
-      url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/U1mtsE2j.jpg/720p_webp",
-    };
+    // const picH: IBackground = {
+    //   type: EMaterialType.PICTURE,
+    //   url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/gAob4GJE.png/720p_webp",
+    // };
+    // const picW: IBackground = {
+    //   type: EMaterialType.PICTURE,
+    //   url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/U1mtsE2j.jpg/720p_webp",
+    // };
 
-    const bcakground: IMaterialKeyValue = {
-      type: EMaterialType.BACKGROUND,
-      value: picW,
+    // const bcakground: IBackground = {
+    //   type: EMaterialType.PICTURE,
+    //   url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/U1mtsE2j.jpg/720p_webp",
+    // };
+    // const digitalMan: IDigitalMan = {
+    //   url: "https://zenvideo-pro.gtimg.com/formal/digital_human/preview/c7a2c5292094cda1dcc47d6bded1e430.png",
+    // };
+    // const backgroundMusic: IBackgroundMusic = {
+    //   url: 'https://isure6.stream.qqmusic.qq.com/C200002NGrGT19gWtu.m4a?guid=2000000025&vkey=F2DE8326192D744C14EF7A2B5E315C13A9A45B295348EF1F6BBD09C3E02B7FE12AE4358EE968844BD3AE3F36DB6075E47CAB88E41AD3ECD6&uin=0&fromtag=20025',
+    // };
+    const digitalManVoice: IDigitalManVoice = {
+      url: "https://819bb5abfa632a6e17b1b6d12de52eb6.dlied1.cdntips.net/tvcqqmusicectype.gtimg.cn/music/56417e8b9f83a5d993642a918145ba03/56417e8b9f83a5d993642a918145ba03.m4a?mkey=648a823d3d909b6e&f=8917&sign=q-sign-algorithm%3Dsha1%26q-ak%3DPnRHmOkbUzkfQgOR3YC0ACL4%26q-sign-time%3D1686807738%3B1686822138%26q-key-time%3D1686807738%3B1686822138%26q-header-list%3Dhost%26q-url-param-list%3D%26q-signature%3D8afc8fcbfbec7916d5bf9a69103dd1e9fb50ad8d&cip=61.144.189.155&proto=https",
     };
-    dispatch(setBackgoundMaterial(bcakground));
+    // dispatch(setBackgoundMaterial(bcakground));
     const videoUrl =
       "https://outin-ca2aab8bad2511e9b12400163e1c9256.oss-cn-shanghai.aliyuncs.com/customerTrans/7d05b5a381ec6c706e352e241f652337/b7b890f-1878d131ef9-0000-0000-013-7f844.mp4";
     const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(materialMap);
-    tempMaterialMap.set(EMaterialType.DIGITALMAN, [picH]);
+    // tempMaterialMap.set(EMaterialType.DIGITALMAN, [picH]);
+    tempMaterialMap.set(EMaterialType.DIGITALMANVOICE, [digitalManVoice]);
+    // tempMaterialMap.set(EMaterialType.AUDIO, [backgroundMusic]);
 
-    dispatch(setPreviewVideo(videoUrl));
-    dispatch(setMaterialMap(tempMaterialMap));
+    dispatch(setFinishedVideoUrl(videoUrl));
+    // dispatch(setMaterialMap(tempMaterialMap));
+    // dispatch(setDigitalMan(digitalMan));
   };
   const sliderValueToFrame = (value: number) => Math.floor((value / 100) * totleFrame);
   const frameToSliderValue = (value: number) => Math.ceil((value / totleFrame) * 100);
@@ -160,6 +213,7 @@ export default function Video() {
               style={{ width: 80 }}
               onChange={handleRateChange}
               options={RATETYPE}
+              disabled={disableRateAndSpeed}
             />
             <Select
               className="video-player-select"
@@ -167,6 +221,7 @@ export default function Video() {
               style={{ width: 80 }}
               onChange={handleSpeedChange}
               options={SPEEDTYPE}
+              disabled={disableRateAndSpeed}
             />
           </div>
           <div className="video-controller-center">

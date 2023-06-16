@@ -63,3 +63,5 @@ export type TFetchMaterialParams = {
   contentType: EContentType;
   pictureRule: EPicRule;
 } & IPageParams;
+
+export type ISynthesis = TSaveDraftParams;

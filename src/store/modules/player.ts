@@ -2,8 +2,18 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import { RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
-import { EMaterialType, IMaterialKeyValue, TMateirals } from "src/types/materialType";
+import {
+  EMaterialType,
+  IBackground,
+  IBackgroundMusic,
+  IDigitalMan,
+  IDigitalManVoice,
+  IMaterialKeyValue,
+  TMateirals,
+} from "src/types/materialType";
 // import { RootState } from ".."
+import { enableMapSet } from "immer";
+enableMapSet();
 
 // Define a type for the slice state
 interface PlayerState {
@@ -17,8 +27,8 @@ interface PlayerState {
   speed: ISpeedType;
   isPause: boolean;
   materialMap: Map<EMaterialType, Array<TMateirals>>;
-  backgoundMaterial: IMaterialKeyValue | null;
-  previewVideo: string;
+  backgoundMaterial: IBackground | null;
+  finishedVideoUrl: string;
   selectMaterial: IMaterialKeyValue | null;
 }
 
@@ -35,7 +45,7 @@ const initialState: PlayerState = {
   isPause: true,
   materialMap: new Map(),
   backgoundMaterial: null,
-  previewVideo: "",
+  finishedVideoUrl: "",
   selectMaterial: null,
 };
 
@@ -43,6 +53,10 @@ export const slice = createSlice({
   name: "player",
   initialState,
   reducers: {
+    setCurrentFrame: (state, action: PayloadAction<number>) => {
+      state.currentFrame = action.payload;
+      // 设置currentTime字符串
+    },
     setCurrentTime: (state, action: PayloadAction<number>) => {
       state.currentTime = action.payload;
       // 设置currentTime字符串
@@ -66,14 +80,39 @@ export const slice = createSlice({
     setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue>) => {
       state.selectMaterial = action.payload;
     },
-    setBackgoundMaterial: (state, action: PayloadAction<IMaterialKeyValue>) => {
-      state.backgoundMaterial = action.payload;
-    },
+
     setMaterialMap: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
       state.materialMap = action.payload;
     },
-    setPreviewVideo: (state, action: PayloadAction<string>) => {
-      state.previewVideo = action.payload;
+    setFinishedVideoUrl: (state, action: PayloadAction<string>) => {
+      state.finishedVideoUrl = action.payload;
+    },
+    setBackgoundMaterial: (state, action: PayloadAction<IBackground>) => {
+      state.backgoundMaterial = action.payload;
+    },
+    setBackgoundMusic: (state, action: PayloadAction<IBackgroundMusic>) => {
+      const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(state.materialMap);
+      tempMaterialMap.set(EMaterialType.BACKGROUNDMUSIC, [action.payload]);
+      state.materialMap = tempMaterialMap;
+    },
+    playFinishedVideo: (state, action: PayloadAction<string>) => {
+      state.finishedVideoUrl = action.payload;
+    },
+    recoverEditer: state => {
+      state.finishedVideoUrl = "";
+    },
+    // setDraft: (state, action: PayloadAction<any>) => {
+
+    // },
+    setDigitalMan: (state, action: PayloadAction<IDigitalMan>) => {
+      const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(state.materialMap);
+      tempMaterialMap.set(EMaterialType.DIGITALMAN, [action.payload]);
+      state.materialMap = tempMaterialMap;
+    },
+    setDigitalManVoice: (state, action: PayloadAction<IDigitalManVoice>) => {
+      const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(state.materialMap);
+      tempMaterialMap.set(EMaterialType.DIGITALMANVOICE, [action.payload]);
+      state.materialMap = tempMaterialMap;
     },
   },
 });
@@ -81,13 +120,21 @@ export const slice = createSlice({
 export const {
   setCurrentTime,
   setEndTime,
+  setCurrentFrame,
   setRate,
   setSpeed,
   setIsPause,
+  setTotleFrame,
   setSelectMaterial,
   setMaterialMap,
-  setBackgoundMaterial,
-  setPreviewVideo,
+  setFinishedVideoUrl,
+  setBackgoundMaterial, // 设置背景图
+  setBackgoundMusic, // 设置背景音乐
+  playFinishedVideo, // 播放成品视频，传入url
+  recoverEditer, // 从成品视频播放回到编辑状态
+  // setDraft, // 编辑草稿
+  setDigitalMan, // 添加或者替换数字人
+  setDigitalManVoice, // 添加或者替换数字人音频
 } = slice.actions;
 // export const selectRate = (state: RootState) => state.player.rate
 // export const selectSpeed = (state: RootState) => state.player.speed
