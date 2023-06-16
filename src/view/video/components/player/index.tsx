@@ -263,6 +263,7 @@ export default function Player() {
           ref={videodiv}
           src={videoUrl}
           autoPlay={false}
+          crossOrigin="Anonymous"
           muted
         ></video>
         <canvas

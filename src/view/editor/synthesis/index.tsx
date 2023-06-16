@@ -157,7 +157,7 @@ export default function SynthesisPop({
       <Modal
         className="header-expend-tip"
         width={426}
-        title="合成设置"
+        title="功能消耗提示"
         open={isShowExpendTip}
         onOk={handleExpendTipOk}
         onCancel={handleExpendTipHide}
