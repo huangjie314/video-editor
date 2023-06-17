@@ -1,4 +1,5 @@
 export enum EMaterialType {
+  BACKGROUND, // 背景类型
   BACKGROUNDMUSIC, // 背景声音
   VIDEO,
   DIGITALMAN, // 数字人
@@ -12,9 +13,12 @@ export enum EMaterialType {
 interface IControlBase {
   x?: number;
   y?: number;
+  width?: number;
+  height?: number;
   scale?: number;
   rotate?: number;
   isControl?: boolean; // 是否允许拖拽
+  id?: number;
   // 时间轴
 }
 export interface IDigitalMan extends IControlBase {
@@ -56,6 +60,7 @@ export interface IBackgroundMusic {
   volume?: number; // 音量
 }
 export type TMateirals =
+  | IBackground
   | IDigitalMan
   | IDigitalManVoice
   | IBackgroundMusic
@@ -66,5 +71,5 @@ export type TMateirals =
 
 export interface IMaterialKeyValue {
   type: EMaterialType;
-  value: TMateirals & IBackground;
+  value: TMateirals;
 }

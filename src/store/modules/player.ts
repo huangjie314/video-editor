@@ -18,16 +18,11 @@ enableMapSet();
 // Define a type for the slice state
 interface PlayerState {
   currentFrame: number;
-  currentTime: number;
-  currentTimeStr: string;
   totleFrame: number;
-  endTime: number;
-  endTimeStr: string;
   rate: IRateType;
   speed: ISpeedType;
   isPause: boolean;
   materialMap: Map<EMaterialType, Array<TMateirals>>;
-  backgoundMaterial: IBackground | null;
   finishedVideoUrl: string;
   selectMaterial: IMaterialKeyValue | null;
 }
@@ -35,18 +30,22 @@ interface PlayerState {
 // Define the initial state using that type
 const initialState: PlayerState = {
   currentFrame: 0,
-  currentTime: 0,
-  currentTimeStr: "00:00:00",
   totleFrame: 90,
-  endTime: 3 * 30,
-  endTimeStr: "00:03:00",
   rate: defaultRateType,
   speed: defaultSpeedType,
   isPause: true,
   materialMap: new Map(),
-  backgoundMaterial: null,
   finishedVideoUrl: "",
   selectMaterial: null,
+};
+
+const setMapByMaterial = (state: PlayerState, material: IMaterialKeyValue) => {
+  state.finishedVideoUrl = "";
+  // state.selectMaterial = material;
+  const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(state.materialMap);
+  // TODO: 后台如果一个类型有多条数据，这里需要拓展
+  tempMaterialMap.set(material.type, [material.value]);
+  state.materialMap = tempMaterialMap;
 };
 
 export const slice = createSlice({
@@ -55,15 +54,6 @@ export const slice = createSlice({
   reducers: {
     setCurrentFrame: (state, action: PayloadAction<number>) => {
       state.currentFrame = action.payload;
-      // 设置currentTime字符串
-    },
-    setCurrentTime: (state, action: PayloadAction<number>) => {
-      state.currentTime = action.payload;
-      // 设置currentTime字符串
-    },
-    setEndTime: (state, action: PayloadAction<number>) => {
-      state.endTime = action.payload;
-      // 设置currentTime字符串
     },
     setRate: (state, action: PayloadAction<IRateType>) => {
       state.rate = action.payload;
@@ -77,11 +67,18 @@ export const slice = createSlice({
     setTotleFrame: (state, action: PayloadAction<number>) => {
       state.totleFrame = action.payload;
     },
+    addMaterial: (state, action: PayloadAction<IMaterialKeyValue>) => {
+      setMapByMaterial(state, {
+        type: action.payload.type,
+        value: action.payload.value,
+      });
+    },
     setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue>) => {
       state.selectMaterial = action.payload;
-      const tempMaterialMap = new Map(state.materialMap);
-      tempMaterialMap.set(action.payload.type, [action.payload.value]);
-      state.materialMap = tempMaterialMap;
+      setMapByMaterial(state, {
+        type: action.payload.type,
+        value: action.payload.value,
+      });
     },
     setMaterialMap: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
       state.materialMap = action.payload;
@@ -90,12 +87,18 @@ export const slice = createSlice({
       state.finishedVideoUrl = action.payload;
     },
     setBackgoundMaterial: (state, action: PayloadAction<IBackground>) => {
-      state.backgoundMaterial = action.payload;
+      const backgroundMaterial = {
+        type: EMaterialType.BACKGROUND,
+        value: action.payload,
+      };
+      state.selectMaterial = backgroundMaterial;
+      setMapByMaterial(state, backgroundMaterial);
     },
     setBackgoundMusic: (state, action: PayloadAction<IBackgroundMusic>) => {
-      const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(state.materialMap);
-      tempMaterialMap.set(EMaterialType.BACKGROUNDMUSIC, [action.payload]);
-      state.materialMap = tempMaterialMap;
+      setMapByMaterial(state, {
+        type: EMaterialType.BACKGROUNDMUSIC,
+        value: action.payload,
+      });
     },
     playFinishedVideo: (state, action: PayloadAction<string>) => {
       state.finishedVideoUrl = action.payload;
@@ -103,25 +106,27 @@ export const slice = createSlice({
     recoverEditer: state => {
       state.finishedVideoUrl = "";
     },
-    // setDraft: (state, action: PayloadAction<any>) => {
-
-    // },
+    setDraft: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
+      state.materialMap = action.payload;
+    },
     setDigitalMan: (state, action: PayloadAction<IDigitalMan>) => {
-      const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(state.materialMap);
-      tempMaterialMap.set(EMaterialType.DIGITALMAN, [action.payload]);
-      state.materialMap = tempMaterialMap;
+      const digitalManMaterial = {
+        type: EMaterialType.DIGITALMAN,
+        value: action.payload,
+      };
+      state.selectMaterial = digitalManMaterial;
+      setMapByMaterial(state, digitalManMaterial);
     },
     setDigitalManVoice: (state, action: PayloadAction<IDigitalManVoice>) => {
-      const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(state.materialMap);
-      tempMaterialMap.set(EMaterialType.DIGITALMANVOICE, [action.payload]);
-      state.materialMap = tempMaterialMap;
+      setMapByMaterial(state, {
+        type: EMaterialType.DIGITALMAN,
+        value: action.payload,
+      });
     },
   },
 });
 
 export const {
-  setCurrentTime,
-  setEndTime,
   setCurrentFrame,
   setRate,
   setSpeed,
@@ -134,7 +139,7 @@ export const {
   setBackgoundMusic, // 设置背景音乐
   playFinishedVideo, // 播放成品视频，传入url
   recoverEditer, // 从成品视频播放回到编辑状态
-  // setDraft, // 编辑草稿
+  setDraft, // 编辑草稿
   setDigitalMan, // 添加或者替换数字人
   setDigitalManVoice, // 添加或者替换数字人音频
 } = slice.actions;
