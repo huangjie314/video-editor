@@ -11,7 +11,6 @@ type TPictureGalleryProps = {
 };
 
 const PictureGallery: React.FC<TPictureGalleryProps> = props => {
-  console.log("PictureGallery render");
   const [activeKey, setActiveKey] = useState<number>();
   const dispatch = useAppDispatch();
 

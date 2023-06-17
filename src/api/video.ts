@@ -3,11 +3,14 @@ import { message } from "antd";
 import { ISynthesis } from "src/types/api";
 import user from "src/utils/user";
 
-export const fetchVideoList = () => {
-  return http.post("/vms/user/video/page", {
-    page: "",
-    size: "",
+export const fetchVideoList = async (page: number, size = 50) => {
+  const res = await http.post("/vms/user/video/page", {
+    page: page,
+    size: size,
   });
+  if (res.status === 200) {
+    return res.result;
+  }
 };
 
 export const fetchSynthesis = async (params: ISynthesis) => {

@@ -1,49 +1,43 @@
 import { Avatar, List, Button } from "antd";
 import { DownloadOutlined } from "@ant-design/icons";
-import React from "react";
+import React, { useState } from "react";
 import styles from "./style.module.less";
+import { fetchVideoList } from "src/api/video";
+import { useMount } from "ahooks";
 
-const data = [
-  {
-    title: "Ant Design Title 1",
-  },
-  {
-    title: "Ant Design Title 2",
-  },
-  {
-    title: "Ant Design Title 3",
-  },
-  {
-    title: "Ant Design Title 4",
-  },
-];
+const WorksPane: React.FC = () => {
+  const [rows, setRows] = useState<Array<Record<string, any>>>([]);
 
-const WorksPane: React.FC = () => (
-  <>
+  useMount(() => {
+    fetchVideoList(1).then(res => {
+      setRows(res ? res.rows : []);
+    });
+  });
+
+  return (
     <List
       className={styles.works__pane}
       itemLayout="horizontal"
-      dataSource={data}
-      renderItem={(item, index) => (
+      dataSource={rows}
+      rowKey="videoId"
+      renderItem={item => (
         <List.Item className={styles.works__item}>
           <List.Item.Meta
-            avatar={
-              <Avatar src={`https://xsgames.co/randomusers/avatar.php?g=pixel&key=${index}`} />
-            }
-            title={<span className={styles.works__title}>{item.title}</span>}
+            avatar={<Avatar src={item.videoCover} />}
+            title={<span className={styles.item__title}>{item.videoName}</span>}
             description={
               <>
-                <p className={styles.works__created}>创建于 2023-06-10 12:20:25</p>
-                <p className={styles.works__info}>2.4MB | 00:25</p>
+                <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
+                <p className={styles.item__info}>2.4MB | {item.videoDuration}</p>
               </>
             }
           />
-          <Button type="primary" shape="round" icon={<DownloadOutlined />}>
+          <Button type="primary" shape="round" icon={<DownloadOutlined />} href={item.videoUrl}>
             下载
           </Button>
         </List.Item>
       )}
     />
-  </>
-);
+  );
+};
 export default WorksPane;

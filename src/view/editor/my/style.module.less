@@ -31,20 +31,20 @@
 }
 .works__pane, .draft__pane {
   padding: 0 18px;
-  .works__item {
+  .works__item, .draft__item {
     height: 120px;
     background: #4C4E4C;
     border-radius: 4px;
     margin-bottom: 8px;
     padding: 20px;
-    .works__title {
+    .item__title {
       font-family: MiSans-Medium;
       font-size: 16px;
       color: #FFFFFF;
       line-height: 18px;
-      font-weight: 500;
+      font-weight: 600;
     }
-    .works__created {
+    .item__created {
       font-family: MiSans-Normal;
         font-size: 12px;
         color: #979997;
@@ -52,7 +52,7 @@
         font-weight: 400;
         margin-bottom: 16px;
     }
-    .works__info {
+    .item__info {
       font-family: MiSans-Normal;
       font-size: 12px;
       color: #979997;
@@ -75,5 +75,91 @@
     color: #FD6343;
     font-weight: 400;
     cursor: pointer;
+  }
+}
+
+.myinfo__card {
+  width: 320px;
+  // height: 374px;
+  background: #FFFFFF;
+  box-shadow: 0px 2px 13px 0px rgba(0,0,0,0.05);
+  border-radius: 8px;
+ 
+  overflow: hidden;
+  .card__top {
+    display: flex;
+    align-items: center;
+    background: red;
+    padding: 20px;
+    background: linear-gradient(#fff8ea, #FFFFFF);
+    .phone {
+      font-size: 16px;
+      color: #333533;
+      line-height: 14px;
+      font-weight: 600;
+      margin-left: 15px;
+    }
+  }
+  .card__middle {
+    padding: 0 20px;
+    max-height: 557px;
+    overflow-y: auto;
+    .title {
+      margin-bottom: 12px;
+    }
+    .title__txt {
+      font-size: 12px;
+      color: #431E00;
+      font-weight: 600;
+    }
+    .unfold__txt {
+      font-size: 12px;
+      color: #979997;
+      float: right;
+      cursor: pointer;
+    }
+    .rights {
+      .rights__item {
+        display: flex;
+        align-items: center;
+        padding: 8px 0 ;
+        .rights__icon {
+          border: 1px solid;
+          display: block;
+          flex-shrink: 0;
+          width: 40px;
+          height: 40px;
+          margin-right: 10px;
+          border-radius: 50%;
+        }
+        .intro__title {
+          font-size: 12px;
+          color: #333533;
+          font-weight: 600;
+          margin-bottom: 3px;
+        }
+        .intro__desc {
+          font-size: 10px;
+          color: #979997;
+          font-weight: 400;
+        }
+      }
+      
+    }
+  }
+  .card__bottom {
+    height: 54px;
+    width: 100%;
+    border-top: 1px solid rgba(246,248,246,1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    span {
+      font-size: 12px;
+      color: #FD6343;
+      font-weight: 600;
+      cursor: pointer;
+    }
   }
 }

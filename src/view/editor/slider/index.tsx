@@ -4,6 +4,8 @@ import { useState } from "react";
 import { classNames } from "utils/utils";
 import { useMount } from "ahooks";
 import lazyLoad from "src/router/lazyLoad";
+import { Tooltip } from "antd";
+import MyInfoCard from "../my/my-info-card";
 
 export type TMenuItem = {
   key: string;
@@ -32,8 +34,8 @@ const items: TMenuItem[] = [
     key: "musicEdit",
     icon: new URL("src/assets/image/icon-music.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-music-active.png", import.meta.url).href,
-    label: "音乐编辑",
-    element: lazyLoad(() => import("../bg-edit")),
+    label: "配乐编辑",
+    element: lazyLoad(() => import("../music-edit")),
   },
   {
     key: "my",
@@ -60,30 +62,39 @@ const Slider: React.FC<TSliderProps> = props => {
     props.onClickSliderItem(item);
   };
 
+  const renderItem = (item: TMenuItem) => (
+    <li
+      className={classNames([
+        styles.menu__item,
+        styles[item.key],
+        activeKey === item.key ? styles["is--active"] : null,
+      ])}
+      onClick={() => onClick(item)}
+    >
+      <div
+        className={styles.menu__sprite}
+        style={{
+          backgroundImage: `url(${item[activeKey === item.key ? "activeIcon" : "icon"]}`,
+        }}
+      ></div>
+      <span className={styles.menu__text}>{item.label}</span>
+    </li>
+  );
+
   return (
     <div className={styles.menu}>
       <ul>
-        {items.map(item => {
-          return (
-            <li
-              className={classNames([
-                styles.menu__item,
-                styles[item.key],
-                activeKey === item.key ? styles["is--active"] : null,
-              ])}
-              key={item.key}
-              onClick={() => onClick(item)}
-            >
-              <div
-                className={styles.menu__sprite}
-                style={{
-                  backgroundImage: `url(${item[activeKey === item.key ? "activeIcon" : "icon"]}`,
-                }}
-              ></div>
-              <span className={styles.menu__text}>{item.label}</span>
-            </li>
-          );
-        })}
+        {items.map(item => (
+          <div key={item.key}>
+            {item.key === "my" ? (
+              <Tooltip title={<MyInfoCard />} color="transparent" placement="leftTop">
+                {renderItem(item)}
+              </Tooltip>
+            ) : (
+              renderItem(item)
+            )}
+          </div>
+        ))}
       </ul>
     </div>
   );

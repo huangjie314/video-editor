@@ -1,0 +1,73 @@
+.music__edit__tabs {
+  height: 100%;
+  :global {
+    .ant-tabs-nav{
+      background: #1E1E1E;
+      &::before {
+        content: none;
+      }
+      .ant-tabs-tab {
+        padding: 10px 20px;
+        font-size: 12px;
+        color: #979997;
+      }
+      .ant-tabs-tab-active {
+        background: @panel-color;
+        .ant-tabs-tab-btn {
+          color: #FFFFFF;
+        }
+      }
+    }
+    .ant-tabs-ink-bar {
+      display: none;
+    }
+  } 
+}
+.music__list {
+  padding: 16px 18px 0;
+  .music__item {
+    margin-bottom: 20px;
+    .music__cover {
+      height: 100px;
+      cursor: pointer;
+      background: #4C4E4C;
+      border-radius: 4px;
+      border: 2px solid transparent;
+      position: relative;;
+      &.active {
+        border-color:rgba(58,142,240,1) ;
+      }
+      .disc__img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 85px;
+        height: 60px;
+        background: url('/src/assets/image/disc.png') no-repeat;
+        background-size: 100%;
+      }
+    }
+    .music__title {
+      font-family: MiSans-Normal;
+      font-size: 12px;
+      color: #C9CBC9;
+      letter-spacing: 0.5px;
+      font-weight: 400;
+      margin-top: 6px;
+      .one-text-ellipsis();
+    }
+  }
+}
+.upload__section {
+  padding: 8px 18px 16px;
+  border-bottom: 1px solid #4C4E4C;
+}
+.upload :global .ant-upload-select {
+  width: 114px !important;
+  height: 114px !important;
+}
+.audio {
+  position: absolute;
+  z-index: 1;
+}

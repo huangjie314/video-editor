@@ -65,6 +65,9 @@ export const graphCodeRequest = async () => {
   }
 };
 
-export const fetchUserDetail = () => {
-  return http.post("/vms/user/detail", {});
+export const fetchUserDetail = async () => {
+  const res = await http.post("/vms/user/detail", {});
+  if (res.status === 200) {
+    return res.result;
+  }
 };
