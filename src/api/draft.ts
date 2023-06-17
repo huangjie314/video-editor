@@ -2,11 +2,14 @@ import http from "src/utils/http";
 import { message } from "antd";
 import type { TSaveDraftParams } from "src/types/api";
 
-export const fetchDraftList = () => {
-  return http.post("/vms/user/draft/page", {
-    page: "",
-    size: "",
+export const fetchDraftList = async (page: number, size = 50) => {
+  const res = await http.post("/vms/user/draft/page", {
+    page: page,
+    size: size,
   });
+  if (res.status === 200) {
+    return res.result;
+  }
 };
 
 export const fetchDraftDetail = (draftId: number) => {
@@ -31,7 +34,7 @@ export const delDraft = async (draftId: number) => {
   });
   if (res.status === 200) {
     message.success("删除成功");
-    return res;
+    return true;
   } else {
     message.error("删除失败");
   }

@@ -1,3 +1,4 @@
+import { message } from "antd";
 import axios from "axios";
 import cookie from "js-cookie";
 import Config from "src/config/config";
@@ -81,6 +82,9 @@ export default {
         .then(res => {
           if (res.status === 200) {
             resolve(res.data);
+            if (res.data.status === 605) {
+              message.error(res.data.message);
+            }
           } else {
             resolve({
               code: 2000,

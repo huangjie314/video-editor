@@ -11,12 +11,12 @@ const onChange = (key: string) => {
 
 const items: TabsProps["items"] = [
   {
-    key: "1",
+    key: "works",
     label: `作品`,
     children: <WorksPane />,
   },
   {
-    key: "2",
+    key: "draft",
     label: `草稿`,
     children: <DraftPane />,
   },
