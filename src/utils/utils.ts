@@ -81,6 +81,13 @@ export const fillInZero = (value: number): string => {
   return "" + temp;
 };
 
+export const secondToTime = (second: number): string => {
+  const currentSecond = second >= 60 ? second % 60 : second;
+  const currentMin = Math.floor(second / 60) >= 1 ? Math.floor(second / 60) : 0;
+  const time = fillInZero(currentMin) + ":" + fillInZero(currentSecond);
+  return time;
+};
+
 export const frameToTime = (frame: number): string => {
   const currentFrame = frame % frameCount;
   const tempSecond = Math.floor(frame / frameCount);
@@ -182,4 +189,16 @@ export const getAudioDuration = (url: string): Promise<{ duration: number }> => 
       reject(error);
     }
   });
+};
+
+export const dataURLtoFile = (dataurl: any, filename: string): File => {
+  const arr = dataurl.split(",");
+  const mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new File([u8arr], filename, { type: mime });
 };

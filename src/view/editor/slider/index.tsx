@@ -4,7 +4,7 @@ import { useState } from "react";
 import { classNames } from "utils/utils";
 import { useMount } from "ahooks";
 import lazyLoad from "src/router/lazyLoad";
-import {Tooltip} from 'antd';
+import { Tooltip } from "antd";
 import MyInfoCard from "../my/my-info-card";
 
 export type TMenuItem = {
@@ -63,42 +63,38 @@ const Slider: React.FC<TSliderProps> = props => {
   };
 
   const renderItem = (item: TMenuItem) => (
-<li
-              className={classNames([
-                styles.menu__item,
-                styles[item.key],
-                activeKey === item.key ? styles["is--active"] : null,
-              ])}
-              onClick={() => onClick(item)}
-            >
-              <div
-                className={styles.menu__sprite}
-                style={{
-                  backgroundImage: `url(${item[activeKey === item.key ? "activeIcon" : "icon"]}`,
-                }}
-              ></div>
-              <span className={styles.menu__text}>{item.label}</span>
-            </li>
-  )
+    <li
+      className={classNames([
+        styles.menu__item,
+        styles[item.key],
+        activeKey === item.key ? styles["is--active"] : null,
+      ])}
+      onClick={() => onClick(item)}
+    >
+      <div
+        className={styles.menu__sprite}
+        style={{
+          backgroundImage: `url(${item[activeKey === item.key ? "activeIcon" : "icon"]}`,
+        }}
+      ></div>
+      <span className={styles.menu__text}>{item.label}</span>
+    </li>
+  );
 
   return (
     <div className={styles.menu}>
       <ul>
-        {items.map(
-          item => (
-            <div key={item.key}>
-              {
-                item.key === 'my' ? <Tooltip title={<MyInfoCard />} color="transparent" placement="leftTop">
+        {items.map(item => (
+          <div key={item.key}>
+            {item.key === "my" ? (
+              <Tooltip title={<MyInfoCard />} color="transparent" placement="leftTop">
                 {renderItem(item)}
-              </Tooltip> : renderItem(item)
-              }
-            </div>
-            
-            
-            )
-            
-        )
-        }
+              </Tooltip>
+            ) : (
+              renderItem(item)
+            )}
+          </div>
+        ))}
       </ul>
     </div>
   );
