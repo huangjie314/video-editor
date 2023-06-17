@@ -12,17 +12,17 @@ const onChange = (key: string) => {
 
 const items: TabsProps["items"] = [
   {
-    key: "1",
+    key: "digitalHumanPane",
     label: `数字人`,
     children: <DigitalPane />,
   },
   {
-    key: "2",
+    key: "dubPane",
     label: `配音`,
     children: <DubPane />,
   },
   {
-    key: "3",
+    key: "contentPane",
     label: `内容`,
     children: <ContentPane />,
   },

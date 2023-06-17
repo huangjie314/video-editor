@@ -2,15 +2,18 @@ import React, { useState } from "react";
 import { classNames } from "utils/utils";
 import styles from "./style.module.less";
 import { Col, Row } from "antd";
-
-const digitalList = Array.from({ length: 9 }, (_, index) => ({
-  id: index,
-  name: "小雨" + index,
-  src: new URL("src/assets/image/1.jpeg", import.meta.url).href,
-}));
+import { useMount } from "ahooks";
+import { fetchDigitalHumanList } from "src/api/digital-human";
 
 const DigitalPane: React.FC = () => {
   const [activeKey, setActiveKey] = useState<number>();
+  const [rows, setRows] = useState<Record<string, any>[]>([]);
+
+  useMount(() => {
+    fetchDigitalHumanList(1).then(res => {
+      setRows(res ? res.rows : []);
+    });
+  });
 
   const onChooseDigital = (id: number) => {
     setActiveKey(id);
@@ -19,17 +22,17 @@ const DigitalPane: React.FC = () => {
   return (
     <div className={styles.digital__pane}>
       <Row gutter={8}>
-        {digitalList.map(item => (
-          <Col className="gutter-row" span={8} key={item.id}>
+        {rows.map(item => (
+          <Col className="gutter-row" span={8} key={item.digitalHumanId}>
             <div
               className={classNames([
                 styles.digital__items,
-                activeKey === item.id ? styles.active : null,
+                activeKey === item.digitalHumanId ? styles.active : null,
               ])}
-              onClick={() => onChooseDigital(item.id)}
+              onClick={() => onChooseDigital(item.digitalHumanId)}
             >
-              <img src={item.src} />
-              <span className={styles.digital__items__nickname}>{item.name}</span>
+              <img src={item.anchorHeadImg} />
+              <span className={styles.digital__items__nickname}>{item.anchorName}</span>
             </div>
           </Col>
         ))}

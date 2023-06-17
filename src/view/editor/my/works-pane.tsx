@@ -1,24 +1,24 @@
 import { Avatar, List, Button } from "antd";
 import { DownloadOutlined } from "@ant-design/icons";
-import React, { useState } from "react";
+import React from "react";
 import styles from "./style.module.less";
 import { fetchVideoList } from "src/api/video";
-import { useMount } from "ahooks";
+import { useRequest } from "ahooks";
 
 const WorksPane: React.FC = () => {
-  const [rows, setRows] = useState<Array<Record<string, any>>>([]);
-
-  useMount(() => {
-    fetchVideoList(1).then(res => {
-      setRows(res ? res.rows : []);
-    });
+  const { data, mutate } = useRequest<Record<string, any>[], number[]>(fetchVideoList, {
+    defaultParams: [1],
+    pollingInterval: 3000,
+    onSuccess(data: any) {
+      mutate(data ? data.rows : []);
+    },
   });
 
   return (
     <List
       className={styles.works__pane}
       itemLayout="horizontal"
-      dataSource={rows}
+      dataSource={data}
       rowKey="videoId"
       renderItem={item => (
         <List.Item className={styles.works__item}>

@@ -5,6 +5,7 @@ import Header from "./header/index";
 import Slider from "./slider/index";
 import type { TMenuItem } from "./slider";
 import { useState } from "react";
+import { createContext } from "react";
 import Video from "../video";
 import SynthesisPop from "./synthesis";
 const headerStyle: React.CSSProperties = {
@@ -20,6 +21,8 @@ const siderStyle: React.CSSProperties = {
   backgroundColor: "#333533",
   marginRight: "4px",
 };
+
+export const Context = createContext<object>({});
 
 const Component: React.FC = () => {
   const [tabElement, setTabElement] = useState<React.ReactNode>(null);
@@ -43,7 +46,9 @@ const Component: React.FC = () => {
             <Slider onClickSliderItem={onClickSliderItem} />
           </Layout.Sider>
           <Layout.Content className={styles.content__layout}>
-            <div className={styles.material__area}>{tabElement}</div>
+            <Context.Provider value={{ global: "hahaah" }}>
+              <div className={styles.material__area}>{tabElement}</div>
+            </Context.Provider>
             <div className={styles.preview__area}>
               <Video />
             </div>

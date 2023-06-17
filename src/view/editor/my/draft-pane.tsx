@@ -4,8 +4,8 @@ import React, { useRef, useState } from "react";
 import styles from "./style.module.less";
 import { delDraft, fetchDraftList, renameDraft } from "src/api/draft";
 import { useMount } from "ahooks";
-import { Modal } from 'antd';
-import { Form, Input } from 'antd';
+import { Modal } from "antd";
+import { Form, Input } from "antd";
 
 type TToolTipOpt = {
   videoId: number;
@@ -38,22 +38,22 @@ const ToolTipOpt: React.FC<TToolTipOpt> = ({
 
 const DraftPane: React.FC = () => {
   const [rows, setRows] = useState<Array<Record<string, any>>>([]);
-  const draftItemObj = useRef({});
+  const draftItemObj = useRef<Record<string, any>>({});
+  const [form] = Form.useForm();
+  const [open, setOpen] = useState(false);
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   useMount(() => {
     fetchList();
   });
-  
+
   const fetchList = () => {
     fetchDraftList(1).then(res => {
       setRows(res ? res.rows : []);
     });
   };
 
-  const [open, setOpen] = useState(false);
-  const [confirmLoading, setConfirmLoading] = useState(false);
-
-  const onRename = (item: {}) => {
+  const onRename = (item: object) => {
     draftItemObj.current = item;
     setOpen(true);
   };
@@ -61,20 +61,18 @@ const DraftPane: React.FC = () => {
   const handleOk = () => {
     form.validateFields().then(values => {
       setConfirmLoading(true);
-      renameDraft(draftItemObj.current.videoId,  values.draftName).then(res => {
+      renameDraft(draftItemObj.current.videoId, values.draftName).then(res => {
         res && fetchList();
         setOpen(false);
-      setConfirmLoading(false);
-      })
-    })
+        setConfirmLoading(false);
+      });
+    });
   };
 
   const handleCancel = () => {
-    console.log('Clicked cancel button');
+    console.log("Clicked cancel button");
     setOpen(false);
   };
-
-  const [form] = Form.useForm();
 
   return (
     <>
@@ -97,7 +95,13 @@ const DraftPane: React.FC = () => {
             />
             <Tooltip
               title={
-                <ToolTipOpt videoId={item.videoId} onDelete={fetchList} onRename={() => {onRename(item)}} />
+                <ToolTipOpt
+                  videoId={item.videoId}
+                  onDelete={fetchList}
+                  onRename={() => {
+                    onRename(item);
+                  }}
+                />
               }
             >
               <EllipsisOutlined style={{ color: "#FFFFFF", fontSize: "24px", cursor: "pointer" }} />
@@ -108,6 +112,7 @@ const DraftPane: React.FC = () => {
       <Modal
         title="重命名"
         centered
+        destroyOnClose
         open={open}
         onOk={handleOk}
         confirmLoading={confirmLoading}
@@ -115,13 +120,14 @@ const DraftPane: React.FC = () => {
       >
         <Form
           form={form}
+          preserve={false}
           initialValues={{ draftName: draftItemObj.current.videoName }}
           autoComplete="off"
         >
           <Form.Item
             label="草稿名"
             name="draftName"
-            rules={[{ required: true, message: '草稿名不能为空!' }]}
+            rules={[{ required: true, whitespace: true, message: "草稿名不能为空!" }]}
           >
             <Input placeholder="请输入草稿名" />
           </Form.Item>
@@ -130,4 +136,5 @@ const DraftPane: React.FC = () => {
     </>
   );
 };
+
 export default DraftPane;
