@@ -3,10 +3,10 @@ import { message } from "antd";
 import { ISynthesis } from "src/types/api";
 import user from "src/utils/user";
 
-export const fetchVideoList = () => {
+export const fetchVideoList = (page: number, size: number = 50) => {
   return http.post("/vms/user/video/page", {
-    page: "",
-    size: "",
+    page: page,
+    size: size,
   });
 };
 

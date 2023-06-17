@@ -2,6 +2,8 @@ import { Avatar, List, Button } from "antd";
 import { DownloadOutlined } from "@ant-design/icons";
 import React from "react";
 import styles from "./style.module.less";
+import { fetchVideoList } from "src/api/video";
+import { useMount } from 'ahooks';
 
 const data = [
   {
@@ -18,8 +20,16 @@ const data = [
   },
 ];
 
-const WorksPane: React.FC = () => (
-  <>
+
+
+const WorksPane: React.FC = () => {
+  useMount(() => {
+    fetchVideoList(1).then(res => {
+      console.log('1111', res);
+    })
+  })
+
+  return <>
     <List
       className={styles.works__pane}
       itemLayout="horizontal"
@@ -45,5 +55,5 @@ const WorksPane: React.FC = () => (
       )}
     />
   </>
-);
+};
 export default WorksPane;

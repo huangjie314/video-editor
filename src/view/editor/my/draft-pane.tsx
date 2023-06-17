@@ -2,6 +2,8 @@ import { Avatar, List, Tooltip } from "antd";
 import { EllipsisOutlined } from "@ant-design/icons";
 import React from "react";
 import styles from "./style.module.less";
+import { fetchDraftList } from "src/api/draft";
+import { useMount } from 'ahooks';
 
 const data = [
   {
@@ -32,8 +34,14 @@ const ToolTipTitle = (
   </ul>
 );
 
-const WorksPane: React.FC = () => (
-  <>
+const WorksPane: React.FC = () => {
+  useMount(() => {
+    fetchDraftList().then(res => {
+      console.log(res);
+    })
+  })
+
+  return <>
     <List
       className={styles.draft__pane}
       itemLayout="horizontal"
@@ -59,5 +67,5 @@ const WorksPane: React.FC = () => (
       )}
     />
   </>
-);
+};
 export default WorksPane;
