@@ -2,16 +2,18 @@ import { Col, Row } from "antd";
 import React, { useState } from "react";
 import styles from "./style.module.less";
 import { classNames } from "utils/utils";
-
-const dubList = Array.from({ length: 9 }, (_, index) => ({
-  id: index,
-  name: "小雨" + index,
-  sex: "女生" + index,
-  src: new URL("src/assets/image/1.jpeg", import.meta.url).href,
-}));
+import { useMount } from "ahooks";
+import { fetchDubList } from "src/api/digital-human";
 
 const DubPane: React.FC = () => {
   const [activeKey, setActiveKey] = useState<number>();
+  const [rows, setRows] = useState<Record<string, any>[]>([]);
+
+  useMount(() => {
+    fetchDubList(1).then(res => {
+      setRows(res ? res.rows : []);
+    });
+  });
 
   const onChooseDigital = (id: number) => {
     setActiveKey(id);
@@ -20,18 +22,18 @@ const DubPane: React.FC = () => {
   return (
     <div className={styles.dub__pane}>
       <Row gutter={8}>
-        {dubList.map(item => (
-          <Col className="gutter-row" span={12} key={item.id}>
+        {rows.map(item => (
+          <Col className="gutter-row" span={12} key={item.toneId}>
             <div
               className={classNames([
                 styles.dub__items,
-                activeKey === item.id ? styles.active : null,
+                activeKey === item.toneId ? styles.active : null,
               ])}
-              onClick={() => onChooseDigital(item.id)}
+              onClick={() => onChooseDigital(item.toneId)}
             >
-              <img src={item.src} />
+              <img src={item.timbreUrl} />
               <div>
-                <div className={styles.dub__items__nickname}>{item.name}</div>
+                <div className={styles.dub__items__nickname}>{item.timbreName}</div>
                 <span className={styles.dub__items__sex}>{item.sex}</span>
               </div>
             </div>
