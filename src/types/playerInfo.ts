@@ -10,7 +10,14 @@ export interface ISpeedType {
   label: string;
 }
 
-export enum EOffesetDirection {
+export enum ECanvasOffesetDirection {
   x,
   y,
+}
+
+export enum ETrackDirection {
+  TOPLEFT,
+  TOPRIGHT,
+  BOTTOMLEFT,
+  BOTTOMRIGHT,
 }

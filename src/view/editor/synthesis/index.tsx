@@ -49,7 +49,7 @@ export default function SynthesisPop({
     const pictureResourceList: Array<TPicResource> = [
       {
         resourceId: 0,
-        resourceUrl: "",
+        resourceUrl: "https://pic.to8to.com/te/shortlink/0b58972a073a4be088f5583d32dbc5d2.jpg",
         type: "BACKGROUND",
         resourceMetadata: {
           positionX: "0",
@@ -62,16 +62,16 @@ export default function SynthesisPop({
       styleId: "1",
       styleType: "1",
       timbreId: 1,
-      toneId: "toneId",
+      toneId: "yaxin-female",
     };
     const videoSynthesisParam: IVideoSynthesisParams = {
       anchorId: 1,
-      apparelId: "1",
+      apparelId: "red_suit",
       colorId: "#c03d35",
       digitalHumanId: "yidan",
       positionHorizontal: -0.25,
       positionVertical: 0.1,
-      postureId: "string",
+      postureId: "stand",
       zoom: 1,
     };
     // 发送请求，关闭弹窗

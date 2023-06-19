@@ -2,9 +2,9 @@ import "./index.less";
 import React, { useEffect, useRef, useState } from "react";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
-import { EMaterialType, IAudio, IDigitalMan, IText } from "src/types/materialType";
+import { EMaterialType, IAudio, IBackground, IDigitalMan, IText } from "src/types/materialType";
 import { dataURLtoFile, getImageSize, getVideoInfo } from "src/utils/utils";
-import { EOffesetDirection } from "src/types/playerInfo";
+import { ECanvasOffesetDirection, ETrackDirection } from "src/types/playerInfo";
 import { useHotkeys } from "react-hotkeys-hook";
 import { postObject } from "src/components/t8t-upload/api";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
@@ -23,16 +23,11 @@ export default function Player() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const currentSpeed = useAppSelector((state: RootState) => state.player.speed);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
-  const backgoundMaterial = useAppSelector((state: RootState) => state.player.backgoundMaterial);
   const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
   const isPause = useAppSelector((state: RootState) => state.player.isPause);
   const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame);
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
-  const [bgWidth, setBgWidth] = useState<number>(0);
-  const [bgHeight, setBgHeight] = useState<number>(0);
-  const [canvasOffsetLeft, setCanvasOffsetLeft] = useState<number>();
-  const [canvasOffsetTop, setCanvasOffsetTop] = useState<number>();
-  const [offsetDirection, setOffsetDirection] = useState<EOffesetDirection>();
+  const selectMaterial = useAppSelector((state: RootState) => state.player.selectMaterial);
   const [videoUrl, setVideoUrl] = useState(
     "https://outin-ca2aab8bad2511e9b12400163e1c9256.oss-cn-shanghai.aliyuncs.com/customerTrans/7d05b5a381ec6c706e352e241f652337/b7b890f-1878d131ef9-0000-0000-013-7f844.mp4",
   );
@@ -57,8 +52,12 @@ export default function Player() {
 
   // const audioUrl = new URL("src/assets/audio.mp3", import.meta.url).href;
   const stage: any = new window.createjs.Stage(canvas.current);
+  // stage.enableMouseOver();
   const previewContain = new window.createjs.Container();
+  const trackContain = new window.createjs.Container();
   stage.addChild(previewContain);
+  stage.addChild(trackContain);
+
   stage.autoClear = false; //可以防止绘制下来的视频闪烁
   window.createjs.Ticker.setFPS(60);
   window.createjs.Ticker.addEventListener("tick", () => {
@@ -72,64 +71,39 @@ export default function Player() {
   }, [currentSpeed]);
 
   useEffect(() => {
-    console.log("backgoundMaterial");
-    initDrawerByBg();
+    videoPlayPause();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [backgoundMaterial]);
+  }, [isPause]);
 
   useEffect(() => {
-    if (!bgHeight || !bgWidth) {
-      return;
-    }
-    if (currentRate.width / currentRate.height < bgWidth / bgHeight) {
-      setOffsetDirection(EOffesetDirection.x);
-      const scale = currentRate.height / bgHeight;
-      const tempCanvasOffsetLeft = (currentRate.width - bgWidth * scale) / 2;
-      setCanvasOffsetLeft(tempCanvasOffsetLeft);
-    } else {
-      setOffsetDirection(EOffesetDirection.y);
-      const scale = currentRate.width / bgWidth;
-      const tempCanvasOffsetTop = (currentRate.height - bgHeight * scale) / 2;
-      setCanvasOffsetTop(tempCanvasOffsetTop);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bgHeight, bgWidth, currentRate]);
-
-  useEffect(() => {
-    if (!previewContain || finishedVideoUrl) {
+    if (!previewContain) {
       return;
     }
     clearPreviewContainer(previewContain);
+    if (finishedVideoUrl) {
+      setVideoUrl(finishedVideoUrl);
+      getVideoInfo(finishedVideoUrl).then(({ height, width }) => {
+        const videoBitMap = new window.createjs.Bitmap(videodiv.current);
+        const scale = currentRate.height / height;
+        const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
+        videoBitMap.x = tempCanvasOffsetLeft;
+        videoBitMap.scale = scale;
+        previewContain.addChild(videoBitMap);
+      });
+      return;
+    }
     drawPreviewBg(previewContain);
     drawPreviewDigitalMan(previewContain);
     drawPreviewText(previewContain);
     addAudioToStage();
     addDigitalManVoiceToStage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvasOffsetLeft, canvasOffsetTop, materialMap, finishedVideoUrl, backgoundMaterial]);
+  }, [currentRate, materialMap, finishedVideoUrl]);
 
   useEffect(() => {
-    if (!previewContain || !finishedVideoUrl) {
-      return;
-    }
-    console.log("11111");
-    clearPreviewContainer(previewContain);
-    setVideoUrl(finishedVideoUrl);
-    getVideoInfo(finishedVideoUrl).then(({ height, width }) => {
-      const videoBitMap = new window.createjs.Bitmap(videodiv.current);
-      const scale = currentRate.height / height;
-      const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
-      videoBitMap.x = tempCanvasOffsetLeft;
-      videoBitMap.scale = scale;
-      previewContain.addChild(videoBitMap);
-    });
+    drawSelectTrack();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finishedVideoUrl]);
-
-  useEffect(() => {
-    videoPlayPause();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPause]);
+  }, [selectMaterial]);
 
   const clearPreviewContainer = (container: any) => {
     if (!container) {
@@ -141,43 +115,44 @@ export default function Player() {
     container.addChild(square);
   };
 
-  const initDrawerByBg = async () => {
-    // 背景只会有一个
-    if (!backgoundMaterial) {
-      return;
+  const drawPreviewBg = async (container: any) => {
+    const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
+    if (!backgroundMaterial || backgroundMaterial.length <= 0) {
+      return {};
     }
-    if (backgoundMaterial.type === EMaterialType.PICTURE) {
-      const { width, height } = await getImageSize(backgoundMaterial.url);
-      if (width && height) {
-        setBgWidth(() => width);
-        setBgHeight(() => height);
-      }
-    }
-  };
-
-  const drawPreviewBg = (container: any) => {
     // 一期只用绘制图片、后期会有视频、颜色、无
     // 背景只会有一个
-    if (!backgoundMaterial) {
-      return;
+    const { width = 0, height = 0 } = await getImageSize(backgroundMaterial[0].url);
+    let offsetDir: ECanvasOffesetDirection = ECanvasOffesetDirection.x;
+    let canvasOffset = 0;
+    if (currentRate.width / currentRate.height < width / height) {
+      const scale = currentRate.height / height;
+      const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
+      canvasOffset = tempCanvasOffsetLeft;
+    } else {
+      offsetDir = ECanvasOffesetDirection.y;
+      const scale = currentRate.width / width;
+      const tempCanvasOffsetTop = (currentRate.height - height * scale) / 2;
+      canvasOffset = tempCanvasOffsetTop;
     }
-    if (backgoundMaterial.type === EMaterialType.PICTURE) {
-      backgroundRef.current.src = backgoundMaterial.url + "?tamp=" + new Date().valueOf();
+
+    if (backgroundMaterial[0].type === EMaterialType.PICTURE) {
+      backgroundRef.current.src = backgroundMaterial[0].url + "?tamp=" + new Date().valueOf();
       const bgBitMap = new window.createjs.Bitmap(backgroundRef.current);
       let scale;
-      if (offsetDirection === EOffesetDirection.x) {
-        scale = currentRate.height / bgHeight;
-        bgBitMap.x = canvasOffsetLeft;
+      if (offsetDir === ECanvasOffesetDirection.x) {
+        scale = currentRate.height / height;
+        bgBitMap.x = canvasOffset;
       } else {
-        scale = currentRate.width / bgWidth;
-        bgBitMap.y = canvasOffsetTop;
+        scale = currentRate.width / width;
+        bgBitMap.y = canvasOffset;
       }
       bgBitMap.scale = scale;
       container.addChild(bgBitMap);
-    } else if (backgoundMaterial.type === EMaterialType.VIDEO) {
+    } else if (backgroundMaterial[0].type === EMaterialType.VIDEO) {
       const videoBitMap = new window.createjs.Bitmap(videodiv.current);
-      const scale = currentRate.height / bgHeight;
-      videoBitMap.x = canvasOffsetLeft;
+      const scale = currentRate.height / height;
+      videoBitMap.x = canvasOffset;
       videoBitMap.scale = scale;
       previewContain.addChild(videoBitMap);
     }
@@ -189,14 +164,118 @@ export default function Player() {
     if (!digitalManMaterial || digitalManMaterial.length <= 0) {
       return;
     }
-    const { width, height } = await getImageSize(digitalManMaterial[0].url);
-    digitalManRef.current.src = digitalManMaterial[0].url + "?tamp=" + new Date().valueOf();
+    // const { width, height } = await getImageSize(digitalManMaterial[0].url);
+    const digitalMan = digitalManMaterial[0];
+    const { x, scale, url } = digitalMan;
+    digitalManRef.current.src = url + "?tamp=" + new Date().valueOf();
     const bgBitMap = new window.createjs.Bitmap(digitalManRef.current);
-    const scale = currentRate.height / height;
     bgBitMap.scale = scale;
-    const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
-    bgBitMap.x = tempCanvasOffsetLeft;
+    bgBitMap.x = x;
     container.addChild(bgBitMap);
+    // drawSelectTrack(digitalMan)
+  };
+
+  const drawSelectTrack = () => {
+    const digitalManMaterials = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
+    if (!digitalManMaterials || digitalManMaterials.length <= 0) {
+      return;
+    }
+    const digitalManMaterial = digitalManMaterials[0];
+    const tempDigitalMan = selectMaterial?.value as IDigitalMan;
+    if (tempDigitalMan.id !== digitalManMaterial.id || !tempDigitalMan?.isControl) {
+      return;
+    }
+    drawTrackFrame(digitalManMaterial);
+    drawTrackTopLeft(digitalManMaterial);
+    drawTrackTopRight(digitalManMaterial);
+    drawTrackBottomRight(digitalManMaterial);
+    drawTrackBottomLeft(digitalManMaterial);
+  };
+
+  const drawTrackFrame = (digitalManMaterial: IDigitalMan) => {
+    const { x = 0, y = 0, height = 100, width = 100, scale = 1 } = digitalManMaterial;
+    const shape = new window.createjs.Shape();
+    const graphics = shape.graphics;
+    graphics.beginStroke("#838788");
+    graphics.setStrokeStyle(2);
+    graphics.moveTo(x, y);
+    graphics.lineTo(x + width * scale, y);
+    graphics.lineTo(x + width * scale, height * scale);
+    graphics.lineTo(x, height * scale);
+    graphics.lineTo(x, y);
+    trackContain.addChild(shape);
+  };
+
+  const drawTrackTopLeft = (digitalManMaterial: IDigitalMan) => {
+    const { x = 0, y = 0 } = digitalManMaterial;
+    const shapeTopLeft = new window.createjs.Shape();
+    const graphicsTopLeft = shapeTopLeft.graphics;
+    graphicsTopLeft.beginFill("#ffffff").rect(x - 5, y - 5, 10, 10);
+    trackEvent(digitalManMaterial, shapeTopLeft, ETrackDirection.TOPLEFT);
+    trackContain.addChild(shapeTopLeft);
+  };
+
+  const drawTrackTopRight = (digitalManMaterial: IDigitalMan) => {
+    const { x = 0, y = 0, width = 100, scale = 1 } = digitalManMaterial;
+    const shapeTopRight = new window.createjs.Shape();
+    const graphicsTopRight = shapeTopRight.graphics;
+    graphicsTopRight.beginFill("#ffffff").rect(x + width * scale - 5, y - 5, 10, 10);
+    trackEvent(digitalManMaterial, shapeTopRight, ETrackDirection.TOPRIGHT);
+    trackContain.addChild(shapeTopRight);
+  };
+
+  const drawTrackBottomRight = (digitalManMaterial: IDigitalMan) => {
+    const { x = 0, height = 100, width = 100, scale = 1 } = digitalManMaterial;
+    const shapeBottomRight = new window.createjs.Shape();
+    const graphicsBottomRight = shapeBottomRight.graphics;
+    graphicsBottomRight
+      .beginFill("#ffffff")
+      .rect(x + width * scale - 5, height * scale - 5, 10, 10);
+    trackEvent(digitalManMaterial, shapeBottomRight, ETrackDirection.BOTTOMRIGHT);
+    trackContain.addChild(shapeBottomRight);
+  };
+
+  const drawTrackBottomLeft = (digitalManMaterial: IDigitalMan) => {
+    const { x = 0, height = 100, scale = 1 } = digitalManMaterial;
+    const shapeBottomLeft = new window.createjs.Shape();
+    const graphicsBottomLeft = shapeBottomLeft.graphics;
+    graphicsBottomLeft.beginFill("#ffffff").rect(x - 5, height * scale - 5, 10, 10);
+    trackEvent(digitalManMaterial, shapeBottomLeft, ETrackDirection.BOTTOMLEFT);
+    trackContain.addChild(shapeBottomLeft);
+  };
+
+  const trackEvent = (digitalManMaterial: IDigitalMan, shape: any, direction: ETrackDirection) => {
+    shape.addEventListener("mouseover", function (e: any) {
+      console.log("1111进入", e);
+    });
+    shape.addEventListener("mouseout", function (e: any) {
+      console.log("1111出去", e);
+    });
+    shape.addEventListener("mousedown", () => {
+      const offsetX = shape.graphics.command.x;
+      const offsetY = shape.graphics.command.y;
+      const { width, height, scale } = digitalManMaterial;
+      console.log("width:", width);
+      console.log("height:", height);
+      console.log("scale:", scale);
+      stage.addEventListener("stagemousemove", () => {
+        if (direction === ETrackDirection.TOPLEFT) {
+          // 重绘当前stage， 发消息给其他图层
+          const tempDigitalManMaterial = {
+            ...digitalManMaterial,
+            x: stage.mouseX - offsetX,
+            y: stage.mouseY - offsetY,
+          };
+          console.log("tempDigitalManMaterial:", tempDigitalManMaterial);
+        }
+
+        shape.x = stage.mouseX - offsetX;
+        shape.y = stage.mouseY - offsetY;
+      });
+      stage.addEventListener("stagemouseup", (e: any) => {
+        e.target.removeAllEventListeners();
+      });
+    });
   };
 
   const addAudioToStage = () => {
@@ -229,7 +308,7 @@ export default function Player() {
       // 文字绘制
       const text = new window.createjs.Text(item.content, "20px Arial", item.color);
       // bounds = text1.getBounds();
-      text.x = canvasOffsetLeft;
+      // text.x = canvasOffset;
       container.addChild(text);
     });
   };
@@ -288,7 +367,7 @@ export default function Player() {
           width="250"
           ref={videodiv}
           src={videoUrl}
-          autoPlay={false}
+          autoPlay={true}
           crossOrigin="anonymous"
           muted
         ></video>

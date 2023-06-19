@@ -50,6 +50,6 @@ export const SPEEDTYPE: Array<ISpeedType> = [
 ];
 
 export const frameCount = 30;
-
+export const defaultTotalFrame = 90;
 export const defaultRateType = RATETYPE[0];
 export const defaultSpeedType = SPEEDTYPE[2];

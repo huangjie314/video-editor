@@ -7,18 +7,31 @@ import {
   setIsPause,
   // setMaterialMap,
   // setBackgoundMaterial,
-  setFinishedVideoUrl,
-  // setDigitalMan,
+  // setFinishedVideoUrl,
+  setDigitalMan,
   // setBackgoundMusic,
   setTotleFrame,
   setCurrentFrame,
 } from "src/store/modules/player";
-import { defaultRateType, defaultSpeedType, RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
+import {
+  defaultRateType,
+  defaultSpeedType,
+  defaultTotalFrame,
+  RATETYPE,
+  SPEEDTYPE,
+} from "src/config/playerInfo";
 import { RootState } from "src/store";
 import { useAppSelector, useAppDispatch } from "src/hooks/hooks";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
 import { frameToTime, getAudioDuration, getVideoInfo } from "src/utils/utils";
-import { EMaterialType, IAudio, IDigitalManVoice, TMateirals } from "src/types/materialType";
+import {
+  EMaterialType,
+  IAudio,
+  IDigitalMan,
+  IDigitalManVoice,
+  TMateirals,
+} from "src/types/materialType";
+import { setDigitalManPositionInfo } from "../../playerBridge";
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
@@ -38,6 +51,7 @@ export default function Video() {
 
   useEffect(() => {
     setEndTimeStr(frameToTime(totleFrame));
+    dispatch(setIsPause(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totleFrame]);
 
@@ -82,6 +96,8 @@ export default function Video() {
         dispatch(setTotleFrame(tempFrame));
       });
     } else {
+      dispatch(setCurrentFrame(0));
+      dispatch(setTotleFrame(defaultTotalFrame));
       setdisableRateAndSpeed(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,6 +164,7 @@ export default function Video() {
     currentFrameChange(totleFrame);
   };
   const currentFrameChange = (tempFrame: number) => {
+    currentTimeTemp.current = tempFrame;
     if (tempFrame > totleFrame) {
       tempFrame = totleFrame;
     } else if (tempFrame < 0) {
@@ -170,9 +187,10 @@ export default function Video() {
     //   type: EMaterialType.PICTURE,
     //   url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/U1mtsE2j.jpg/720p_webp",
     // };
-    // const digitalMan: IDigitalMan = {
-    //   url: "https://zenvideo-pro.gtimg.com/formal/digital_human/preview/c7a2c5292094cda1dcc47d6bded1e430.png",
-    // };
+    const digitalMan: IDigitalMan = {
+      id: 10,
+      url: "https://pic.to8to.com/tc/digitalhuman/e5246b19c99246e796f4553f4a731a26.jpeg?tamp=168698620",
+    };
     // const backgroundMusic: IBackgroundMusic = {
     //   url: 'https://isure6.stream.qqmusic.qq.com/C200002NGrGT19gWtu.m4a?guid=2000000025&vkey=F2DE8326192D744C14EF7A2B5E315C13A9A45B295348EF1F6BBD09C3E02B7FE12AE4358EE968844BD3AE3F36DB6075E47CAB88E41AD3ECD6&uin=0&fromtag=20025',
     // };
@@ -180,16 +198,19 @@ export default function Video() {
       url: "https://819bb5abfa632a6e17b1b6d12de52eb6.dlied1.cdntips.net/tvcqqmusicectype.gtimg.cn/music/56417e8b9f83a5d993642a918145ba03/56417e8b9f83a5d993642a918145ba03.m4a?mkey=648a823d3d909b6e&f=8917&sign=q-sign-algorithm%3Dsha1%26q-ak%3DPnRHmOkbUzkfQgOR3YC0ACL4%26q-sign-time%3D1686807738%3B1686822138%26q-key-time%3D1686807738%3B1686822138%26q-header-list%3Dhost%26q-url-param-list%3D%26q-signature%3D8afc8fcbfbec7916d5bf9a69103dd1e9fb50ad8d&cip=61.144.189.155&proto=https",
     };
     // dispatch(setBackgoundMaterial(bcakground));
-    const videoUrl =
-      "https://outin-ca2aab8bad2511e9b12400163e1c9256.oss-cn-shanghai.aliyuncs.com/customerTrans/7d05b5a381ec6c706e352e241f652337/b7b890f-1878d131ef9-0000-0000-013-7f844.mp4";
+    // const videoUrl =
+    //   "https://outin-ca2aab8bad2511e9b12400163e1c9256.oss-cn-shanghai.aliyuncs.com/customerTrans/7d05b5a381ec6c706e352e241f652337/b7b890f-1878d131ef9-0000-0000-013-7f844.mp4";
     const tempMaterialMap: Map<EMaterialType, TMateirals[]> = new Map(materialMap);
     // tempMaterialMap.set(EMaterialType.DIGITALMAN, [picH]);
     tempMaterialMap.set(EMaterialType.DIGITALMANVOICE, [digitalManVoice]);
     // tempMaterialMap.set(EMaterialType.AUDIO, [backgroundMusic]);
 
-    dispatch(setFinishedVideoUrl(videoUrl));
+    // dispatch(setFinishedVideoUrl(videoUrl));
     // dispatch(setMaterialMap(tempMaterialMap));
-    // dispatch(setDigitalMan(digitalMan));
+    setDigitalManPositionInfo(digitalMan, currentRate, (value: IDigitalMan) => {
+      console.log("value:", value);
+      dispatch(setDigitalMan(value));
+    });
   };
   const sliderValueToFrame = (value: number) => Math.floor((value / 100) * totleFrame);
   const frameToSliderValue = (value: number) => Math.ceil((value / totleFrame) * 100);
@@ -211,15 +232,15 @@ export default function Video() {
           <div className="video-controller-rate">
             <Select
               className="video-player-select"
-              defaultValue={currentRate.value}
               style={{ width: 80 }}
+              value={currentRate.value}
               onChange={handleRateChange}
               options={RATETYPE}
               disabled={disableRateAndSpeed}
             />
             <Select
               className="video-player-select"
-              defaultValue={currentSpeed.value}
+              value={currentSpeed.value}
               style={{ width: 80 }}
               onChange={handleSpeedChange}
               options={SPEEDTYPE}
