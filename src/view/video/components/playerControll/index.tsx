@@ -33,7 +33,7 @@ import {
   TMateirals,
 } from "src/types/materialType";
 import { setDigitalManPositionInfo } from "../../playerBridge";
-import { useEditState } from "src/hooks/useIsEdit";
+import { useEditState } from "src/hooks/useEditState";
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
