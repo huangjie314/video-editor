@@ -2,13 +2,9 @@ import "./index.less";
 import { Button, Form, Input, Modal, Select } from "antd";
 import { useState } from "react";
 import { fetchSynthesis } from "src/api/video";
-import {
-  ISynthesis,
-  IVideoSynthesisParams,
-  TPicResource,
-  TSpeechSynthesisParams,
-} from "src/types/api";
-import { EDriveMode } from "src/types/enum";
+import { useAppSelector } from "src/hooks/hooks";
+import { RootState } from "src/store";
+import { synthesisData } from "../../video/playerDataManage";
 const { useForm } = Form;
 
 interface ISynthesisPopProp {
@@ -27,6 +23,8 @@ export default function SynthesisPop({
 }: ISynthesisPopProp) {
   const [form] = useForm<ISynthsisFormData>();
   const [isShowExpendTip, setIsShowExpendTip] = useState<boolean>(false);
+  const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+
   const formInitData = {
     videoName: "",
     format: "mp4",
@@ -45,47 +43,10 @@ export default function SynthesisPop({
   const onFinishFailed = () => {};
 
   const handleExpendTipOk = () => {
-    const { videoName } = form.getFieldsValue();
-    const pictureResourceList: Array<TPicResource> = [
-      {
-        resourceId: 0,
-        resourceUrl: "https://pic.to8to.com/te/shortlink/0b58972a073a4be088f5583d32dbc5d2.jpg",
-        type: "BACKGROUND",
-        resourceMetadata: {
-          positionX: "0",
-          positionY: "0",
-          scaling: "1",
-        },
-      },
-    ];
-    const speechSynthesisParam: TSpeechSynthesisParams = {
-      styleId: "1",
-      styleType: "1",
-      timbreId: 1,
-      toneId: "yaxin-female",
-    };
-    const videoSynthesisParam: IVideoSynthesisParams = {
-      anchorId: 1,
-      apparelId: "red_suit",
-      colorId: "#c03d35",
-      digitalHumanId: "yidan",
-      positionHorizontal: -0.25,
-      positionVertical: 0.1,
-      postureId: "stand",
-      zoom: 1,
-    };
-    // 发送请求，关闭弹窗
-    const params: ISynthesis = {
-      drivingInput: "你好我是数字人大哥，别打我",
-      drivingMode: EDriveMode.TEXT,
-      enableSubtitle: false,
-      pictureResourceList,
-      speechSynthesisParam,
-      videoCover: "",
-      videoName,
-      videoSynthesisParam,
-    };
-    fetchSynthesis(params).then(() => {
+    const fieldValues = form.getFieldsValue();
+
+    const sendData = synthesisData(materialMap, fieldValues);
+    fetchSynthesis(sendData).then(() => {
       form.resetFields();
       onShowSynthesisPop(false);
       setIsShowExpendTip(false);

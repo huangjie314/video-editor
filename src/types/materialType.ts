@@ -1,13 +1,14 @@
 export enum EMaterialType {
   BACKGROUND, // 背景类型
   BACKGROUNDMUSIC, // 背景声音
-  VIDEO,
   DIGITALMAN, // 数字人
-  DIGITALMANVOICE, // 数字人声音
+  DIGITALMANVOICE, // 数字人声音 数字人音色
   AUDIO, // 音乐
-  PICTURE,
-  TEXT,
-  // PREVIEWVIDEO, // 预览视频
+  PICTURE, // 图片(背景、装饰)
+
+  VIDEO, // 视频暂无
+  TEXT, // 文字暂无
+  // PREVIEWVIDEO, // 预览视频，已单独放置
 }
 
 interface IControlBase {
@@ -18,13 +19,22 @@ interface IControlBase {
   scale?: number;
   rotate?: number;
   isControl?: boolean; // 是否允许拖拽
-  id?: number;
+  id?: string;
   // 时间轴
 }
+// 数字人形象图片
 export interface IDigitalMan extends IControlBase {
   url: string;
   contrast?: number; // 对比度
   luminance?: number; // 亮度
+  anchorId?: number; // 主播表id
+  apparelId: string; // 服装id red_suit
+  colorId: string; // 颜色id #c03d35
+  // digitalHumanId: string; // 形象人id yidan
+  // positionHorizontal?: number; // 形象人水平位置 固定值 -0.25 0 0.25
+  // positionVertical?: number; // 形象人垂直位置 固定值 0 0.1 0.2
+  postureId: string; //  姿态id stand
+  // zoom?: number; // 形象人缩放大小 固定值 1 0.8 0.6
 }
 export interface IVideo extends IControlBase {
   url: string;
@@ -43,22 +53,28 @@ export interface IText extends IControlBase {
   content: string;
   color: string;
 }
-export interface IBackground {
+export interface IBackground extends IControlBase {
   id: number;
   type: EMaterialType;
-  url: string;
+  url: string; // resourceUrl
   color?: string;
 }
-// 数字人声音
+// 数字人声音和音色
 export interface IDigitalManVoice {
   url: string;
   volume?: number; // 音量
+  styleId?: string; // 风格id
+  styleType?: string; // styleType
+  timbreId?: number; // 音色表id
+  toneId?: string; // 音色id yaxin-female
 }
 // 背景音乐
 export interface IBackgroundMusic {
   url: string;
   volume?: number; // 音量
+  resourceId: number; // 资源id
 }
+
 export type TMateirals =
   | IBackground
   | IDigitalMan

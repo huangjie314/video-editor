@@ -8,6 +8,8 @@ import { ECanvasOffesetDirection, ETrackDirection } from "src/types/playerInfo";
 import { useHotkeys } from "react-hotkeys-hook";
 import { postObject } from "src/components/t8t-upload/api";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
+import { synthesisData } from "src/view/video/playerDataManage";
+import { saveDraft } from "src/api/draft";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
@@ -28,9 +30,7 @@ export default function Player() {
   const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame);
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const selectMaterial = useAppSelector((state: RootState) => state.player.selectMaterial);
-  const [videoUrl, setVideoUrl] = useState(
-    "https://outin-ca2aab8bad2511e9b12400163e1c9256.oss-cn-shanghai.aliyuncs.com/customerTrans/7d05b5a381ec6c706e352e241f652337/b7b890f-1878d131ef9-0000-0000-013-7f844.mp4",
-  );
+  const [videoUrl, setVideoUrl] = useState("");
 
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
   const cutImageByCanvas = async (event: Event) => {
@@ -47,6 +47,8 @@ export default function Player() {
       const url = uploadRes.result.url;
       console.log("URL：", url);
       // 保存草稿
+      const sendData = synthesisData(materialMap);
+      saveDraft({ ...sendData, videoCover: url });
     }
   };
 
@@ -54,8 +56,10 @@ export default function Player() {
   const stage: any = new window.createjs.Stage(canvas.current);
   // stage.enableMouseOver();
   const previewContain = new window.createjs.Container();
+  const digitalManContain = new window.createjs.Container();
   const trackContain = new window.createjs.Container();
   stage.addChild(previewContain);
+  stage.addChild(digitalManContain);
   stage.addChild(trackContain);
 
   stage.autoClear = false; //可以防止绘制下来的视频闪烁
@@ -93,7 +97,7 @@ export default function Player() {
       return;
     }
     drawPreviewBg(previewContain);
-    drawPreviewDigitalMan(previewContain);
+    drawPreviewDigitalMan(digitalManContain);
     drawPreviewText(previewContain);
     addAudioToStage();
     addDigitalManVoiceToStage();
@@ -149,6 +153,7 @@ export default function Player() {
       }
       bgBitMap.scale = scale;
       container.addChild(bgBitMap);
+      // container.addChildAt(bgBitMap, 0);
     } else if (backgroundMaterial[0].type === EMaterialType.VIDEO) {
       const videoBitMap = new window.createjs.Bitmap(videodiv.current);
       const scale = currentRate.height / height;
@@ -171,8 +176,7 @@ export default function Player() {
     const bgBitMap = new window.createjs.Bitmap(digitalManRef.current);
     bgBitMap.scale = scale;
     bgBitMap.x = x;
-    container.addChild(bgBitMap);
-    // drawSelectTrack(digitalMan)
+    container.addChildAt(bgBitMap);
   };
 
   const drawSelectTrack = () => {
@@ -322,8 +326,10 @@ export default function Player() {
       } else {
         tempCurrentFrame = currentFrame;
       }
-      videodiv.current.currentTime = tempCurrentFrame / 30;
-      videodiv.current.play(); // 播放
+      if (videoUrl) {
+        videodiv.current.currentTime = tempCurrentFrame / 30;
+        videodiv.current.play(); // 播放
+      }
       for (let i = 0; i < audios.length; i++) {
         const item = audios[i];
         // item.playbackRate = 2.0;
@@ -343,7 +349,7 @@ export default function Player() {
       //   tempAudioInstance && setDigitalManAudioInstance(tempAudioInstance)
       // }
     } else {
-      videodiv.current.pause(); // 视频暂停
+      videoUrl && videodiv.current.pause(); // 视频暂停
       // 音频暂停
       for (let i = 0; i < audios.length; i++) {
         const item = audios[i];

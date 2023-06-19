@@ -36,10 +36,16 @@ export interface IVideoSynthesisParams {
   apparelId: string;
   colorId: string;
   digitalHumanId: string;
-  positionHorizontal: -0.25 | 0 | 0.25;
-  positionVertical: 0 | 0.1 | 0.2;
+  positionHorizontal: number;
+  positionVertical: number;
   postureId: string;
-  zoom: 1 | 0.8 | 0.6;
+  previewUrl?: string; // 预览图
+  zoom: number;
+}
+
+export interface IBackgroundMusicParam {
+  resourceId: number;
+  resourceUrl: string;
 }
 
 export type TSaveDraftParams = {
@@ -51,6 +57,7 @@ export type TSaveDraftParams = {
   videoCover: string;
   videoName: string;
   videoSynthesisParam: IVideoSynthesisParams;
+  backgroundMusicParam: IBackgroundMusicParam;
 };
 
 export type TUploadMaterialParams = {

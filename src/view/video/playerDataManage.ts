@@ -1,0 +1,185 @@
+import {
+  IBackgroundMusicParam,
+  ISynthesis,
+  IVideoSynthesisParams,
+  TPicResource,
+  TSpeechSynthesisParams,
+} from "src/types/api";
+import { EDriveMode } from "src/types/enum";
+import {
+  EMaterialType,
+  IBackground,
+  IBackgroundMusic,
+  IDigitalMan,
+  IDigitalManVoice,
+  TMateirals,
+} from "src/types/materialType";
+
+export const synthesisData = (
+  materialMap: Map<EMaterialType, TMateirals[]>,
+  { videoName = "" }: any = {},
+): ISynthesis => {
+  // 背景图片
+  let pictureResourceList: Array<TPicResource> = [];
+  const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
+  if (backgroundMaterial && backgroundMaterial.length > 0) {
+    const {
+      id: resourceId = 0,
+      url: resourceUrl = "https://pic.to8to.com/te/shortlink/0b58972a073a4be088f5583d32dbc5d2.jpg",
+      x = 0,
+      y = 0,
+      scale = 1,
+    } = backgroundMaterial[0];
+    pictureResourceList = [
+      {
+        resourceId,
+        resourceUrl,
+        type: "BACKGROUND",
+        resourceMetadata: {
+          positionX: x.toString(),
+          positionY: y.toString(),
+          scaling: scale.toString(),
+        },
+      },
+    ];
+  }
+
+  // 背景音乐
+  let backgroundMusicParam = {} as IBackgroundMusicParam;
+  const backgroundMusicMaterial = materialMap.get(
+    EMaterialType.BACKGROUNDMUSIC,
+  ) as IBackgroundMusic[];
+  if (backgroundMusicMaterial && backgroundMusicMaterial.length > 0) {
+    const { resourceId, url: resourceUrl } = backgroundMusicMaterial[0];
+    backgroundMusicParam = {
+      resourceId,
+      resourceUrl,
+    };
+  }
+
+  // 数字人数据
+  let videoSynthesisParam = {} as IVideoSynthesisParams;
+  const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
+  if (digitalManMaterial && digitalManMaterial.length > 0) {
+    const {
+      anchorId = 1,
+      apparelId = "red_suit",
+      colorId = "#c03d35",
+      id: digitalHumanId = "yidan",
+      x: positionHorizontal = 0,
+      y: positionVertical = 0,
+      postureId = "stand",
+      scale: zoom = 1,
+    } = digitalManMaterial[0];
+    videoSynthesisParam = {
+      anchorId,
+      apparelId,
+      colorId,
+      digitalHumanId,
+      positionHorizontal,
+      positionVertical,
+      postureId,
+      zoom,
+    };
+  }
+
+  // 数字人声音音色
+  let speechSynthesisParam = {} as TSpeechSynthesisParams;
+  const digitalManVoiceMaterial = materialMap.get(
+    EMaterialType.DIGITALMANVOICE,
+  ) as IDigitalManVoice[];
+  if (digitalManVoiceMaterial && digitalManVoiceMaterial.length > 0) {
+    const voiceItem = digitalManVoiceMaterial[0];
+    speechSynthesisParam = {
+      styleId: voiceItem.styleId || "1",
+      styleType: voiceItem.styleType || "1",
+      timbreId: voiceItem.timbreId || 1,
+      toneId: voiceItem.toneId || "yaxin-female",
+    };
+  }
+
+  return {
+    drivingInput: "你好我是数字人大哥，别打我",
+    drivingMode: EDriveMode.TEXT,
+    enableSubtitle: false,
+    pictureResourceList,
+    speechSynthesisParam,
+    videoCover: "",
+    videoName,
+    videoSynthesisParam,
+    backgroundMusicParam,
+  };
+};
+
+export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]> => {
+  const materialMap = {} as Map<EMaterialType, TMateirals[]>;
+  const {
+    // drivingInput = "你好我是数字人大哥，别打我",
+    // drivingMode = EDriveMode.TEXT,
+    // enableSubtitle = false,
+    pictureResourceList, // Array<TPicResource>
+    // speechSynthesisParam,
+    // videoCover = "",
+    // videoName,
+    videoSynthesisParam,
+    backgroundMusicParam,
+  } = draft;
+
+  // 背景图片
+  const backgroundMaterial = [] as IBackground[];
+  pictureResourceList.forEach(item => {
+    const {
+      resourceId,
+      resourceMetadata: { positionX: x, positionY: y, scaling: scale },
+    } = item;
+    backgroundMaterial.push({
+      id: resourceId,
+      type: EMaterialType.PICTURE,
+      url: resourceUrl, // resourceUrl
+      x: parseInt(x),
+      y: parseInt(y),
+      scale: parseInt(scale),
+    });
+  });
+  materialMap.set(EMaterialType.BACKGROUND, backgroundMaterial);
+
+  // 背景音乐
+  let backgroundMusicMaterial = {} as IBackgroundMusic[];
+  const { resourceId, resourceUrl } = backgroundMusicParam;
+  backgroundMusicMaterial = [
+    {
+      resourceId,
+      url: resourceUrl,
+    },
+  ];
+  materialMap.set(EMaterialType.BACKGROUNDMUSIC, backgroundMusicMaterial);
+
+  // 数字人
+  let digitalMan = [] as IDigitalMan[];
+  const {
+    anchorId,
+    apparelId,
+    colorId,
+    digitalHumanId,
+    positionHorizontal,
+    positionVertical,
+    postureId,
+    previewUrl: url = "",
+    zoom,
+  } = videoSynthesisParam;
+  digitalMan = [
+    {
+      url,
+      anchorId, // 主播表id
+      apparelId, // 服装id red_suit
+      colorId, // 颜色id #c03d35
+      id: digitalHumanId, // 形象人id yidan
+      x: positionHorizontal, // 形象人水平位置 固定值 -0.25 0 0.25
+      y: positionVertical, // 形象人垂直位置 固定值 0 0.1 0.2
+      postureId, // 姿态id stand
+      scale: zoom, // 形象人缩放大小 固定值 1 0.8 0.6
+    },
+  ];
+  materialMap.set(EMaterialType.DIGITALMAN, digitalMan);
+  return materialMap;
+};
