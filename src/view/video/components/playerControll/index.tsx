@@ -12,6 +12,7 @@ import {
   // setBackgoundMusic,
   setTotleFrame,
   setCurrentFrame,
+  setIsEdit,
 } from "src/store/modules/player";
 import {
   defaultRateType,
@@ -32,6 +33,7 @@ import {
   TMateirals,
 } from "src/types/materialType";
 import { setDigitalManPositionInfo } from "../../playerBridge";
+import { useEditState } from "src/hooks/useIsEdit";
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
@@ -41,6 +43,8 @@ export default function Video() {
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
+  const isEdit = useAppSelector((state: RootState) => state.player.isEdit);
+
   const dispatch = useAppDispatch();
   const [sliderValue, setSliderValue] = useState<number>(0);
   const [currentTimeStr, setCurrentTimeStr] = useState<string>("00:00:00");
@@ -49,6 +53,10 @@ export default function Video() {
   const [timer, setTimer] = useState<any>();
   const [disableRateAndSpeed, setdisableRateAndSpeed] = useState<boolean>(false);
 
+  const [editState] = useEditState();
+  useEffect(() => {
+    console.log("11111:", editState);
+  }, [editState]);
   useEffect(() => {
     setEndTimeStr(frameToTime(totleFrame));
     dispatch(setIsPause(true));
@@ -210,6 +218,8 @@ export default function Video() {
     // tempMaterialMap.set(EMaterialType.DIGITALMAN, [picH]);
     tempMaterialMap.set(EMaterialType.DIGITALMANVOICE, [digitalManVoice]);
     // tempMaterialMap.set(EMaterialType.AUDIO, [backgroundMusic]);
+
+    dispatch(setIsEdit(!isEdit));
 
     // dispatch(setFinishedVideoUrl(videoUrl));
     // dispatch(setMaterialMap(tempMaterialMap));
