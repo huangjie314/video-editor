@@ -1,4 +1,4 @@
-import type { EDriveMode, EContentType, EPicRule } from "./enum";
+import type { EDriveMode, EContentType, EPicRule, ESubtitlesMode } from "./enum";
 
 export interface IPageParams {
   page: number;
@@ -51,7 +51,7 @@ export interface IBackgroundMusicParam {
 export type TSaveDraftParams = {
   drivingInput: string;
   drivingMode: EDriveMode;
-  enableSubtitle: boolean;
+  enableSubtitle: ESubtitlesMode;
   pictureResourceList: Array<TPicResource>;
   speechSynthesisParam: TSpeechSynthesisParams;
   videoCover: string;

@@ -27,6 +27,13 @@ export enum EDriveMode {
   AUDIO = 1,
 }
 
+export enum ESubtitlesMode {
+  /** 开启字幕 */
+  OPENTEXTD = 1,
+  /** 不开启字幕 */
+  NOTOPENTEXT = 2,
+}
+
 export enum EPicRule {
   /** 横图 */
   Horizontal = "0",

@@ -101,7 +101,7 @@ export const synthesisData = (
   return {
     drivingInput: "你好我是数字人大哥，别打我",
     drivingMode: EDriveMode.TEXT,
-    enableSubtitle: false,
+    enableSubtitle: 1,
     pictureResourceList,
     speechSynthesisParam,
     videoCover: "",
