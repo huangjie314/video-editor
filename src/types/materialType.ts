@@ -19,7 +19,7 @@ interface IControlBase {
   scale?: number;
   rotate?: number;
   isControl?: boolean; // 是否允许拖拽
-  id?: string;
+  id?: number;
   // 时间轴
 }
 // 数字人形象图片
@@ -54,7 +54,6 @@ export interface IText extends IControlBase {
   color: string;
 }
 export interface IBackground extends IControlBase {
-  id: number;
   type: EMaterialType;
   url: string; // resourceUrl
   color?: string;

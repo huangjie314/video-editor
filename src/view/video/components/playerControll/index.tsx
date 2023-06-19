@@ -188,6 +188,12 @@ export default function Video() {
     //   url: "https://zenvideo.gtimg.com/xy/zen_video/bgimg/url/U1mtsE2j.jpg/720p_webp",
     // };
     const digitalMan: IDigitalMan = {
+      apparelId: "red_suit", // 服装id red_suit
+      colorId: "#c03d35", // 颜色id #c03d35
+      // digitalHumanId: string; // 形象人id yidan
+      // positionHorizontal?: number; // 形象人水平位置 固定值 -0.25 0 0.25
+      // positionVertical?: number; // 形象人垂直位置 固定值 0 0.1 0.2
+      postureId: "stand", //  姿态id stand
       id: 10,
       url: "https://pic.to8to.com/tc/digitalhuman/e5246b19c99246e796f4553f4a731a26.jpeg?tamp=168698620",
     };
