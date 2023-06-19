@@ -1,11 +1,12 @@
-import { Avatar, List, Tooltip } from "antd";
+import { List, Tooltip } from "antd";
 import { EllipsisOutlined } from "@ant-design/icons";
 import React, { useRef, useState } from "react";
 import styles from "./style.module.less";
-import { delDraft, fetchDraftList, renameDraft } from "src/api/draft";
+import { delDraft, fetchDraftDetail, fetchDraftList, renameDraft } from "src/api/draft";
 import { useMount } from "ahooks";
 import { Modal } from "antd";
 import { Form, Input } from "antd";
+import { secondToTime } from "utils/utils";
 
 type TToolTipOpt = {
   videoId: number;
@@ -53,7 +54,13 @@ const DraftPane: React.FC = () => {
     });
   };
 
-  const onRename = (item: object) => {
+  const handleClick = (videoId: number) => {
+    fetchDraftDetail(videoId).then(res => {
+      console.log(res);
+    });
+  };
+
+  const handleRename = (item: object) => {
     draftItemObj.current = item;
     setOpen(true);
   };
@@ -70,7 +77,6 @@ const DraftPane: React.FC = () => {
   };
 
   const handleCancel = () => {
-    console.log("Clicked cancel button");
     setOpen(false);
   };
 
@@ -82,14 +88,19 @@ const DraftPane: React.FC = () => {
         dataSource={rows}
         rowKey="videoId"
         renderItem={item => (
-          <List.Item className={styles.draft__item}>
+          <List.Item
+            className={styles.draft__item}
+            onClick={() => {
+              handleClick(item.videoId);
+            }}
+          >
+            <img className={styles.cover} src={item.timbreLogoImg} />
             <List.Item.Meta
-              avatar={<Avatar src={item.videoCover} />}
               title={<span className={styles.item__title}>{item.videoName}</span>}
               description={
                 <>
                   <p className={styles.item__created}>创建于 {item.updateTimeStr}</p>
-                  <p className={styles.item__info}>2.4MB | {item.videoDuration}</p>
+                  <p className={styles.item__info}>2.4MB | {secondToTime(item.videoDuration)}</p>
                 </>
               }
             />
@@ -99,7 +110,7 @@ const DraftPane: React.FC = () => {
                   videoId={item.videoId}
                   onDelete={fetchList}
                   onRename={() => {
-                    onRename(item);
+                    handleRename(item);
                   }}
                 />
               }

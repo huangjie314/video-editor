@@ -26,6 +26,27 @@ const instance = axios.create({
   timeout: 10000,
 });
 
+instance.interceptors.response.use(
+  function (response) {
+    console.log("response", 11111);
+    if (response.status === 200) {
+      const { status, result } = response.data;
+      console.log(response.data);
+      if (status === 605) {
+        // token失效
+        message.error(response.data.message);
+      } else if (result && result.status === 10000) {
+        // 接口内部逻辑报错了
+        response.data.result = null;
+      }
+    }
+    return response;
+  },
+  function (error) {
+    return Promise.reject(error);
+  },
+);
+
 export default {
   get: (url: string, data?: any): Promise<any> => {
     return new Promise(resolve => {
@@ -58,16 +79,16 @@ export default {
             resolve(res.data);
           } else {
             resolve({
-              code: 2000,
-              data: {},
+              status: 2000,
+              result: null,
               message: "服务异常：" + url,
             });
           }
         })
         .catch(() => {
           resolve({
-            code: 3000,
-            data: {},
+            status: 3000,
+            result: null,
             message: "服务异常：" + url,
           });
         });
@@ -82,21 +103,18 @@ export default {
         .then(res => {
           if (res.status === 200) {
             resolve(res.data);
-            if (res.data.status === 605) {
-              message.error(res.data.message);
-            }
           } else {
             resolve({
-              code: 2000,
-              data: {},
+              status: 2000,
+              result: null,
               message: "服务异常：" + url,
             });
           }
         })
         .catch(() => {
           resolve({
-            code: 3000,
-            data: {},
+            status: 3000,
+            result: null,
             message: "服务异常：" + url,
           });
         });

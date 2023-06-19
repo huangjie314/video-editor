@@ -35,7 +35,7 @@ const getBase64 = (img: RcFile, callback: (url: string) => void) => {
 
 const checkFormat = (file: RcFile, format: IT8tUploadProps["format"]) => {
   if (format?.length) {
-    const mimeType = file.type.split("/").pop()?.toLocaleLowerCase();
+    const mimeType = file.name.split(".").pop()?.toLocaleLowerCase();
     const checked = format.some(item => item.toLocaleLowerCase() === mimeType);
     if (!checked) {
       notification.error({
