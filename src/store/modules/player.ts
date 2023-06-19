@@ -13,6 +13,7 @@ import {
 } from "src/types/materialType";
 // import { RootState } from ".."
 import { enableMapSet } from "immer";
+import { analyzeData } from "src/view/video/playerDataManage";
 enableMapSet();
 
 // Define a type for the slice state
@@ -92,6 +93,7 @@ export const slice = createSlice({
         value: action.payload,
       };
       state.selectMaterial = backgroundMaterial;
+      console.log("backgroundMaterial:", backgroundMaterial);
       setMapByMaterial(state, backgroundMaterial);
     },
     setBackgoundMusic: (state, action: PayloadAction<IBackgroundMusic>) => {
@@ -106,8 +108,10 @@ export const slice = createSlice({
     recoverEditer: state => {
       state.finishedVideoUrl = "";
     },
-    setDraft: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
-      state.materialMap = action.payload;
+    setDraft: (state, action: PayloadAction<any>) => {
+      let materialMap = {} as Map<EMaterialType, Array<TMateirals>>;
+      materialMap = analyzeData(action.payload);
+      state.materialMap = materialMap;
     },
     setDigitalMan: (state, action: PayloadAction<IDigitalMan>) => {
       const digitalManMaterial = {

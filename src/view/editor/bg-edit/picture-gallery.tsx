@@ -17,6 +17,7 @@ const PictureGallery: React.FC<TPictureGalleryProps> = props => {
   const onChooseImg = (image: any) => {
     setActiveKey(image.id);
     const bcakground: IBackground = {
+      id: image.id,
       type: EMaterialType.PICTURE,
       url: image.contentUrl,
     };

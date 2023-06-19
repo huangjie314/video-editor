@@ -22,6 +22,7 @@ export const synthesisData = (
   // 背景图片
   let pictureResourceList: Array<TPicResource> = [];
   const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
+  console.log("manage backgroundMaterial:", backgroundMaterial);
   if (backgroundMaterial && backgroundMaterial.length > 0) {
     const {
       id: resourceId = 0,
@@ -30,6 +31,7 @@ export const synthesisData = (
       y = 0,
       scale = 1,
     } = backgroundMaterial[0];
+
     pictureResourceList = [
       {
         resourceId,
@@ -65,7 +67,7 @@ export const synthesisData = (
       anchorId = 1,
       apparelId = "red_suit",
       colorId = "#c03d35",
-      id: digitalHumanId = "yidan",
+      id: digitalHumanId = 0,
       x: positionHorizontal = 0,
       y: positionVertical = 0,
       postureId = "stand",
