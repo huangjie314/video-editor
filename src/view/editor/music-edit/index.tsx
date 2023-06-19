@@ -7,6 +7,7 @@ import { uploadMaterial } from "src/api/material";
 import type { UploadResponse } from "src/components/t8t-upload/api";
 import { EContentType } from "src/types/enum";
 import useMaterialList from "src/hooks/useMaterialList";
+import { BIZ_ID_TYPE } from "@to8to/oss-uploader";
 
 const EidtPane: React.FC = () => {
   const { rows, refetch } = useMaterialList({
@@ -28,8 +29,9 @@ const EidtPane: React.FC = () => {
       <div className={styles.upload__section}>
         <T8tUplod
           className={styles.upload}
-          format={["mp3", "mp4", "wav", "ogg"]}
+          format={["mp3"]}
           onUploadSuccess={onUploadSuccess}
+          bizId={BIZ_ID_TYPE.VIDEO}
         />
       </div>
       <MusicList data={rows} />

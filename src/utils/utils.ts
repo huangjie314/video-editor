@@ -1,5 +1,3 @@
-// import { message } from 'antd'
-
 import { frameCount } from "src/config/playerInfo";
 
 export const RegExpObj = {
@@ -76,14 +74,11 @@ export const loadScript = (url: string) => {
   });
 };
 
-export const fillInZero = (value: number): string => {
-  const temp = value >= 10 ? value : "0" + value.toString();
-  return "" + temp;
-};
+export const fillInZero = (value: number): string => ("00" + value).slice(-2);
 
 export const secondToTime = (second: number): string => {
   const currentSecond = second >= 60 ? second % 60 : second;
-  const currentMin = Math.floor(second / 60) >= 1 ? Math.floor(second / 60) : 0;
+  const currentMin = second / 60 >= 1 ? Math.floor(second / 60) : 0;
   const time = fillInZero(currentMin) + ":" + fillInZero(currentSecond);
   return time;
 };

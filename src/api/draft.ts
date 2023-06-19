@@ -12,10 +12,13 @@ export const fetchDraftList = async (page: number, size = 50) => {
   }
 };
 
-export const fetchDraftDetail = (draftId: number) => {
-  return http.post("/vms/user/draft/detail", {
+export const fetchDraftDetail = async (draftId: number) => {
+  const res = await http.post("/vms/user/draft/detail", {
     draftId,
   });
+  if (res.status === 200) {
+    return res.result;
+  }
 };
 
 export const saveDraft = async (params: TSaveDraftParams) => {

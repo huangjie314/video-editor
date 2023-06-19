@@ -56,13 +56,19 @@ export async function postObject(params: UploadParams): Promise<UploadResponse |
     .catch(() => {});
   if (response) {
     const { bucket, filename } = response;
+    let url = PUBLIC_ACCESS_DOMAIN + filename;
+    const originalurl = bucket + "/" + filename;
+    if (params.bizId === BIZ_ID_TYPE.VIDEO) {
+      // video's bucket
+      url = originalurl;
+    }
     return {
       status: 200,
       result: {
         name: filename,
         path: filename,
-        url: PUBLIC_ACCESS_DOMAIN + filename,
-        originalurl: bucket + "/" + filename,
+        url,
+        originalurl,
         host: bucket,
       },
     };
