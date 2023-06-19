@@ -18,7 +18,7 @@ export type TVerifyCodeParams = {
 };
 
 type TPicResource = {
-  resourceId: number;
+  resourceId: string | number;
   resourceMetadata: { positionX: string; positionY: string; scaling: string };
   resourceUrl: string;
   type: "BACKGROUND" | "LOGO";
@@ -35,7 +35,7 @@ export interface IVideoSynthesisParams {
   anchorId: number;
   apparelId: string;
   colorId: string;
-  digitalHumanId: string;
+  digitalHumanId: string | number;
   positionHorizontal: number;
   positionVertical: number;
   postureId: string;

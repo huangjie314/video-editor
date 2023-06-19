@@ -19,14 +19,12 @@ interface IControlBase {
   scale?: number;
   rotate?: number;
   isControl?: boolean; // 是否允许拖拽
-  id?: string;
+  id?: number | string;
   // 时间轴
 }
 // 数字人形象图片
 export interface IDigitalMan extends IControlBase {
   url: string;
-  contrast?: number; // 对比度
-  luminance?: number; // 亮度
   anchorId?: number; // 主播表id
   apparelId: string; // 服装id red_suit
   colorId: string; // 颜色id #c03d35
@@ -54,7 +52,6 @@ export interface IText extends IControlBase {
   color: string;
 }
 export interface IBackground extends IControlBase {
-  id: number;
   type: EMaterialType;
   url: string; // resourceUrl
   color?: string;
