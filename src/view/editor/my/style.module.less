@@ -116,69 +116,88 @@
     }
   }
   .card__middle {
-    padding: 0 20px;
-    max-height: 557px;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    max-height: 450px;
+    padding-left: 20px;
     .title {
       margin-bottom: 12px;
-    }
-    .title__txt {
-      font-size: 12px;
-      color: #431E00;
-      font-weight: 600;
-    }
-    .unfold__txt {
-      font-size: 12px;
-      color: #979997;
-      float: right;
-      cursor: pointer;
+      margin-right: 20px;
+      .title__txt {
+        font-size: 12px;
+        color: #431E00;
+        font-weight: 600;
+      }
+      .unfold__txt {
+        font-size: 12px;
+        color: #979997;
+        float: right;
+        cursor: pointer;
+      }
     }
     .rights {
+      flex: 1;
+      overflow-y: auto;
+      margin-right: 6px;
+      i {
+        flex-shrink: 0;
+        margin-right: 10px;
+        border-radius: 50%;
+        background-size: 100%;
+        background-color: #FCF6E6;
+        background-repeat: no-repeat;
+      }
       .rights__item {
         display: flex;
-        align-items: center;
         padding: 8px 0 ;
         .rights__icon {
-          border: 1px solid;
-          display: block;
-          flex-shrink: 0;
           width: 40px;
           height: 40px;
-          margin-right: 10px;
-          border-radius: 50%;
+          background-image: url('src/assets/image/icon-pack.png');
         }
         .item__title {
           font-size: 12px;
           color: #333533;
           font-weight: 600;
-          margin-bottom: 7px;
+          margin-bottom: 5px;
         }
         .item__time {
           font-size: 10px;
           color: #979997;
         }
-
+      }
+      .item__intro__ul {
+        margin-top: 15px;
         .item__intro {
+          display: flex;
+          margin-bottom: 10px;
+          .intro__icon1 {
+            width: 28px;
+            height: 28px;
+            background-image: url('src/assets/image/icon-duration.png');
+          }
+          .intro__icon2 {
+            width: 28px;
+            height: 28px;
+            background-image: url('src/assets/image/icon-tone.png');
+          }
           .intro__title {
             font-size: 12px;
             color: #333533;
-            font-weight: 600;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
           }
           .intro__desc {
             font-size: 10px;
             color: #979997;
-            font-weight: 400;
           }
         }
       }
-      
     }
   }
   .card__bottom {
     height: 54px;
     width: 100%;
-    border-top: 1px solid rgba(246,248,246,1);
+    border-top: 1px solid #eef3ee;
     display: flex;
     align-items: center;
     justify-content: center;
