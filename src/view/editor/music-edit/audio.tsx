@@ -13,8 +13,6 @@ const Audio: React.FC<TAudioProps> = forwardRef<HTMLAudioElement, TAudioProps>((
   });
 
   const onLoadedMetadata = (e: any) => {
-    console.log(e);
-    console.log(e.target.duration);
     setState(prev => ({ ...prev, duration: e.target.duration }));
   };
 
@@ -27,7 +25,6 @@ const Audio: React.FC<TAudioProps> = forwardRef<HTMLAudioElement, TAudioProps>((
   };
 
   const onTimeUpdate = e => {
-    console.log("onTimeUpdate", e);
     setState(prev => ({
       ...prev,
       currentTime: e.target.currentTime,

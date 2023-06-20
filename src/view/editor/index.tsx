@@ -5,9 +5,11 @@ import Header from "./header/index";
 import Slider from "./slider/index";
 import type { TMenuItem } from "./slider";
 import { useState } from "react";
-import { createContext } from "react";
 import Video from "../video";
 import SynthesisPop from "./synthesis";
+import { TDraftData } from "src/types";
+import { Context } from "src/hooks/useDraft";
+
 const headerStyle: React.CSSProperties = {
   position: "relative",
   backgroundColor: "#333533",
@@ -22,11 +24,10 @@ const siderStyle: React.CSSProperties = {
   marginRight: "4px",
 };
 
-export const Context = createContext<object>({});
-
 const Component: React.FC = () => {
   const [tabElement, setTabElement] = useState<React.ReactNode>(null);
   const [isSynthesisPopShow, setIsSynthesisPopShow] = useState(false);
+  const [draftData, setDraftData] = useState<TDraftData | any>({});
 
   const onClickSliderItem = (payload: TMenuItem) => {
     setTabElement(payload.element);
@@ -46,7 +47,7 @@ const Component: React.FC = () => {
             <Slider onClickSliderItem={onClickSliderItem} />
           </Layout.Sider>
           <Layout.Content className={styles.content__layout}>
-            <Context.Provider value={{ global: "hahaah" }}>
+            <Context.Provider value={{ draftData, transmitDraftData: setDraftData }}>
               <div className={styles.material__area}>{tabElement}</div>
             </Context.Provider>
             <div className={styles.preview__area}>

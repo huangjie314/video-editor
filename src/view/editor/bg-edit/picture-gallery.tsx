@@ -1,10 +1,11 @@
 import React from "react";
 import styles from "./style.module.less";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { classNames } from "utils/utils";
 import { EMaterialType, IBackground } from "src/types/materialType";
 import { useAppDispatch } from "src/hooks/hooks";
 import { setBackgoundMaterial } from "src/store/modules/player";
+import { useDraftData } from "src/hooks/useDraft";
 
 type TPictureGalleryProps = {
   data: Array<any>;
@@ -13,6 +14,13 @@ type TPictureGalleryProps = {
 const PictureGallery: React.FC<TPictureGalleryProps> = props => {
   const [activeKey, setActiveKey] = useState<number>();
   const dispatch = useAppDispatch();
+  const [draftData] = useDraftData();
+
+  useEffect(() => {
+    if (draftData && draftData.pictureResourceList) {
+      setActiveKey(draftData.pictureResourceList[0].resourceId);
+    }
+  }, [draftData]);
 
   const onChooseImg = (image: any) => {
     setActiveKey(image.id);

@@ -18,7 +18,7 @@ export type TVerifyCodeParams = {
 };
 
 type TPicResource = {
-  resourceId: string | number;
+  resourceId: number;
   resourceMetadata: { positionX: string; positionY: string; scaling: string };
   resourceUrl: string;
   type: "BACKGROUND" | "LOGO";
