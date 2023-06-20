@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { RootState } from "src/store";
-import { setDigitalManVoice, setMaterialMap, setSelectMaterial } from "src/store/modules/player";
+import { setMaterialMap, setSelectMaterial } from "src/store/modules/player";
 import {
   EMaterialType,
   IBackgroundMusic,
   TMateirals,
   IDigitalMan,
   IDigitalManVoice,
+  IBackground,
 } from "src/types/materialType";
 import { analyzeData } from "src/view/video/playerDataManage";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { setDigitalMan } from "src/store/modules/player";
-import { setDigitalManPositionInfo } from "src/view/video/playerDataManage";
 
-export function useMaterialMapByDraft() {
+export function useMaterialMapByDraft(): [
+  Map<EMaterialType, TMateirals[]> | undefined,
+  (draft: any) => Promise<void>,
+] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dispatch = useAppDispatch();
   const [mM, setMM] = useState<Map<EMaterialType, TMateirals[]>>();
@@ -83,14 +86,14 @@ export function useDigitalMan() {
     digitalMan,
     useCallback(
       async (dm: IDigitalMan) => {
-        const res = await setDigitalManPositionInfo(dm, currentRate);
+        // const res = await setDigitalManPositionInfo(dm, currentRate);
         dispatch(
           setSelectMaterial({
             type: EMaterialType.DIGITALMAN,
             value: dm,
           }),
         );
-        dispatch(setDigitalMan(res));
+        dispatch(setDigitalMan(dm));
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [currentRate],
@@ -119,16 +122,44 @@ export function useDigitalManVoice(): [
     digitalManVoice,
     useCallback(
       async (dm: IDigitalManVoice) => {
+        const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
+        materialMapData.set(EMaterialType.DIGITALMANVOICE, [dm]);
         dispatch(
           setSelectMaterial({
             type: EMaterialType.DIGITALMANVOICE,
             value: dm,
           }),
         );
-        dispatch(setDigitalManVoice(dm));
+        dispatch(setMaterialMap(materialMapData));
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [digitalManVoice],
     ),
   ];
+}
+
+export function useCheckSynthesis() {
+  const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+
+  return useCallback(
+    () => {
+      const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
+      if (!backgroundMaterial || backgroundMaterial.length <= 0) {
+        return "请选择背景图";
+      }
+      const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IBackground[];
+      if (!digitalManMaterial || digitalManMaterial.length <= 0) {
+        return "请选择数字人";
+      }
+      const digitalManVoiceMaterial = materialMap.get(
+        EMaterialType.DIGITALMANVOICE,
+      ) as IBackground[];
+      if (!digitalManVoiceMaterial || digitalManVoiceMaterial.length <= 0) {
+        return "请确定文本输入不为空或已选择音频文件";
+      }
+      return "";
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [materialMap],
+  );
 }
