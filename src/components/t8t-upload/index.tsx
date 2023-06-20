@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import { LoadingOutlined, PlusOutlined } from "@ant-design/icons";
-import { Upload } from "antd";
+import { Upload, notification } from "antd";
 import type { UploadChangeParam } from "antd/es/upload";
 import type { RcFile, UploadFile, UploadProps } from "antd/es/upload/interface";
 import type { UploadRequestOption } from "rc-upload/lib/interface";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
-import { notification } from "antd";
 import { postObject } from "./api";
 import type { UploadResponse } from "./api";
 
