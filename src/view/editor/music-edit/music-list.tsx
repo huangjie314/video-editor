@@ -3,6 +3,8 @@ import styles from "./style.module.less";
 import { classNames } from "utils/utils";
 import { Col, Row } from "antd";
 import AudioPlayer from "./audio";
+import { useBackgroundMusic } from "src/hooks/useMaterialMap";
+import { IBackgroundMusic } from "src/types/materialType";
 
 type TMusicListProps = {
   data: Array<any>;
@@ -13,15 +15,19 @@ const MusicList: React.FC<TMusicListProps> = props => {
   const audioRefList = useRef<HTMLAudioElement[]>([]);
 
   const [activeKey, setActiveKey] = useState<number>();
-
+  const [, setBackgroundMusic] = useBackgroundMusic();
   const bindAudioRef = (index: number) => (r: any) => {
     audioRefList.current[index] = r;
   };
 
-  const onClick = (id: number, index: number) => {
-    setActiveKey(id);
+  const onClick = (item: any, index: number) => {
+    setActiveKey(item.id);
     console.log(audioRefList);
     audioRefList.current[index].play();
+    (setBackgroundMusic as (music: IBackgroundMusic) => void)({
+      id: item.id,
+      url: item.contentUrl,
+    });
   };
 
   return (
@@ -30,7 +36,7 @@ const MusicList: React.FC<TMusicListProps> = props => {
         <Row gutter={16}>
           {props.data.map((item, index) => (
             <Col className="gutter-row" span={12} key={item.id}>
-              <div className={styles.music__item} onClick={() => onClick(item.id, index)}>
+              <div className={styles.music__item} onClick={() => onClick(item, index)}>
                 <div
                   className={classNames([
                     styles.music__cover,

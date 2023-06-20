@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { RootState } from "src/store";
-import { setMaterialMap } from "src/store/modules/player";
-import { EMaterialType, TMateirals } from "src/types/materialType";
+import { setDigitalManVoice, setMaterialMap, setSelectMaterial } from "src/store/modules/player";
+import {
+  EMaterialType,
+  IBackgroundMusic,
+  TMateirals,
+  IDigitalMan,
+  IDigitalManVoice,
+} from "src/types/materialType";
 import { analyzeData } from "src/view/video/playerDataManage";
 import { useAppDispatch, useAppSelector } from "./hooks";
+import { setDigitalMan } from "src/store/modules/player";
+import { setDigitalManPositionInfo } from "src/view/video/playerDataManage";
 
-export function useMaterialMap() {
+export function useMaterialMapByDraft() {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dispatch = useAppDispatch();
   const [mM, setMM] = useState<Map<EMaterialType, TMateirals[]>>();
@@ -17,9 +25,107 @@ export function useMaterialMap() {
     async (draft: any) => {
       const tempMaterialMap = analyzeData(draft);
       dispatch(setMaterialMap(tempMaterialMap));
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [mM],
   );
   return [mM, setMateiralMapDataByDraft];
+}
+
+export function useBackgroundMusic() {
+  const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const dispatch = useAppDispatch();
+  const [mM, setMM] = useState<Map<EMaterialType, TMateirals[]>>();
+  const [backgroundMusic, setBackgroundMusicData] = useState<IBackgroundMusic>();
+  useEffect(() => {
+    setMM(materialMap);
+    const backgroundMusicMaterial = materialMap.get(
+      EMaterialType.BACKGROUNDMUSIC,
+    ) as IBackgroundMusic[];
+    if (!backgroundMusicMaterial || backgroundMusicMaterial.length <= 0) {
+      return;
+    }
+    setBackgroundMusicData(backgroundMusicMaterial[0]);
+  }, [materialMap]);
+
+  const setBackgroundMusic = useCallback(
+    (music: IBackgroundMusic) => {
+      const materialMapData = new Map<EMaterialType, TMateirals[]>(mM);
+      materialMapData.set(EMaterialType.BACKGROUNDMUSIC, [music]);
+      dispatch(
+        setSelectMaterial({
+          type: EMaterialType.BACKGROUNDMUSIC,
+          value: music,
+        }),
+      );
+      dispatch(setMaterialMap(materialMapData));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [mM],
+  );
+  return [backgroundMusic, setBackgroundMusic];
+}
+
+export function useDigitalMan() {
+  const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const currentRate = useAppSelector((state: RootState) => state.player.rate);
+  const dispatch = useAppDispatch();
+  const [digitalMan, setDm] = useState<IDigitalMan>();
+  useEffect(() => {
+    const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
+    if (!digitalManMaterial || digitalManMaterial.length <= 0) {
+      return;
+    }
+    setDm(digitalManMaterial[0]);
+  }, [materialMap]);
+
+  return [
+    digitalMan,
+    useCallback(
+      async (dm: IDigitalMan) => {
+        const res = await setDigitalManPositionInfo(dm, currentRate);
+        dispatch(
+          setSelectMaterial({
+            type: EMaterialType.DIGITALMAN,
+            value: dm,
+          }),
+        );
+        dispatch(setDigitalMan(res));
+      },
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [currentRate],
+    ),
+  ];
+}
+
+export function useDigitalManVoice() {
+  const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const dispatch = useAppDispatch();
+  const [digitalManVoice, setDigitalManVoiceData] = useState<IDigitalManVoice>();
+  useEffect(() => {
+    const digitalVoiceMaterial = materialMap.get(
+      EMaterialType.DIGITALMANVOICE,
+    ) as IDigitalManVoice[];
+    if (!digitalVoiceMaterial || digitalVoiceMaterial.length <= 0) {
+      return;
+    }
+    setDigitalManVoiceData(digitalVoiceMaterial[0]);
+  }, [materialMap]);
+
+  return [
+    digitalManVoice,
+    useCallback(
+      async (dm: IDigitalManVoice) => {
+        dispatch(
+          setSelectMaterial({
+            type: EMaterialType.DIGITALMANVOICE,
+            value: dm,
+          }),
+        );
+        dispatch(setDigitalManVoice(dm));
+      },
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [digitalManVoice],
+    ),
+  ];
 }

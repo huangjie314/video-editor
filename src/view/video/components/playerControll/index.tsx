@@ -33,7 +33,8 @@ import {
   TMateirals,
 } from "src/types/materialType";
 import { useEditState } from "src/hooks/useEditState";
-import { useDigitalMan } from "src/hooks/useDigitalMan";
+import { useDigitalMan } from "src/hooks/useMaterialMap";
+import { EDriveMode } from "src/types/enum";
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
@@ -209,7 +210,9 @@ export default function Video() {
     //   url: 'https://isure6.stream.qqmusic.qq.com/C200002NGrGT19gWtu.m4a?guid=2000000025&vkey=F2DE8326192D744C14EF7A2B5E315C13A9A45B295348EF1F6BBD09C3E02B7FE12AE4358EE968844BD3AE3F36DB6075E47CAB88E41AD3ECD6&uin=0&fromtag=20025',
     // };
     const digitalManVoice: IDigitalManVoice = {
-      url: "https://819bb5abfa632a6e17b1b6d12de52eb6.dlied1.cdntips.net/tvcqqmusicectype.gtimg.cn/music/56417e8b9f83a5d993642a918145ba03/56417e8b9f83a5d993642a918145ba03.m4a?mkey=648a823d3d909b6e&f=8917&sign=q-sign-algorithm%3Dsha1%26q-ak%3DPnRHmOkbUzkfQgOR3YC0ACL4%26q-sign-time%3D1686807738%3B1686822138%26q-key-time%3D1686807738%3B1686822138%26q-header-list%3Dhost%26q-url-param-list%3D%26q-signature%3D8afc8fcbfbec7916d5bf9a69103dd1e9fb50ad8d&cip=61.144.189.155&proto=https",
+      drivingMode: EDriveMode.AUDIO, // 驱动模式
+      drivingInput:
+        "https://819bb5abfa632a6e17b1b6d12de52eb6.dlied1.cdntips.net/tvcqqmusicectype.gtimg.cn/music/56417e8b9f83a5d993642a918145ba03/56417e8b9f83a5d993642a918145ba03.m4a?mkey=648a823d3d909b6e&f=8917&sign=q-sign-algorithm%3Dsha1%26q-ak%3DPnRHmOkbUzkfQgOR3YC0ACL4%26q-sign-time%3D1686807738%3B1686822138%26q-key-time%3D1686807738%3B1686822138%26q-header-list%3Dhost%26q-url-param-list%3D%26q-signature%3D8afc8fcbfbec7916d5bf9a69103dd1e9fb50ad8d&cip=61.144.189.155&proto=https",
     };
     // dispatch(setBackgoundMaterial(bcakground));
     // const videoUrl =

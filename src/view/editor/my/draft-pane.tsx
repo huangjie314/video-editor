@@ -8,6 +8,7 @@ import { Modal } from "antd";
 import { Form, Input } from "antd";
 import { secondToTime } from "utils/utils";
 import { useDraftData } from "src/hooks/useDraft";
+import { useMaterialMapByDraft } from "src/hooks/useMaterialMap";
 
 type TToolTipOpt = {
   videoId: number;
@@ -45,7 +46,7 @@ const DraftPane: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [, transmitDraftData] = useDraftData();
-
+  const [, setMateiralMapDataByDraft] = useMaterialMapByDraft();
   useMount(() => {
     fetchList();
   });
@@ -59,6 +60,7 @@ const DraftPane: React.FC = () => {
   const handleClick = (videoId: number) => {
     fetchDraftDetail(videoId).then(res => {
       transmitDraftData(res);
+      (setMateiralMapDataByDraft as (draft: any) => Promise<void>)(res);
     });
   };
 

@@ -1,3 +1,5 @@
+import { EDriveMode } from "./enum";
+
 export enum EMaterialType {
   BACKGROUND, // 背景类型
   BACKGROUNDMUSIC, // 背景声音
@@ -19,7 +21,7 @@ interface IControlBase {
   scale?: number;
   rotate?: number;
   isControl?: boolean; // 是否允许拖拽
-  id?: number | string;
+  id?: number;
   // 时间轴
 }
 // 数字人形象图片
@@ -58,8 +60,8 @@ export interface IBackground extends IControlBase {
 }
 // 数字人声音和音色
 export interface IDigitalManVoice {
-  url: string;
-  volume?: number; // 音量
+  drivingMode: EDriveMode; // 驱动模式
+  drivingInput: string; // 驱动内容 文字或者音频url
   styleId?: string; // 风格id
   styleType?: string; // styleType
   timbreId?: number; // 音色表id
@@ -68,8 +70,7 @@ export interface IDigitalManVoice {
 // 背景音乐
 export interface IBackgroundMusic {
   url: string;
-  volume?: number; // 音量
-  resourceId: number; // 资源id
+  id: number;
 }
 
 export type TMateirals =

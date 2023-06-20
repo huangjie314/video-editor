@@ -35,7 +35,7 @@ export interface IVideoSynthesisParams {
   anchorId: number;
   apparelId: string;
   colorId: string;
-  digitalHumanId: string | number;
+  digitalHumanId: number;
   positionHorizontal: number;
   positionVertical: number;
   postureId: string;

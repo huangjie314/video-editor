@@ -18,6 +18,7 @@ enableMapSet();
 
 // Define a type for the slice state
 interface PlayerState {
+  draftId: number;
   isEdit: boolean;
   currentFrame: number;
   totleFrame: number;
@@ -31,6 +32,7 @@ interface PlayerState {
 
 // Define the initial state using that type
 const initialState: PlayerState = {
+  draftId: 0,
   isEdit: true,
   currentFrame: 0,
   totleFrame: 90,
@@ -55,6 +57,9 @@ export const slice = createSlice({
   name: "player",
   initialState,
   reducers: {
+    setDraftId: (state, action: PayloadAction<number>) => {
+      state.draftId = action.payload;
+    },
     setIsEdit: (state, action: PayloadAction<boolean>) => {
       state.isEdit = action.payload;
     },
@@ -81,10 +86,10 @@ export const slice = createSlice({
     },
     setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue>) => {
       state.selectMaterial = action.payload;
-      setMapByMaterial(state, {
-        type: action.payload.type,
-        value: action.payload.value,
-      });
+      // setMapByMaterial(state, {
+      //   type: action.payload.type,
+      //   value: action.payload.value,
+      // });
     },
     setMaterialMap: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
       state.materialMap = action.payload;

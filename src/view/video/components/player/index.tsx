@@ -2,7 +2,14 @@ import "./index.less";
 import React, { useEffect, useRef, useState } from "react";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
-import { EMaterialType, IAudio, IBackground, IDigitalMan, IText } from "src/types/materialType";
+import {
+  EMaterialType,
+  IAudio,
+  IBackground,
+  IBackgroundMusic,
+  IDigitalMan,
+  IText,
+} from "src/types/materialType";
 import { dataURLtoFile, getImageSize, getVideoInfo } from "src/utils/utils";
 import { ECanvasOffesetDirection, ETrackDirection } from "src/types/playerInfo";
 import { useHotkeys } from "react-hotkeys-hook";
@@ -83,8 +90,8 @@ export default function Player() {
     if (!previewContain) {
       return;
     }
-    clearPreviewContainer(previewContain);
     if (finishedVideoUrl) {
+      clearPreviewContainer(previewContain);
       setVideoUrl(finishedVideoUrl);
       getVideoInfo(finishedVideoUrl).then(({ height, width }) => {
         const videoBitMap = new window.createjs.Bitmap(videodiv.current);
@@ -96,11 +103,18 @@ export default function Player() {
       });
       return;
     }
+    addBackgroungdMusicToStage();
+    addAudioToStage();
+    addDigitalManVoiceToStage();
+    console.log("selectMaterial:", selectMaterial);
+    if (!checkReDraw(selectMaterial?.type)) {
+      return;
+    }
+    clearPreviewContainer(previewContain);
     drawPreviewBg(previewContain);
     drawPreviewDigitalMan(digitalManContain);
     drawPreviewText(previewContain);
-    addAudioToStage();
-    addDigitalManVoiceToStage();
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentRate, materialMap, finishedVideoUrl]);
 
@@ -117,6 +131,13 @@ export default function Player() {
     const square = new window.createjs.Shape();
     square.graphics.beginFill("#000").drawRect(0, 0, currentRate.width, currentRate.height);
     container.addChild(square);
+  };
+
+  const checkReDraw = (type: EMaterialType | undefined) => {
+    if (type === EMaterialType.BACKGROUNDMUSIC || type === EMaterialType.DIGITALMANVOICE) {
+      return false;
+    }
+    return true;
   };
 
   const drawPreviewBg = async (container: any) => {
@@ -280,6 +301,18 @@ export default function Player() {
         e.target.removeAllEventListeners();
       });
     });
+  };
+
+  const addBackgroungdMusicToStage = () => {
+    // 目前只添加一段音频
+    const audioMaterial = materialMap.get(EMaterialType.BACKGROUNDMUSIC) as IBackgroundMusic[];
+    if (!audioMaterial || audioMaterial.length <= 0) {
+      return;
+    }
+    window.createjs.Sound.registerSound(
+      audioMaterial[0].url,
+      EMaterialType.BACKGROUNDMUSIC.toString(),
+    );
   };
 
   const addAudioToStage = () => {

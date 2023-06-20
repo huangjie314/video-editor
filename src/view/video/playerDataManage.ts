@@ -54,9 +54,9 @@ export const synthesisData = (
     EMaterialType.BACKGROUNDMUSIC,
   ) as IBackgroundMusic[];
   if (backgroundMusicMaterial && backgroundMusicMaterial.length > 0) {
-    const { resourceId, url: resourceUrl } = backgroundMusicMaterial[0];
+    const { id, url: resourceUrl } = backgroundMusicMaterial[0];
     backgroundMusicParam = {
-      resourceId,
+      resourceId: id,
       resourceUrl,
     };
   }
@@ -135,29 +135,32 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
     pictureResourceList.forEach(item => {
       const {
         resourceId,
-        resourceMetadata: { positionX: x, positionY: y, scaling: scale },
+        resourceUrl,
+        // resourceMetadata: { positionX: x, positionY: y, scaling: scale },
       } = item;
       backgroundMaterial.push({
         id: resourceId,
         type: EMaterialType.PICTURE,
         url: resourceUrl, // resourceUrl
-        x: parseInt(x),
-        y: parseInt(y),
-        scale: parseInt(scale),
+        x: 0,
+        y: 0,
+        scale: 1,
       });
     });
   materialMap.set(EMaterialType.BACKGROUND, backgroundMaterial);
 
   // 背景音乐
-  let backgroundMusicMaterial = {} as IBackgroundMusic[];
-  const { resourceId = 0, resourceUrl = "" } = backgroundMusicParam;
-  backgroundMusicMaterial = [
-    {
-      resourceId,
-      url: resourceUrl,
-    },
-  ];
-  materialMap.set(EMaterialType.BACKGROUNDMUSIC, backgroundMusicMaterial);
+  if (backgroundMusicParam) {
+    let backgroundMusicMaterial = {} as IBackgroundMusic[];
+    const { resourceId = 0, resourceUrl = "" } = backgroundMusicParam;
+    backgroundMusicMaterial = [
+      {
+        id: resourceId,
+        url: resourceUrl,
+      },
+    ];
+    materialMap.set(EMaterialType.BACKGROUNDMUSIC, backgroundMusicMaterial);
+  }
 
   // 数字人
   let digitalMan = [] as IDigitalMan[];
