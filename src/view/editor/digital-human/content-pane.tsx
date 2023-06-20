@@ -41,10 +41,10 @@ const ContentPane: React.FC<TContentPane> = ({ timbreId }) => {
     }
     generateAudio(textContent, timbreId).then(res => {
       if (res) {
-        // TODO
         setDigitalManVoice({
           drivingMode: driveMode,
-          drivingInput: res.audioUrl,
+          drivingInput: textContent,
+          textAudioUrl: res.audioUrl,
           timbreId: timbreId,
         });
       }
@@ -52,8 +52,14 @@ const ContentPane: React.FC<TContentPane> = ({ timbreId }) => {
   };
 
   const onUploadSuccess = (result: UploadResponse["result"]) => {
-    // TODO
-    console.log(result);
+    if (!timbreId) {
+      return message.info("请先选好一种音色！");
+    }
+    setDigitalManVoice({
+      drivingMode: driveMode,
+      drivingInput: result.url,
+      timbreId: timbreId,
+    });
   };
 
   const onChangeDrive = (value: EDriveMode) => {

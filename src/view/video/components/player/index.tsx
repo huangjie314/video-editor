@@ -8,6 +8,7 @@ import {
   IBackground,
   IBackgroundMusic,
   IDigitalMan,
+  IDigitalManVoice,
   IText,
 } from "src/types/materialType";
 import { dataURLtoFile, getImageSize, getVideoInfo } from "src/utils/utils";
@@ -17,6 +18,7 @@ import { postObject } from "src/components/t8t-upload/api";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { setDigitalManPositionInfo, synthesisData } from "src/view/video/playerDataManage";
 import { saveDraft } from "src/api/draft";
+import { EDriveMode } from "src/types/enum";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
@@ -328,14 +330,16 @@ export default function Player() {
 
   const addDigitalManVoiceToStage = () => {
     // 目前只添加一段音频
-    const audioMaterial = materialMap.get(EMaterialType.DIGITALMANVOICE) as IAudio[];
+    const audioMaterial = materialMap.get(EMaterialType.DIGITALMANVOICE) as IDigitalManVoice[];
     if (!audioMaterial || audioMaterial.length <= 0) {
       return;
     }
-    window.createjs.Sound.registerSound(
-      audioMaterial[0].url,
-      EMaterialType.DIGITALMANVOICE.toString(),
-    );
+    const { drivingMode, textAudioUrl, drivingInput } = audioMaterial[0];
+    const url = drivingMode === EDriveMode.TEXT ? textAudioUrl : drivingInput;
+    if (!url) {
+      return;
+    }
+    window.createjs.Sound.registerSound(url, EMaterialType.DIGITALMANVOICE.toString());
   };
 
   const drawPreviewText = (container: any) => {
@@ -367,7 +371,7 @@ export default function Player() {
       }
       for (let i = 0; i < audios.length; i++) {
         const item = audios[i];
-        // item.playbackRate = 2.0;
+        item.playbackRate = currentSpeed.value;
         item.currentTime = tempCurrentFrame / 30;
         item.play();
       }

@@ -89,6 +89,11 @@ export const synthesisData = (
 
   // 数字人声音音色
   let speechSynthesisParam = {} as TSpeechSynthesisParams;
+  // let drivingInput = ''
+  // let drivingMode = EDriveMode.TEXT
+  // let enableSubtitle = 1
+  // let textAudioUrl = ''
+
   const digitalManVoiceMaterial = materialMap.get(
     EMaterialType.DIGITALMANVOICE,
   ) as IDigitalManVoice[];
