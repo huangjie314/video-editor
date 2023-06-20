@@ -10,7 +10,7 @@ import { postObject } from "./api";
 import type { UploadResponse } from "./api";
 
 interface IT8tUploadProps extends UploadProps {
-  className: string;
+  className?: string;
   format?: string[];
   maxSize?: number;
   whSize?: [number, number];
@@ -19,18 +19,13 @@ interface IT8tUploadProps extends UploadProps {
   bizId?: BIZ_ID_TYPE;
   beforeUpload?: (file: RcFile) => boolean | Promise<boolean>;
   onUploadSuccess?: (p: UploadResponse["result"]) => void;
+  placeholder?: React.ReactNode;
 }
 
 const isDef = (s: unknown): boolean => typeof s === "number";
 
 const isWhArray = (arr?: IT8tUploadProps["whSize"]): boolean => {
   return arr ? isDef(arr[0]) && isDef(arr[1]) : false;
-};
-
-const getBase64 = (img: RcFile, callback: (url: string) => void) => {
-  const reader = new FileReader();
-  reader.addEventListener("load", () => callback(reader.result as string));
-  reader.readAsDataURL(img);
 };
 
 const checkFormat = (file: RcFile, format: IT8tUploadProps["format"]) => {
@@ -124,7 +119,6 @@ const UploadButton: React.FC<{ loading: boolean }> = props => (
 
 const T8tUplod: React.FC<IT8tUploadProps> = props => {
   const [loading, setLoading] = useState(false);
-  const [imageUrl, setImageUrl] = useState<string>();
 
   const handleChange: UploadProps["onChange"] = (info: UploadChangeParam<UploadFile>) => {
     if (info.file.status === "uploading") {
@@ -133,10 +127,7 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
     }
     if (info.file.status === "done") {
       // Get this url from response in real world.
-      getBase64(info.file.originFileObj as RcFile, url => {
-        setLoading(false);
-        setImageUrl(url);
-      });
+      setLoading(false);
     }
   };
 
@@ -174,18 +165,17 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
   return (
     <>
       <Upload
-        listType="picture-card"
-        className={`avatar-uploader ${props.className}`}
+        // listType="picture-card"
+        listType="text"
+        className={`${props.className}`}
         showUploadList={false}
         beforeUpload={beforeUpload}
         onChange={handleChange}
         customRequest={customRequest}
       >
-        {imageUrl ? (
-          <img src={imageUrl} alt="avatar" style={{ width: "100%" }} />
-        ) : (
-          <UploadButton loading={loading} />
-        )}
+        <div className="upload-placeholder">
+          {props.placeholder ? props.placeholder : <UploadButton loading={loading} />}
+        </div>
       </Upload>
     </>
   );

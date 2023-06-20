@@ -100,7 +100,10 @@ export function useDigitalMan() {
   ];
 }
 
-export function useDigitalManVoice() {
+export function useDigitalManVoice(): [
+  IDigitalManVoice | undefined,
+  (dm: IDigitalManVoice) => Promise<void>,
+] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dispatch = useAppDispatch();
   const [digitalManVoice, setDigitalManVoiceData] = useState<IDigitalManVoice>();

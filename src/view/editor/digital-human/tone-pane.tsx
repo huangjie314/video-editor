@@ -5,7 +5,12 @@ import { classNames } from "utils/utils";
 import { useMount } from "ahooks";
 import { fetchDubList } from "src/api/digital-human";
 
-const DubPane: React.FC = () => {
+type TTonePane = {
+  onSelectTone?: (id: number) => void;
+};
+
+const TonePane: React.FC<TTonePane> = props => {
+  console.log("ContentPane render");
   const [activeKey, setActiveKey] = useState<number>();
   const [rows, setRows] = useState<Record<string, any>[]>([]);
 
@@ -15,21 +20,22 @@ const DubPane: React.FC = () => {
     });
   });
 
-  const onChooseDigital = (id: number) => {
+  const onChooseTone = (id: number) => {
     setActiveKey(id);
+    props.onSelectTone && props.onSelectTone(id);
   };
 
   return (
     <div className={styles.dub__pane}>
       <Row gutter={8}>
         {rows.map(item => (
-          <Col className="gutter-row" span={12} key={item.toneId}>
+          <Col className="gutter-row" span={12} key={item.timbreId}>
             <div
               className={classNames([
                 styles.dub__items,
-                activeKey === item.toneId ? styles.active : null,
+                activeKey === item.timbreId ? styles.active : null,
               ])}
-              onClick={() => onChooseDigital(item.toneId)}
+              onClick={() => onChooseTone(item.timbreId)}
             >
               <img src={item.timbreUrl} />
               <div>
@@ -44,4 +50,4 @@ const DubPane: React.FC = () => {
   );
 };
 
-export default DubPane;
+export default TonePane;

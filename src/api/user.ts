@@ -20,6 +20,18 @@ export const loginRequest = async (params: TLoginParams) => {
   }
 };
 
+export const logOutRequest = async () => {
+  const res = await http.post("/vms/user/loginOut", {
+    appName: config.appName,
+  });
+  if (res.status === 200) {
+    message.success("退出成功");
+    return res.result;
+  } else {
+    message.error(res.message || "退出失败，请稍后重试");
+  }
+};
+
 // /vms/user/login/sms
 export const smsRequest = async (params: TVerifyCodeParams) => {
   const phoneKey: "phone" | "phoneId" = params.phone ? "phone" : "phoneId";
