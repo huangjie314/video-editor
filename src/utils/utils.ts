@@ -84,8 +84,9 @@ export const secondToTime = (second: number): string => {
 };
 
 export const frameToTime = (frame: number): string => {
-  const currentFrame = frame % frameCount;
-  const tempSecond = Math.floor(frame / frameCount);
+  const tempFrame = Math.floor(frame);
+  const currentFrame = tempFrame % frameCount;
+  const tempSecond = Math.floor(tempFrame / frameCount);
   const time = secondToTime(tempSecond) + ":" + fillInZero(currentFrame);
   return time;
 };

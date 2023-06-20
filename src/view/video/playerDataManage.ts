@@ -14,6 +14,8 @@ import {
   IDigitalManVoice,
   TMateirals,
 } from "src/types/materialType";
+import { IRateType } from "src/types/playerInfo";
+import { getImageSize } from "src/utils/utils";
 
 export const synthesisData = (
   materialMap: Map<EMaterialType, TMateirals[]>,
@@ -114,7 +116,7 @@ export const synthesisData = (
 };
 
 export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]> => {
-  const materialMap = {} as Map<EMaterialType, TMateirals[]>;
+  const materialMap = new Map<EMaterialType, TMateirals[]>();
   const {
     // drivingInput = "你好我是数字人大哥，别打我",
     // drivingMode = EDriveMode.TEXT,
@@ -129,25 +131,26 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
 
   // 背景图片
   const backgroundMaterial = [] as IBackground[];
-  pictureResourceList.forEach(item => {
-    const {
-      resourceId,
-      resourceMetadata: { positionX: x, positionY: y, scaling: scale },
-    } = item;
-    backgroundMaterial.push({
-      id: resourceId,
-      type: EMaterialType.PICTURE,
-      url: resourceUrl, // resourceUrl
-      x: parseInt(x),
-      y: parseInt(y),
-      scale: parseInt(scale),
+  pictureResourceList &&
+    pictureResourceList.forEach(item => {
+      const {
+        resourceId,
+        resourceMetadata: { positionX: x, positionY: y, scaling: scale },
+      } = item;
+      backgroundMaterial.push({
+        id: resourceId,
+        type: EMaterialType.PICTURE,
+        url: resourceUrl, // resourceUrl
+        x: parseInt(x),
+        y: parseInt(y),
+        scale: parseInt(scale),
+      });
     });
-  });
   materialMap.set(EMaterialType.BACKGROUND, backgroundMaterial);
 
   // 背景音乐
   let backgroundMusicMaterial = {} as IBackgroundMusic[];
-  const { resourceId, resourceUrl } = backgroundMusicParam;
+  const { resourceId = 0, resourceUrl = "" } = backgroundMusicParam;
   backgroundMusicMaterial = [
     {
       resourceId,
@@ -184,4 +187,23 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
   ];
   materialMap.set(EMaterialType.DIGITALMAN, digitalMan);
   return materialMap;
+};
+
+export const setDigitalManPositionInfo = async (
+  digitalMan: IDigitalMan,
+  currentRate: IRateType,
+) => {
+  const { width, height } = await getImageSize(digitalMan.url);
+  const scale = currentRate.height / height;
+  const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
+  digitalMan = {
+    ...digitalMan,
+    x: tempCanvasOffsetLeft,
+    y: 0,
+    scale,
+    height: height,
+    width: width,
+    isControl: true,
+  };
+  return Promise.resolve(digitalMan);
 };

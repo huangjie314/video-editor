@@ -8,7 +8,7 @@ import {
   // setMaterialMap,
   // setBackgoundMaterial,
   // setFinishedVideoUrl,
-  setDigitalMan,
+  // setDigitalMan,
   // setBackgoundMusic,
   setTotleFrame,
   setCurrentFrame,
@@ -32,8 +32,8 @@ import {
   IDigitalManVoice,
   TMateirals,
 } from "src/types/materialType";
-import { setDigitalManPositionInfo } from "../../playerBridge";
 import { useEditState } from "src/hooks/useEditState";
+import { useDigitalMan } from "src/hooks/useDigitalMan";
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
@@ -52,7 +52,7 @@ export default function Video() {
   const currentTimeTemp = useRef(currentFrame);
   const [timer, setTimer] = useState<any>();
   const [disableRateAndSpeed, setdisableRateAndSpeed] = useState<boolean>(false);
-
+  const [, setDm] = useDigitalMan();
   const [editState] = useEditState();
   useEffect(() => {
     console.log("11111:", editState);
@@ -223,10 +223,11 @@ export default function Video() {
 
     // dispatch(setFinishedVideoUrl(videoUrl));
     // dispatch(setMaterialMap(tempMaterialMap));
-    setDigitalManPositionInfo(digitalMan, currentRate, (value: IDigitalMan) => {
-      console.log("value:", value);
-      dispatch(setDigitalMan(value));
-    });
+    (setDm as (dm: IDigitalMan) => Promise<void>)(digitalMan);
+    // setDigitalManPositionInfo(digitalMan, currentRate, (value: IDigitalMan) => {
+    //   console.log("value:", value);
+    //   dispatch(setDigitalMan(value));
+    // });
   };
   const sliderValueToFrame = (value: number) => Math.floor((value / 100) * totleFrame);
   const frameToSliderValue = (value: number) => Math.ceil((value / totleFrame) * 100);
