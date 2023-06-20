@@ -57,7 +57,7 @@ module.exports = {
 	// 	'react/destructuring-assignment': 'off',
 	// 	'no-tabs': 'off',
 	// 	'react/jsx-props-no-spreading': 'off',
-	// 	'react/display-name': 'off',
+		'react/display-name': 'off',
 	// 	'no-use-before-define': 'off',
 	// 	'react/jsx-one-expression-per-line': 'off',
 	// 	'import/no-named-as-default': 0,

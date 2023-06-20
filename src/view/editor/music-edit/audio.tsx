@@ -1,25 +1,18 @@
-import React, { useState } from "react";
+import React, { useState, forwardRef } from "react";
 import { secondToTime } from "utils/utils";
 
 type TAudioProps = {
-  src?: string;
-  className?: string;
+  src: string;
+  className: string;
 };
 
-// interface IInitialState {
-//   currentTime: number,
-//   duration: number
-// }
-
-const Audio: React.FC<TAudioProps> = props => {
+const Audio: React.FC<TAudioProps> = forwardRef<HTMLAudioElement, TAudioProps>((props, ref) => {
   const [state, setState] = useState({
     currentTime: 0,
     duration: 0,
   });
 
   const onLoadedMetadata = (e: any) => {
-    console.log(e);
-    console.log(e.target.duration);
     setState(prev => ({ ...prev, duration: e.target.duration }));
   };
 
@@ -32,7 +25,6 @@ const Audio: React.FC<TAudioProps> = props => {
   };
 
   const onTimeUpdate = e => {
-    console.log("onTimeUpdate", e);
     setState(prev => ({
       ...prev,
       currentTime: e.target.currentTime,
@@ -42,18 +34,21 @@ const Audio: React.FC<TAudioProps> = props => {
   return (
     <div className={props.className}>
       <audio
+        ref={ref}
         src={props.src}
         controls={true}
         autoPlay={false}
-        // ref={ele => { console.log(11); audioRef.current[index] = ele! }}
-        // ref={bindAudioRef(index)}
         onLoadedMetadata={onLoadedMetadata}
         onPlay={onPlay}
         onTimeUpdate={onTimeUpdate}
       />
-      <span>{secondToTime(state.duration)}</span>
+      <div className="time">
+        <span className="currentTime">{secondToTime(state.currentTime)}</span>
+        <span className="split-line">/</span>
+        <span className="duration">{secondToTime(state.duration)}</span>
+      </div>
     </div>
   );
-};
+});
 
 export default Audio;

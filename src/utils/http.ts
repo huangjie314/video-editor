@@ -28,10 +28,8 @@ const instance = axios.create({
 
 instance.interceptors.response.use(
   function (response) {
-    console.log("response", 11111);
     if (response.status === 200) {
       const { status, result } = response.data;
-      console.log(response.data);
       if (status === 605) {
         // token失效
         message.error(response.data.message);

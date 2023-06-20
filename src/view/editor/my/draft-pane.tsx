@@ -7,6 +7,7 @@ import { useMount } from "ahooks";
 import { Modal } from "antd";
 import { Form, Input } from "antd";
 import { secondToTime } from "utils/utils";
+import { useDraftData } from "src/hooks/useDraft";
 
 type TToolTipOpt = {
   videoId: number;
@@ -43,6 +44,7 @@ const DraftPane: React.FC = () => {
   const [form] = Form.useForm();
   const [open, setOpen] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [, transmitDraftData] = useDraftData();
 
   useMount(() => {
     fetchList();
@@ -56,7 +58,7 @@ const DraftPane: React.FC = () => {
 
   const handleClick = (videoId: number) => {
     fetchDraftDetail(videoId).then(res => {
-      console.log(res);
+      transmitDraftData(res);
     });
   };
 
