@@ -4,7 +4,6 @@ import styles from "./style.module.less";
 import { Col, Row } from "antd";
 import { useMount } from "ahooks";
 import { fetchDigitalHumanList } from "src/api/digital-human";
-import MyInfoCard from "../my/my-info-card";
 import { useDigitalMan } from "src/hooks/useMaterialMap";
 
 const DigitalPane: React.FC = () => {
@@ -29,7 +28,6 @@ const DigitalPane: React.FC = () => {
 
   return (
     <div className={styles.digital__pane}>
-      <MyInfoCard />
       <Row gutter={8}>
         {rows.map(item => (
           <Col className="gutter-row" span={8} key={item.digitalHumanId}>

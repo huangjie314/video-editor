@@ -9,12 +9,10 @@ import { EDriveMode } from "src/types/enum";
 import T8tUplod from "src/components/t8t-upload";
 import type { UploadResponse } from "src/components/t8t-upload/api";
 import { CloudUploadOutlined } from "@ant-design/icons";
+import type { TToneItem } from "src/types/api";
+import { useIsOpenEnableSubtitle } from "src/hooks/useMaterialMap";
 
 const { TextArea } = Input;
-
-const onChange = (e: CheckboxChangeEvent) => {
-  console.log(`checked = ${e.target.checked}`);
-};
 
 const driveList = [
   { value: EDriveMode.TEXT, label: "文本驱动" },
@@ -22,30 +20,35 @@ const driveList = [
 ];
 
 type TContentPane = {
-  timbreId: number;
+  tone?: TToneItem;
 };
 
-const ContentPane: React.FC<TContentPane> = ({ timbreId }) => {
-  console.log("ContentPane render");
+const ContentPane: React.FC<TContentPane> = ({ tone }) => {
   const [driveMode, setDriveMode] = useState(EDriveMode.TEXT);
   const textAreaRef = useRef<TextAreaRef>(null);
   const [, setDigitalManVoice] = useDigitalManVoice();
+  const IsOpenEnableSubtitle = useIsOpenEnableSubtitle();
+
+  const onShowSubtitles = (e: CheckboxChangeEvent) => {
+    IsOpenEnableSubtitle(e.target.checked);
+  };
 
   const onGenAudio = () => {
-    if (!timbreId) {
+    if (!tone?.timbreId) {
       return message.info("请先选好一种音色！");
     }
     const textContent = textAreaRef.current!.resizableTextArea!.textArea.value;
     if (!textContent) {
       return message.info("请输入一段文本！");
     }
-    generateAudio(textContent, timbreId).then(res => {
+    generateAudio(textContent, tone.timbreId).then(res => {
       if (res) {
         setDigitalManVoice({
           drivingMode: driveMode,
           drivingInput: textContent,
           textAudioUrl: res.audioUrl,
-          timbreId: timbreId,
+          timbreId: tone.timbreId,
+          toneId: tone.toneId,
         });
       }
     });
@@ -55,12 +58,9 @@ const ContentPane: React.FC<TContentPane> = ({ timbreId }) => {
     setDigitalManVoice({
       drivingMode: driveMode,
       drivingInput: result.url,
-      timbreId: timbreId,
+      timbreId: tone?.timbreId,
+      toneId: tone?.toneId,
     });
-  };
-
-  const onChangeDrive = (value: EDriveMode) => {
-    setDriveMode(value);
   };
 
   return (
@@ -69,12 +69,12 @@ const ContentPane: React.FC<TContentPane> = ({ timbreId }) => {
         <Select
           className={styles.select}
           defaultValue={driveList[0].value}
-          onChange={onChangeDrive}
+          onChange={setDriveMode}
           options={driveList}
         />
         {driveMode === EDriveMode.TEXT ? (
           <>
-            <Checkbox onChange={onChange} className={styles.checkbox}>
+            <Checkbox onChange={onShowSubtitles} className={styles.checkbox}>
               显示字幕
             </Checkbox>
             <Button

@@ -4,17 +4,14 @@ import styles from "./style.module.less";
 import DigitalPane from "./digital-pane";
 import TonePane from "./tone-pane";
 import ContentPane from "./content-pane";
+import type { TToneItem } from "src/types/api";
 
 const onChange = (key: string) => {
   console.log(key);
 };
 
 const DigitalHuman: React.FC = () => {
-  const [timbreId, setTimbreId] = useState<number>(0);
-
-  const onSelectTone = (id: number) => {
-    setTimbreId(id);
-  };
+  const [tone, setTone] = useState<TToneItem>();
 
   return (
     <Tabs
@@ -31,12 +28,12 @@ const DigitalHuman: React.FC = () => {
         {
           key: "tonePane",
           label: `音色`,
-          children: <TonePane onSelectTone={onSelectTone} />,
+          children: <TonePane onSelectTone={setTone} />,
         },
         {
           key: "contentPane",
           label: `内容`,
-          children: <ContentPane timbreId={timbreId} />,
+          children: <ContentPane tone={tone} />,
         },
       ]}
     />

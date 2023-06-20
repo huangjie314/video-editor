@@ -73,3 +73,12 @@ export type TFetchMaterialParams = {
 } & IPageParams;
 
 export type ISynthesis = TSaveDraftParams;
+
+export type TToneItem = {
+  timbreId: number;
+  toneId: string;
+  timbreLogoImg: string;
+  timbreName: string;
+  timbreUrl: string;
+  timbreDesc: string;
+};
