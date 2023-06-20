@@ -18,6 +18,7 @@ enableMapSet();
 
 // Define a type for the slice state
 interface PlayerState {
+  isEdit: boolean;
   currentFrame: number;
   totleFrame: number;
   rate: IRateType;
@@ -30,6 +31,7 @@ interface PlayerState {
 
 // Define the initial state using that type
 const initialState: PlayerState = {
+  isEdit: true,
   currentFrame: 0,
   totleFrame: 90,
   rate: defaultRateType,
@@ -53,6 +55,9 @@ export const slice = createSlice({
   name: "player",
   initialState,
   reducers: {
+    setIsEdit: (state, action: PayloadAction<boolean>) => {
+      state.isEdit = action.payload;
+    },
     setCurrentFrame: (state, action: PayloadAction<number>) => {
       state.currentFrame = action.payload;
     },
@@ -131,6 +136,7 @@ export const slice = createSlice({
 });
 
 export const {
+  setIsEdit,
   setCurrentFrame,
   setRate,
   setSpeed,
