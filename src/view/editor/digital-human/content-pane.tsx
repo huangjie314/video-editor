@@ -52,9 +52,6 @@ const ContentPane: React.FC<TContentPane> = ({ timbreId }) => {
   };
 
   const onUploadSuccess = (result: UploadResponse["result"]) => {
-    if (!timbreId) {
-      return message.info("请先选好一种音色！");
-    }
     setDigitalManVoice({
       drivingMode: driveMode,
       drivingInput: result.url,

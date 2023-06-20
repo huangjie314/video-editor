@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import { LoadingOutlined, PlusOutlined } from "@ant-design/icons";
-import { Upload } from "antd";
+import { Upload, notification } from "antd";
 import type { UploadChangeParam } from "antd/es/upload";
 import type { RcFile, UploadFile, UploadProps } from "antd/es/upload/interface";
 import type { UploadRequestOption } from "rc-upload/lib/interface";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
-import { notification } from "antd";
 import { postObject } from "./api";
 import type { UploadResponse } from "./api";
 
@@ -132,9 +131,7 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
   };
 
   const beforeUpload = async (file: RcFile) => {
-    // 校验文件格式
-    // 校验文件大小
-    // 校验文件尺寸
+    // 校验文件格式 && 校验文件大小 && 校验文件尺寸
     if (
       !checkFormat(file, props.format) ||
       !checkMaxSize(file, props.maxSize) ||
@@ -163,21 +160,18 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
   };
 
   return (
-    <>
-      <Upload
-        // listType="picture-card"
-        listType="text"
-        className={`${props.className}`}
-        showUploadList={false}
-        beforeUpload={beforeUpload}
-        onChange={handleChange}
-        customRequest={customRequest}
-      >
-        <div className="upload-placeholder">
-          {props.placeholder ? props.placeholder : <UploadButton loading={loading} />}
-        </div>
-      </Upload>
-    </>
+    <Upload
+      listType={props.placeholder ? "text" : "picture-card"}
+      className={props.className}
+      showUploadList={false}
+      beforeUpload={beforeUpload}
+      onChange={handleChange}
+      customRequest={customRequest}
+    >
+      <div className="upload-placeholder">
+        {props.placeholder ? props.placeholder : <UploadButton loading={loading} />}
+      </div>
+    </Upload>
   );
 };
 

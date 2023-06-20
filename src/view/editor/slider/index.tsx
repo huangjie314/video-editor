@@ -6,6 +6,7 @@ import { useMount } from "ahooks";
 import lazyLoad from "src/router/lazyLoad";
 import { Tooltip } from "antd";
 import MyInfoCard from "../my/my-info-card";
+import { fetchUserDetail } from "src/api/user";
 
 export type TMenuItem = {
   key: string;
@@ -52,14 +53,28 @@ type TSliderProps = {
 
 const Slider: React.FC<TSliderProps> = props => {
   const [activeKey, setActiveKey] = useState<string>(items[0].key);
+  const [userDetail, setUserDetail] = useState();
 
   useMount(() => {
     props.onClickSliderItem(items.find(item => item.key === activeKey)!);
+    getUserDetail();
   });
 
   const onClick = (item: TMenuItem) => {
     setActiveKey(item.key);
     props.onClickSliderItem(item);
+  };
+
+  const getUserDetail = () => {
+    fetchUserDetail().then(res => {
+      res && setUserDetail(res);
+    });
+  };
+
+  const onOpenChange = (open: boolean) => {
+    if (open) {
+      getUserDetail();
+    }
   };
 
   const renderItem = (item: TMenuItem) => (
@@ -87,7 +102,12 @@ const Slider: React.FC<TSliderProps> = props => {
         {items.map(item => (
           <div key={item.key}>
             {item.key === "my" ? (
-              <Tooltip title={<MyInfoCard />} color="transparent" placement="leftTop">
+              <Tooltip
+                onOpenChange={onOpenChange}
+                title={<MyInfoCard userDetail={userDetail} />}
+                color="transparent"
+                placement="leftTop"
+              >
                 {renderItem(item)}
               </Tooltip>
             ) : (

@@ -1,10 +1,11 @@
 import React from "react";
 import styles from "./style.module.less";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { classNames } from "utils/utils";
 import { EMaterialType, IBackground } from "src/types/materialType";
 import { useDraftData } from "src/hooks/useDraft";
 import { useBackground } from "src/hooks/useMaterialMap";
+import useWatch from "src/hooks/useWatch";
 
 type TPictureGalleryProps = {
   data: Array<any>;
@@ -15,11 +16,15 @@ const PictureGallery: React.FC<TPictureGalleryProps> = props => {
   const [draftData] = useDraftData();
   const [, setBackground] = useBackground();
 
-  useEffect(() => {
-    if (draftData && draftData.pictureResourceList) {
-      setActiveKey(draftData.pictureResourceList[0].resourceId);
-    }
-  }, [draftData]);
+  useWatch(
+    draftData,
+    newVal => {
+      if (newVal && newVal.pictureResourceList) {
+        setActiveKey(draftData.pictureResourceList[0].resourceId);
+      }
+    },
+    { immediate: true },
+  );
 
   const onChooseImg = (image: any) => {
     setActiveKey(image.id);
