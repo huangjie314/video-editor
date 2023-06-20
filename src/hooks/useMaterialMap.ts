@@ -11,9 +11,11 @@ import {
 import { analyzeData } from "src/view/video/playerDataManage";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { setDigitalMan } from "src/store/modules/player";
-import { setDigitalManPositionInfo } from "src/view/video/playerDataManage";
 
-export function useMaterialMapByDraft() {
+export function useMaterialMapByDraft(): [
+  Map<EMaterialType, TMateirals[]> | undefined,
+  (draft: any) => Promise<void>,
+] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dispatch = useAppDispatch();
   const [mM, setMM] = useState<Map<EMaterialType, TMateirals[]>>();
@@ -83,14 +85,14 @@ export function useDigitalMan() {
     digitalMan,
     useCallback(
       async (dm: IDigitalMan) => {
-        const res = await setDigitalManPositionInfo(dm, currentRate);
+        // const res = await setDigitalManPositionInfo(dm, currentRate);
         dispatch(
           setSelectMaterial({
             type: EMaterialType.DIGITALMAN,
             value: dm,
           }),
         );
-        dispatch(setDigitalMan(res));
+        dispatch(setDigitalMan(dm));
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [currentRate],

@@ -62,6 +62,7 @@ export interface IBackground extends IControlBase {
 export interface IDigitalManVoice {
   drivingMode: EDriveMode; // 驱动模式
   drivingInput: string; // 驱动内容 文字或者音频url
+  textAudioUrl: string; // 文本驱动生成的音频链接单独放在textAudioUrl字段
   styleId?: string; // 风格id
   styleType?: string; // styleType
   timbreId?: number; // 音色表id

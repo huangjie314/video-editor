@@ -15,7 +15,7 @@ import { ECanvasOffesetDirection, ETrackDirection } from "src/types/playerInfo";
 import { useHotkeys } from "react-hotkeys-hook";
 import { postObject } from "src/components/t8t-upload/api";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
-import { synthesisData } from "src/view/video/playerDataManage";
+import { setDigitalManPositionInfo, synthesisData } from "src/view/video/playerDataManage";
 import { saveDraft } from "src/api/draft";
 
 const videoStyle: React.CSSProperties = {
@@ -190,9 +190,11 @@ export default function Player() {
     if (!digitalManMaterial || digitalManMaterial.length <= 0) {
       return;
     }
+
     // const { width, height } = await getImageSize(digitalManMaterial[0].url);
     const digitalMan = digitalManMaterial[0];
-    const { x, scale, url } = digitalMan;
+    const tempDigitalMan = await setDigitalManPositionInfo(digitalMan, currentRate);
+    const { x, scale, url } = tempDigitalMan;
     digitalManRef.current.src = url + "?tamp=" + new Date().valueOf();
     const bgBitMap = new window.createjs.Bitmap(digitalManRef.current);
     bgBitMap.scale = scale;

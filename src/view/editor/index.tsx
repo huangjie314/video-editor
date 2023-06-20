@@ -9,6 +9,9 @@ import Video from "../video";
 import SynthesisPop from "./synthesis";
 import { TDraftData } from "src/types";
 import { Context } from "src/hooks/useDraft";
+import { useMount } from "ahooks";
+import { fetchDefaultconfig } from "src/api/editPage";
+import { useMaterialMapByDraft } from "src/hooks/useMaterialMap";
 
 const headerStyle: React.CSSProperties = {
   position: "relative",
@@ -28,6 +31,14 @@ const Component: React.FC = () => {
   const [tabElement, setTabElement] = useState<React.ReactNode>(null);
   const [isSynthesisPopShow, setIsSynthesisPopShow] = useState(false);
   const [draftData, setDraftData] = useState<TDraftData | any>({});
+  const [, setMaterialMapByDraft] = useMaterialMapByDraft();
+  useMount(() => {
+    fetchDefaultconfig().then(res => {
+      console.log("res:", res);
+      setDraftData(res);
+      setMaterialMapByDraft(res);
+    });
+  });
 
   const onClickSliderItem = (payload: TMenuItem) => {
     setTabElement(payload.element);

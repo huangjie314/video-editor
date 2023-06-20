@@ -131,7 +131,7 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
 
   // 背景图片
   const backgroundMaterial = [] as IBackground[];
-  pictureResourceList &&
+  if (pictureResourceList) {
     pictureResourceList.forEach(item => {
       const {
         resourceId,
@@ -147,7 +147,8 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
         scale: 1,
       });
     });
-  materialMap.set(EMaterialType.BACKGROUND, backgroundMaterial);
+    materialMap.set(EMaterialType.BACKGROUND, backgroundMaterial);
+  }
 
   // 背景音乐
   if (backgroundMusicParam) {
@@ -161,34 +162,36 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
     ];
     materialMap.set(EMaterialType.BACKGROUNDMUSIC, backgroundMusicMaterial);
   }
+  if (videoSynthesisParam) {
+    // 数字人
+    let digitalMan = [] as IDigitalMan[];
+    const {
+      anchorId,
+      apparelId,
+      colorId,
+      digitalHumanId,
+      positionHorizontal,
+      positionVertical,
+      postureId,
+      previewUrl: url = "",
+      zoom,
+    } = videoSynthesisParam;
+    digitalMan = [
+      {
+        url,
+        anchorId, // 主播表id
+        apparelId, // 服装id red_suit
+        colorId, // 颜色id #c03d35
+        id: digitalHumanId, // 形象人id yidan
+        x: positionHorizontal, // 形象人水平位置 固定值 -0.25 0 0.25
+        y: positionVertical, // 形象人垂直位置 固定值 0 0.1 0.2
+        postureId, // 姿态id stand
+        scale: zoom, // 形象人缩放大小 固定值 1 0.8 0.6
+      },
+    ];
+    materialMap.set(EMaterialType.DIGITALMAN, digitalMan);
+  }
 
-  // 数字人
-  let digitalMan = [] as IDigitalMan[];
-  const {
-    anchorId,
-    apparelId,
-    colorId,
-    digitalHumanId,
-    positionHorizontal,
-    positionVertical,
-    postureId,
-    previewUrl: url = "",
-    zoom,
-  } = videoSynthesisParam;
-  digitalMan = [
-    {
-      url,
-      anchorId, // 主播表id
-      apparelId, // 服装id red_suit
-      colorId, // 颜色id #c03d35
-      id: digitalHumanId, // 形象人id yidan
-      x: positionHorizontal, // 形象人水平位置 固定值 -0.25 0 0.25
-      y: positionVertical, // 形象人垂直位置 固定值 0 0.1 0.2
-      postureId, // 姿态id stand
-      scale: zoom, // 形象人缩放大小 固定值 1 0.8 0.6
-    },
-  ];
-  materialMap.set(EMaterialType.DIGITALMAN, digitalMan);
   return materialMap;
 };
 
