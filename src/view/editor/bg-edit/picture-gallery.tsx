@@ -3,9 +3,8 @@ import styles from "./style.module.less";
 import { useState, useEffect } from "react";
 import { classNames } from "utils/utils";
 import { EMaterialType, IBackground } from "src/types/materialType";
-import { useAppDispatch } from "src/hooks/hooks";
-import { setBackgoundMaterial } from "src/store/modules/player";
 import { useDraftData } from "src/hooks/useDraft";
+import { useBackground } from "src/hooks/useMaterialMap";
 
 type TPictureGalleryProps = {
   data: Array<any>;
@@ -13,8 +12,8 @@ type TPictureGalleryProps = {
 
 const PictureGallery: React.FC<TPictureGalleryProps> = props => {
   const [activeKey, setActiveKey] = useState<number>();
-  const dispatch = useAppDispatch();
   const [draftData] = useDraftData();
+  const [, setBackground] = useBackground();
 
   useEffect(() => {
     if (draftData && draftData.pictureResourceList) {
@@ -29,7 +28,7 @@ const PictureGallery: React.FC<TPictureGalleryProps> = props => {
       type: EMaterialType.PICTURE,
       url: image.contentUrl,
     };
-    dispatch(setBackgoundMaterial(bcakground));
+    setBackground(bcakground);
   };
 
   return (

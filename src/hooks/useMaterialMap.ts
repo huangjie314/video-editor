@@ -12,6 +12,7 @@ import {
 import { analyzeData } from "src/view/video/playerDataManage";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { setDigitalMan } from "src/store/modules/player";
+import { ESubtitlesMode } from "src/types/enum";
 
 export function useMaterialMapByDraft(): [
   Map<EMaterialType, TMateirals[]> | undefined,
@@ -33,6 +34,38 @@ export function useMaterialMapByDraft(): [
     [mM],
   );
   return [mM, setMateiralMapDataByDraft];
+}
+
+export function useBackground(): [IBackground | undefined, (bg: IBackground) => void] {
+  const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const dispatch = useAppDispatch();
+  const [mM, setMM] = useState<Map<EMaterialType, TMateirals[]>>();
+  const [background, setBackgroundData] = useState<IBackground>();
+  useEffect(() => {
+    setMM(materialMap);
+    const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
+    if (!backgroundMaterial || backgroundMaterial.length <= 0) {
+      return;
+    }
+    setBackgroundData(backgroundMaterial[0]);
+  }, [materialMap]);
+
+  const setBackground = useCallback(
+    (bg: IBackground) => {
+      const materialMapData = new Map<EMaterialType, TMateirals[]>(mM);
+      materialMapData.set(EMaterialType.BACKGROUND, [bg]);
+      dispatch(
+        setSelectMaterial({
+          type: EMaterialType.BACKGROUND,
+          value: bg,
+        }),
+      );
+      dispatch(setMaterialMap(materialMapData));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [mM],
+  );
+  return [background, setBackground];
 }
 
 export function useBackgroundMusic() {
@@ -69,7 +102,7 @@ export function useBackgroundMusic() {
   return [backgroundMusic, setBackgroundMusic];
 }
 
-export function useDigitalMan() {
+export function useDigitalMan(): [IDigitalMan | undefined, (dm: IDigitalMan) => Promise<void>] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const dispatch = useAppDispatch();
@@ -136,6 +169,17 @@ export function useDigitalManVoice(): [
       [digitalManVoice],
     ),
   ];
+}
+
+export function useIsOpenEnableSubtitle() {
+  const [digitalManVoice, setDigitalManVoiceData] = useDigitalManVoice();
+  return useCallback(
+    async (enableSubtitle: ESubtitlesMode) => {
+      digitalManVoice && setDigitalManVoiceData({ ...digitalManVoice, enableSubtitle });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [digitalManVoice],
+  );
 }
 
 export function useCheckSynthesis() {

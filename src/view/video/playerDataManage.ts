@@ -5,7 +5,7 @@ import {
   TPicResource,
   TSpeechSynthesisParams,
 } from "src/types/api";
-import { EDriveMode } from "src/types/enum";
+import { EDriveMode, ESubtitlesMode } from "src/types/enum";
 import {
   EMaterialType,
   IBackground,
@@ -66,7 +66,7 @@ export const synthesisData = (
   const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
   if (digitalManMaterial && digitalManMaterial.length > 0) {
     const {
-      anchorId = 1,
+      id: anchorId = 1,
       apparelId = "red_suit",
       colorId = "#c03d35",
       id: digitalHumanId = 0,
@@ -89,28 +89,43 @@ export const synthesisData = (
 
   // 数字人声音音色
   let speechSynthesisParam = {} as TSpeechSynthesisParams;
-  // let drivingInput = ''
-  // let drivingMode = EDriveMode.TEXT
-  // let enableSubtitle = 1
-  // let textAudioUrl = ''
+  let drivingInput = "";
+  let drivingMode = EDriveMode.TEXT;
+  let enableSubtitle = 1;
+  let textAudioUrl = "";
 
   const digitalManVoiceMaterial = materialMap.get(
     EMaterialType.DIGITALMANVOICE,
   ) as IDigitalManVoice[];
   if (digitalManVoiceMaterial && digitalManVoiceMaterial.length > 0) {
-    const voiceItem = digitalManVoiceMaterial[0];
+    console.log("digitalManVoiceMaterial[0]:", digitalManVoiceMaterial[0]);
+    const {
+      styleId = "1",
+      styleType = "1",
+      timbreId = 1,
+      toneId = "yaxin-female",
+      drivingInput: drivingInputTemp = "",
+      drivingMode: drivingModeTemp = EDriveMode.TEXT,
+      enableSubtitle: enableSubtitleTemp = ESubtitlesMode.NOTOPENTEXT,
+      textAudioUrl: textAudioUrlTemp = "",
+    } = digitalManVoiceMaterial[0];
+    drivingInput = drivingInputTemp;
+    drivingMode = drivingModeTemp;
+    enableSubtitle = enableSubtitleTemp;
+    textAudioUrl = textAudioUrlTemp;
     speechSynthesisParam = {
-      styleId: voiceItem.styleId || "1",
-      styleType: voiceItem.styleType || "1",
-      timbreId: voiceItem.timbreId || 1,
-      toneId: voiceItem.toneId || "yaxin-female",
+      styleId,
+      styleType,
+      timbreId,
+      toneId,
     };
   }
 
   return {
-    drivingInput: "你好我是数字人大哥，别打我",
-    drivingMode: EDriveMode.TEXT,
-    enableSubtitle: 1,
+    drivingInput,
+    drivingMode,
+    enableSubtitle,
+    textAudioUrl,
     pictureResourceList,
     speechSynthesisParam,
     videoCover: "",

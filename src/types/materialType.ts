@@ -1,4 +1,4 @@
-import { EDriveMode } from "./enum";
+import { EDriveMode, ESubtitlesMode } from "./enum";
 
 export enum EMaterialType {
   BACKGROUND, // 背景类型
@@ -63,6 +63,7 @@ export interface IDigitalManVoice {
   drivingMode: EDriveMode; // 驱动模式
   drivingInput: string; // 文本驱动的文本、音频驱动的音频链接都放在drivingInput字段
   textAudioUrl?: string; // 文本驱动生成的音频链接单独放在textAudioUrl字段
+  enableSubtitle?: ESubtitlesMode; // 字幕是否开启
   styleId?: string; // 风格id
   styleType?: string; // styleType
   timbreId?: number; // 音色表id

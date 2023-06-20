@@ -50,6 +50,7 @@ export interface IBackgroundMusicParam {
 
 export type TSaveDraftParams = {
   drivingInput: string;
+  textAudioUrl?: string;
   drivingMode: EDriveMode;
   enableSubtitle: ESubtitlesMode;
   pictureResourceList: Array<TPicResource>;
