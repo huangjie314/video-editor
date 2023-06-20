@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { loginRequest } from "src/api/user";
+import { logOutRequest, loginRequest } from "src/api/user";
 import type { TLoginParams } from "src/types/api";
 import { useCallback } from "react";
 import user from "utils/user";
@@ -30,4 +30,17 @@ export function useLogin() {
   );
 }
 
-export function useLogout() {}
+export function useLogout() {
+  const navigate = useNavigate();
+
+  return useCallback(
+    async (navigateOptions: INavigateOptions) => {
+      const res = await logOutRequest();
+      if (res) {
+        user.clearUserInfo();
+        navigate(navigateOptions.url, navigateOptions);
+      }
+    },
+    [navigate],
+  );
+}

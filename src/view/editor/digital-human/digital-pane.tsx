@@ -6,6 +6,7 @@ import { useMount } from "ahooks";
 import { fetchDigitalHumanList } from "src/api/digital-human";
 import { useAppDispatch } from "src/hooks/hooks";
 import { setDigitalMan } from "src/store/modules/player";
+import MyInfoCard from "../my/my-info-card";
 
 const DigitalPane: React.FC = () => {
   const [activeKey, setActiveKey] = useState<number>();
@@ -31,6 +32,7 @@ const DigitalPane: React.FC = () => {
 
   return (
     <div className={styles.digital__pane}>
+      <MyInfoCard />
       <Row gutter={8}>
         {rows.map(item => (
           <Col className="gutter-row" span={8} key={item.digitalHumanId}>
