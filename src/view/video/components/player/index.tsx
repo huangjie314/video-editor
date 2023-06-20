@@ -19,6 +19,7 @@ import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { setDigitalManPositionInfo, synthesisData } from "src/view/video/playerDataManage";
 import { saveDraft } from "src/api/draft";
 import { EDriveMode } from "src/types/enum";
+import { useBackgroundMusic, useDigitalMan } from "src/hooks/useMaterialMap";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
@@ -40,6 +41,10 @@ export default function Player() {
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const selectMaterial = useAppSelector((state: RootState) => state.player.selectMaterial);
   const [videoUrl, setVideoUrl] = useState("");
+  const [backgroundMusic] = useBackgroundMusic();
+  const [digitalManVoice] = useDigitalMan();
+  const backgroundMusicInstance: any = useRef();
+  const digitalVoiceInstance: any = useRef();
 
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
   const cutImageByCanvas = async (event: Event) => {
@@ -357,7 +362,6 @@ export default function Player() {
   };
 
   const videoPlayPause = () => {
-    const audios = document.getElementsByTagName("audio") || [];
     if (!isPause) {
       let tempCurrentFrame;
       if (totleFrame <= currentFrame) {
@@ -369,36 +373,51 @@ export default function Player() {
         videodiv.current.currentTime = tempCurrentFrame / 30;
         videodiv.current.play(); // 播放
       }
-      for (let i = 0; i < audios.length; i++) {
-        const item = audios[i];
-        item.playbackRate = currentSpeed.value;
-        item.currentTime = tempCurrentFrame / 30;
-        item.play();
+
+      if (backgroundMusic) {
+        if (backgroundMusicInstance.current) {
+          const resource = backgroundMusicInstance.current.getPlaybackResource();
+          if (!resource) {
+            return;
+          }
+          resource.play();
+          resource.playbackRate = currentSpeed.value;
+        } else {
+          backgroundMusicInstance.current = window.createjs.Sound.play(
+            EMaterialType.BACKGROUNDMUSIC.toString(),
+          );
+          const resource = backgroundMusicInstance.current.getPlaybackResource();
+          resource && (resource.playbackRate = currentSpeed.value);
+        }
       }
-      // if(digitalManAudioInstance){
-      //   digitalManAudioInstance.setPaused(false)
-      // }else{
-      //   const tempAudioInstance = window.createjs.Sound.play(EMaterialType.DIGITALMANVOICE.toString()); //声音播放
-      //   tempAudioInstance && setDigitalManAudioInstance(tempAudioInstance)
-      // }
-      // if(backgroundAudioInstance){
-      //   backgroundAudioInstance.setPaused(false)
-      // }else{
-      //   const tempAudioInstance = window.createjs.Sound.play(EMaterialType.AUDIO.toString()); //声音播放
-      //   tempAudioInstance && setDigitalManAudioInstance(tempAudioInstance)
-      // }
+
+      if (digitalManVoice) {
+        if (digitalVoiceInstance.current) {
+          const resource = digitalVoiceInstance.current.getPlaybackResource();
+          if (!resource) {
+            return;
+          }
+          resource.play();
+          resource.playbackRate = currentSpeed.value;
+        } else {
+          digitalVoiceInstance.current = window.createjs.Sound.play(
+            EMaterialType.DIGITALMANVOICE.toString(),
+          );
+          const resource = digitalVoiceInstance.current.getPlaybackResource();
+          resource && (resource.playbackRate = currentSpeed.value);
+        }
+      }
     } else {
       videoUrl && videodiv.current.pause(); // 视频暂停
       // 音频暂停
-      for (let i = 0; i < audios.length; i++) {
-        const item = audios[i];
-        // item.playbackRate = 2.0;
-        item.pause();
+      if (backgroundMusicInstance.current) {
+        const resource = backgroundMusicInstance.current.getPlaybackResource();
+        resource && resource.pause();
       }
-      // digitalManAudioInstance && (digitalManAudioInstance.setPaused(true))
-      // backgroundAudioInstance && (backgroundAudioInstance.setPaused(true))
-      // window.createjs.Sound.stop(EMaterialType.DIGITALMANVOICE.toString()); //暂停
-      // window.createjs.Sound.stop(EMaterialType.AUDIO.toString()); //暂停
+      if (digitalVoiceInstance.current) {
+        const resource = digitalVoiceInstance.current.getPlaybackResource();
+        resource && resource.pause();
+      }
     }
   };
 

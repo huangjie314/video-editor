@@ -66,10 +66,10 @@ export const synthesisData = (
   const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
   if (digitalManMaterial && digitalManMaterial.length > 0) {
     const {
-      id: anchorId = 1,
+      anchorId = 1,
       apparelId = "red_suit",
       colorId = "#c03d35",
-      id: digitalHumanId = 0,
+      digitalHumanId = "",
       x: positionHorizontal = 0,
       y: positionVertical = 0,
       postureId = "stand",
@@ -202,7 +202,7 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
         anchorId, // 主播表id
         apparelId, // 服装id red_suit
         colorId, // 颜色id #c03d35
-        id: digitalHumanId, // 形象人id yidan
+        digitalHumanId, // 形象人id yidan
         x: positionHorizontal, // 形象人水平位置 固定值 -0.25 0 0.25
         y: positionVertical, // 形象人垂直位置 固定值 0 0.1 0.2
         postureId, // 姿态id stand
