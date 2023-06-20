@@ -79,7 +79,7 @@ export const fillInZero = (value: number): string => ("00" + value).slice(-2);
 export const secondToTime = (second: number): string => {
   const currentSecond = second >= 60 ? second % 60 : second;
   const currentMin = second / 60 >= 1 ? Math.floor(second / 60) : 0;
-  const time = fillInZero(currentMin) + ":" + fillInZero(currentSecond);
+  const time = fillInZero(currentMin) + ":" + fillInZero(Math.floor(currentSecond));
   return time;
 };
 

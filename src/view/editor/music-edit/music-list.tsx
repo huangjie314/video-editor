@@ -2,8 +2,7 @@ import React, { useState, useRef } from "react";
 import styles from "./style.module.less";
 import { classNames } from "utils/utils";
 import { Col, Row } from "antd";
-// import AudioPlayer from 'react-audio-player';
-import AudioPlayer from './audio'
+import AudioPlayer from "./audio";
 
 type TMusicListProps = {
   data: Array<any>;
@@ -11,37 +10,19 @@ type TMusicListProps = {
 
 const MusicList: React.FC<TMusicListProps> = props => {
   console.log("MusicList render");
-  const audioRefList = useRef<any[]>([]);
+  const audioRefList = useRef<HTMLAudioElement[]>([]);
 
   const [activeKey, setActiveKey] = useState<number>();
 
   const bindAudioRef = (index: number) => (r: any) => {
-    audioRefList.current[index] =r;
-  }
-  
+    audioRefList.current[index] = r;
+  };
+
   const onClick = (id: number, index: number) => {
     setActiveKey(id);
     console.log(audioRefList);
-    console.log(audioRefList.current[index].audioEl.current?.play())
-    // audioRefList.current[index].audioEl.play();
+    audioRefList.current[index].play();
   };
-
-  const onLoadedMetadata = (e: any) => {
-    console.log(e);
-  }
-
-  const onPlay = (e) => {
-    console.log(e);
-    // console.log(audioRefList);
-    // audioRef.current.audioEl.current.play();
-    // audioRef.current.pause();
-    // audioRef.current.load();
-  }
-
-  const onTimeUpdate = (e) => {
-    console.log('onTimeUpdate', e);
-  }
-  
 
   return (
     <>
@@ -57,13 +38,16 @@ const MusicList: React.FC<TMusicListProps> = props => {
                   ])}
                 >
                   <div className={styles.disc__img}></div>
-                  <AudioPlayer className={styles.audio} src={item.contentUrl} />
+                  <AudioPlayer
+                    ref={bindAudioRef(index)}
+                    className={styles.audio}
+                    src={item.contentUrl}
+                  />
                   {/* <audio
                     src={item.contentUrl}
                     controls={true}
                     autoPlay={false}
                     // ref={ele => { console.log(11); audioRef.current[index] = ele! }}
-                    ref={bindAudioRef(index)}
                     onLoadedMetadata={onLoadedMetadata}
                     onPlay={onPlay}
                     onTimeUpdate={onTimeUpdate}

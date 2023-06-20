@@ -69,5 +69,20 @@
 }
 .audio {
   position: absolute;
+  right: 12px;
+  bottom: 6px;
   z-index: 1;
+  :global {
+    audio {
+      display: none;
+    }
+    .time {
+      font-size: 10px;
+      color: #979997;
+      text-align: center;
+      .split-line {
+        margin: 0 4px;
+      }
+    }
+  }
 }
