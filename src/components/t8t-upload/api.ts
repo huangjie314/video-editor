@@ -40,7 +40,8 @@ export type UploadResponse = {
 };
 
 const ossUploader = new OssUploader();
-const env: string = import.meta.env.MODE;
+const BOSS_ENV: string = import.meta.env.BOSS_ENV;
+
 export const PUBLIC_ACCESS_DOMAIN = "https://pic.to8to.com/";
 export const DOMAIN_REGEXP = /^https?:\/\/pic[1-9]?\.to8to\.com\//;
 
@@ -48,7 +49,7 @@ export async function postObject(params: UploadParams): Promise<UploadResponse |
   const response = await ossUploader
     .upload({
       ...params,
-      env,
+      env: BOSS_ENV,
       appName: config.appName,
       uid: user.getAccountId(),
       ticket: user.getTicket(),
@@ -80,7 +81,7 @@ export async function checkPermissionSign(params: UploadParams): Promise<SignRes
     .upload(
       {
         ...params,
-        env,
+        env: BOSS_ENV,
         appName: config.appName,
         uid: user.getAccountId(),
         ticket: user.getTicket(),
@@ -101,7 +102,7 @@ export async function downloadPrivate(params: DownloadParams): Promise<string | 
   const response = await ossUploader
     .downloadPrivate({
       ...params,
-      env,
+      env: BOSS_ENV,
       uid: user.getAccountId(),
       ticket: user.getTicket(),
     })
