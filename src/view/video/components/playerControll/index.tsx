@@ -18,9 +18,8 @@ import {
 import { RootState } from "src/store";
 import { useAppSelector, useAppDispatch } from "src/hooks/hooks";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
-import { frameToTime, getAudioDuration, getVideoInfo } from "src/utils/utils";
+import { frameToTime, getAudioDuration, getVideoInfo, throttle } from "src/utils/utils";
 import { EMaterialType, IDigitalManVoice } from "src/types/materialType";
-import { useEditState } from "src/hooks/useEditState";
 import { EDriveMode } from "src/types/enum";
 
 export default function Video() {
@@ -39,10 +38,6 @@ export default function Video() {
   const currentTimeTemp = useRef(currentFrame);
   const [timer, setTimer] = useState<any>();
   const [disableRateAndSpeed, setdisableRateAndSpeed] = useState<boolean>(false);
-  const [editState] = useEditState();
-  useEffect(() => {
-    console.log("11111:", editState);
-  }, [editState]);
   useEffect(() => {
     setEndTimeStr(frameToTime(totleFrame));
     dispatch(setIsPause(true));
@@ -54,6 +49,7 @@ export default function Video() {
     setCurrentTimeStr(frameToTime(currentFrame));
     // 帧换成值
     setSliderValue(frameToSliderValue(currentFrame));
+    console.log("currentFrame change");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentFrame]);
 
@@ -86,12 +82,15 @@ export default function Video() {
 
   useEffect(() => {
     if (finishedVideoUrl) {
+      console.log("finishedVideoUrl change");
       dispatch(setRate(defaultRateType));
       dispatch(setSpeed(defaultSpeedType));
       setdisableRateAndSpeed(true);
       getVideoInfo(finishedVideoUrl).then(({ duration }) => {
+        console.log("loadVideo");
         const tempFrame = Math.floor(duration * 30);
         dispatch(setCurrentFrame(0));
+        currentTimeTemp.current = 0;
         dispatch(setTotleFrame(tempFrame));
       });
     } else {
@@ -108,21 +107,29 @@ export default function Video() {
         dispatch(setCurrentFrame(0));
         currentTimeTemp.current = 0;
       } else {
-        currentTimeTemp.current = currentFrame;
+        // currentTimeTemp.current = currentFrame;
+        dispatch(setCurrentFrame(currentTimeTemp.current));
       }
+      const checkFrame = throttle(
+        () => {
+          console.log("throttle checkFrame");
+          if (currentTimeTemp.current <= totleFrame) {
+            dispatch(setCurrentFrame(currentTimeTemp.current));
+          } else {
+            console.log("currentTimeTemp.current：", currentTimeTemp);
+            clearInterval(timer);
+            setTimer(null);
+            dispatch(setCurrentFrame(totleFrame));
+            dispatch(setIsPause(true));
+          }
+        },
+        100,
+        true,
+      );
       const tempTimer = setInterval(() => {
         // 帧数+1
-        // TODO: 待优化可以节流
         currentTimeTemp.current += 1 * currentSpeed.value;
-        if (currentTimeTemp.current <= totleFrame) {
-          dispatch(setCurrentFrame(currentTimeTemp.current));
-        } else {
-          console.log("currentTimeTemp.current：", currentTimeTemp);
-          clearInterval(timer);
-          setTimer(null);
-          dispatch(setCurrentFrame(totleFrame));
-          dispatch(setIsPause(true));
-        }
+        checkFrame();
       }, 33.33);
       setTimer(tempTimer);
     } else if (timer) {
@@ -150,13 +157,13 @@ export default function Video() {
     currentFrameChange(0);
   };
   const handlePlayerPrev = () => {
-    currentFrameChange(currentFrame - 30);
+    currentFrameChange(currentTimeTemp.current - 30);
   };
   const handlePlayerPlay = () => {
     dispatch(setIsPause(!isPause));
   };
   const handlePlayerNext = () => {
-    currentFrameChange(currentFrame + 30);
+    currentFrameChange(currentTimeTemp.current + 30);
   };
   const handlePlayerEnd = () => {
     currentFrameChange(totleFrame);

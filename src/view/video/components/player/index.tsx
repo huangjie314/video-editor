@@ -108,13 +108,15 @@ export default function Player() {
         previewContain.addChild(videoBitMap);
       });
       return;
+    } else {
+      setVideoUrl("");
     }
     addBackgroungdMusicToStage();
     addDigitalManVoiceToStage();
     console.log("selectMaterial:", selectMaterial);
-    if (!checkReDraw(selectMaterial?.type)) {
-      return;
-    }
+    // if (!checkReDraw(selectMaterial?.type)) {
+    //   return;
+    // }
     clearPreviewContainer(previewContain);
     drawPreviewBg(previewContain);
     drawPreviewDigitalMan(digitalManContain);
@@ -138,12 +140,12 @@ export default function Player() {
     container.addChild(square);
   };
 
-  const checkReDraw = (type: EMaterialType | undefined) => {
-    if (type === EMaterialType.BACKGROUNDMUSIC || type === EMaterialType.DIGITALMANVOICE) {
-      return false;
-    }
-    return true;
-  };
+  // const checkReDraw = (type: EMaterialType | undefined) => {
+  //   if (type === EMaterialType.BACKGROUNDMUSIC || type === EMaterialType.DIGITALMANVOICE) {
+  //     return false;
+  //   }
+  //   return true;
+  // };
 
   const drawPreviewBg = async (container: any) => {
     const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
@@ -359,29 +361,23 @@ export default function Player() {
       if (videoUrl) {
         videodiv.current.currentTime = tempCurrentFrame / 30;
         videodiv.current.play(); // 播放
-      }
-      if (bgAudioUrl) {
-        backgroundAudio.current.playbackRate = currentSpeed.value;
-        backgroundAudio.current.play();
-      }
-      if (digitalAudioUrl) {
-        digitalManAudio.current.playbackRate = currentSpeed.value;
-        digitalManAudio.current.play();
+      } else {
+        if (bgAudioUrl) {
+          backgroundAudio.current.playbackRate = currentSpeed.value;
+          backgroundAudio.current.play();
+        }
+        if (digitalAudioUrl) {
+          digitalManAudio.current.playbackRate = currentSpeed.value;
+          digitalManAudio.current.play();
+        }
       }
     } else {
-      videoUrl && videodiv.current.pause(); // 视频暂停
-
-      bgAudioUrl && backgroundAudio.current.pause();
-      digitalAudioUrl && digitalManAudio.current.pause();
-      // 音频暂停
-      // if (backgroundMusicInstance.current) {
-      //   const resource = backgroundMusicInstance.current.getPlaybackResource();
-      //   resource && resource.pause();
-      // }
-      // if (digitalVoiceInstance.current) {
-      //   const resource = digitalVoiceInstance.current.getPlaybackResource();
-      //   resource && resource.pause();
-      // }
+      if (videoUrl) {
+        videodiv.current.pause();
+      } else {
+        bgAudioUrl && backgroundAudio.current.pause();
+        digitalAudioUrl && digitalManAudio.current.pause();
+      }
     }
   };
 
