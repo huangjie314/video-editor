@@ -17,7 +17,7 @@ import {
 } from "src/types/materialType";
 import { analyzeData } from "src/view/video/playerDataUtil";
 import { useAppDispatch, useAppSelector } from "./hooks";
-import { ESubtitlesMode } from "src/types/enum";
+import { EDriveMode, ESubtitlesMode } from "src/types/enum";
 
 export function useMaterialMapByDraft(): [
   Map<EMaterialType, TMateirals[]> | undefined,
@@ -142,13 +142,12 @@ export function useDigitalMan(): [IDigitalMan | undefined, (dm: IDigitalMan) => 
   ];
 }
 
-export function useDigitalManVoice(): [
-  IDigitalManVoice | undefined,
-  (dm: IDigitalManVoice) => Promise<void>,
-] {
+export function useDigitalManVoice(
+  dMV?: IDigitalManVoice,
+): [IDigitalManVoice | undefined, (dm: IDigitalManVoice) => Promise<void>] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dispatch = useAppDispatch();
-  const [digitalManVoice, setDigitalManVoiceData] = useState<IDigitalManVoice>();
+  const [digitalManVoice, setDigitalManVoiceData] = useState<IDigitalManVoice | undefined>(dMV);
   useEffect(() => {
     const digitalVoiceMaterial = materialMap.get(
       EMaterialType.DIGITALMANVOICE,
@@ -164,11 +163,12 @@ export function useDigitalManVoice(): [
     useCallback(
       async (dm: IDigitalManVoice) => {
         const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
-        materialMapData.set(EMaterialType.DIGITALMANVOICE, [dm]);
+        const tempDm = materialMapData.get(EMaterialType.DIGITALMANVOICE);
+        materialMapData.set(EMaterialType.DIGITALMANVOICE, [{ ...tempDm, ...dm }]);
         dispatch(
           setSelectMaterial({
             type: EMaterialType.DIGITALMANVOICE,
-            value: dm,
+            value: { ...tempDm, ...dm },
           }),
         );
         dispatch(setMaterialMap(materialMapData));
@@ -180,14 +180,25 @@ export function useDigitalManVoice(): [
 }
 
 export function useIsOpenEnableSubtitle() {
-  const [digitalManVoice, setDigitalManVoiceData] = useDigitalManVoice();
+  const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const dMV = materialMap.get(EMaterialType.DIGITALMANVOICE);
+  const [digitalManVoice, setDigitalManVoiceData] = useDigitalManVoice(
+    dMV ? (dMV[0] as IDigitalManVoice) : undefined,
+  );
   return useCallback(
     async (enableSubtitle: boolean) => {
-      digitalManVoice &&
+      if (digitalManVoice) {
         setDigitalManVoiceData({
           ...digitalManVoice,
           enableSubtitle: enableSubtitle ? ESubtitlesMode.OPENTEXTD : ESubtitlesMode.NOTOPENTEXT,
         });
+        return;
+      }
+      setDigitalManVoiceData({
+        drivingMode: EDriveMode.TEXT, // 驱动模式
+        drivingInput: "", // 文本驱动的文本、音频驱动的音频链接都放在drivingInput字段
+        enableSubtitle: enableSubtitle ? ESubtitlesMode.OPENTEXTD : ESubtitlesMode.NOTOPENTEXT,
+      });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [digitalManVoice],

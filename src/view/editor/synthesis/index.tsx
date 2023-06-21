@@ -5,6 +5,9 @@ import { fetchSynthesis } from "src/api/video";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
 import { synthesisData } from "src/view/video/playerDataUtil";
+import { fetchUserDetail } from "src/api/user";
+import { secondToTimeStr } from "src/utils/utils";
+import { frameCount } from "src/config/playerInfo";
 const { useForm } = Form;
 
 interface ISynthesisPopProp {
@@ -24,6 +27,9 @@ export default function SynthesisPop({
   const [form] = useForm<ISynthsisFormData>();
   const [isShowExpendTip, setIsShowExpendTip] = useState<boolean>(false);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const [remainingStr, setRemainingStr] = useState("");
+  const [consumeTimeStr, setConsumeTimeStr] = useState("");
+  const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
 
   const formInitData = {
     videoName: "",
@@ -35,8 +41,17 @@ export default function SynthesisPop({
     form.resetFields();
     onShowSynthesisPop(false);
   };
-  const onFinish = (values: any) => {
-    setIsShowExpendTip(true);
+  const onFinish = async (values: any) => {
+    const res = await fetchUserDetail();
+    const timeStr = secondToTimeStr(totleFrame / frameCount);
+    setConsumeTimeStr(timeStr);
+    if (res) {
+      const { durationTotalResidualNumStr, timesTotalResidualNumStr } = res.equityInformation;
+      setRemainingStr(
+        `当前数字人剩余可用${durationTotalResidualNumStr}，剩余音色使用次数${timesTotalResidualNumStr}`,
+      );
+      setIsShowExpendTip(true);
+    }
     console.log("values:", values);
   };
 
@@ -126,9 +141,9 @@ export default function SynthesisPop({
         onCancel={handleExpendTipHide}
       >
         <div className="header-expend-content">
-          本次合成预计使用数字人 1分30秒(按每15秒整数计算)
+          本次合成预计使用数字人{consumeTimeStr}(按每15秒整数计算)
         </div>
-        <div className="header-expend-content">当前数字人剩象可用2小时1分45秒</div>
+        <div className="header-expend-content">{remainingStr}</div>
         <div className="header-line"></div>
       </Modal>
     </>

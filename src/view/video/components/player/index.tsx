@@ -4,7 +4,6 @@ import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
 import {
   EMaterialType,
-  IAudio,
   IBackground,
   IBackgroundMusic,
   IDigitalMan,
@@ -19,7 +18,6 @@ import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { setDigitalManPositionInfo, synthesisData } from "src/view/video/playerDataUtil";
 import { saveDraft } from "src/api/draft";
 import { EDriveMode } from "src/types/enum";
-import { useBackgroundMusic, useDigitalMan } from "src/hooks/useMaterialMap";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
@@ -31,6 +29,8 @@ export default function Player() {
   const videodiv = useRef() as any;
   const backgroundRef = useRef() as any;
   const digitalManRef = useRef() as any;
+  const backgroundAudio = useRef() as any;
+  const digitalManAudio = useRef() as any;
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const currentSpeed = useAppSelector((state: RootState) => state.player.speed);
@@ -41,10 +41,6 @@ export default function Player() {
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const selectMaterial = useAppSelector((state: RootState) => state.player.selectMaterial);
   const [videoUrl, setVideoUrl] = useState("");
-  const [backgroundMusic] = useBackgroundMusic();
-  const [digitalManVoice] = useDigitalMan();
-  const backgroundMusicInstance: any = useRef();
-  const digitalVoiceInstance: any = useRef();
   const draftId = useAppSelector((state: RootState) => state.player.draftId);
 
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
@@ -112,7 +108,6 @@ export default function Player() {
       return;
     }
     addBackgroungdMusicToStage();
-    addAudioToStage();
     addDigitalManVoiceToStage();
     console.log("selectMaterial:", selectMaterial);
     if (!checkReDraw(selectMaterial?.type)) {
@@ -319,19 +314,23 @@ export default function Player() {
     if (!audioMaterial || audioMaterial.length <= 0) {
       return;
     }
-    window.createjs.Sound.registerSound(
-      audioMaterial[0].url,
-      EMaterialType.BACKGROUNDMUSIC.toString(),
-    );
-  };
 
-  const addAudioToStage = () => {
-    // 目前只添加一段音频
-    const audioMaterial = materialMap.get(EMaterialType.AUDIO) as IAudio[];
-    if (!audioMaterial || audioMaterial.length <= 0) {
-      return;
-    }
-    window.createjs.Sound.registerSound(audioMaterial[0].url, EMaterialType.AUDIO.toString());
+    backgroundAudio.current.src = audioMaterial[0].url;
+
+    // if(!backgroundMusicInstance.current){
+    //   window.createjs.Sound.registerSound(
+    //     audioMaterial[0].url,
+    //     EMaterialType.BACKGROUNDMUSIC.toString(),
+    //   );
+    //   backgroundMusicInstance.current = window.createjs.Sound.createInstance(EMaterialType.BACKGROUNDMUSIC.toString())
+    //   backgroundMusicInstance.current.setPlaybackResource(backgroundAudio.current)
+    // }else{
+    //   const resource = backgroundMusicInstance.current.getPlaybackResource();
+    //   if (!resource) {
+    //     return;
+    //   }
+    //   resource.src = audioMaterial[0].url
+    // }
   };
 
   const addDigitalManVoiceToStage = () => {
@@ -345,7 +344,8 @@ export default function Player() {
     if (!url) {
       return;
     }
-    window.createjs.Sound.registerSound(url, EMaterialType.DIGITALMANVOICE.toString());
+    digitalManAudio.current.src = url;
+    // window.createjs.Sound.registerSound(url, EMaterialType.DIGITALMANVOICE.toString());
   };
 
   const drawPreviewText = (container: any) => {
@@ -375,50 +375,58 @@ export default function Player() {
         videodiv.current.play(); // 播放
       }
 
-      if (backgroundMusic) {
-        if (backgroundMusicInstance.current) {
-          const resource = backgroundMusicInstance.current.getPlaybackResource();
-          if (!resource) {
-            return;
-          }
-          resource.play();
-          resource.playbackRate = currentSpeed.value;
-        } else {
-          backgroundMusicInstance.current = window.createjs.Sound.play(
-            EMaterialType.BACKGROUNDMUSIC.toString(),
-          );
-          const resource = backgroundMusicInstance.current.getPlaybackResource();
-          resource && (resource.playbackRate = currentSpeed.value);
-        }
-      }
+      backgroundAudio.current.playbackRate = currentSpeed.value;
+      backgroundAudio.current.play();
+      digitalManAudio.current.playbackRate = currentSpeed.value;
+      digitalManAudio.current.play();
 
-      if (digitalManVoice) {
-        if (digitalVoiceInstance.current) {
-          const resource = digitalVoiceInstance.current.getPlaybackResource();
-          if (!resource) {
-            return;
-          }
-          resource.play();
-          resource.playbackRate = currentSpeed.value;
-        } else {
-          digitalVoiceInstance.current = window.createjs.Sound.play(
-            EMaterialType.DIGITALMANVOICE.toString(),
-          );
-          const resource = digitalVoiceInstance.current.getPlaybackResource();
-          resource && (resource.playbackRate = currentSpeed.value);
-        }
-      }
+      // if (backgroundMusic) {
+      //   if (backgroundMusicInstance.current) {
+      //     const resource = backgroundMusicInstance.current.getPlaybackResource();
+      //     if (!resource) {
+      //       return;
+      //     }
+      //     resource.play();
+      //     resource.playbackRate = currentSpeed.value;
+      //   } else {
+      //     backgroundMusicInstance.current = window.createjs.Sound.play(
+      //       EMaterialType.BACKGROUNDMUSIC.toString(),
+      //     );
+      //     const resource = backgroundMusicInstance.current.getPlaybackResource();
+      //     resource && (resource.playbackRate = currentSpeed.value);
+      //   }
+      // }
+
+      // if (digitalManVoice) {
+      //   if (digitalVoiceInstance.current) {
+      //     const resource = digitalVoiceInstance.current.getPlaybackResource();
+      //     if (!resource) {
+      //       return;
+      //     }
+      //     resource.play();
+      //     resource.playbackRate = currentSpeed.value;
+      //   } else {
+      //     digitalVoiceInstance.current = window.createjs.Sound.play(
+      //       EMaterialType.DIGITALMANVOICE.toString(),
+      //     );
+      //     const resource = digitalVoiceInstance.current.getPlaybackResource();
+      //     resource && (resource.playbackRate = currentSpeed.value);
+      //   }
+      // }
     } else {
       videoUrl && videodiv.current.pause(); // 视频暂停
+
+      backgroundAudio.current.pause();
+      digitalManAudio.current.pause();
       // 音频暂停
-      if (backgroundMusicInstance.current) {
-        const resource = backgroundMusicInstance.current.getPlaybackResource();
-        resource && resource.pause();
-      }
-      if (digitalVoiceInstance.current) {
-        const resource = digitalVoiceInstance.current.getPlaybackResource();
-        resource && resource.pause();
-      }
+      // if (backgroundMusicInstance.current) {
+      //   const resource = backgroundMusicInstance.current.getPlaybackResource();
+      //   resource && resource.pause();
+      // }
+      // if (digitalVoiceInstance.current) {
+      //   const resource = digitalVoiceInstance.current.getPlaybackResource();
+      //   resource && resource.pause();
+      // }
     }
   };
 
@@ -427,6 +435,8 @@ export default function Player() {
       <div className="video-player-frame">
         <img style={videoStyle} ref={backgroundRef} crossOrigin="anonymous" />
         <img style={videoStyle} ref={digitalManRef} crossOrigin="anonymous" />
+        <audio style={videoStyle} ref={backgroundAudio}></audio>
+        <audio style={videoStyle} ref={digitalManAudio}></audio>
         <video
           style={videoStyle}
           width="250"

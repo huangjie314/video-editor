@@ -1,10 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
-import my from "./modules/my";
 import player from "./modules/player";
 export const store = configureStore({
   reducer: {
     player,
-    my,
     // 这里放入各个模块
   },
   middleware: getDefaultMiddleware =>

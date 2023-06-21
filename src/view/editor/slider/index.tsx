@@ -7,7 +7,6 @@ import lazyLoad from "src/router/lazyLoad";
 import { Tooltip } from "antd";
 import MyInfoCard from "../my/my-info-card";
 import { fetchUserDetail } from "src/api/user";
-import { useUserEquityList } from "src/hooks/useMyStore";
 
 export type TMenuItem = {
   key: string;
@@ -55,7 +54,6 @@ type TSliderProps = {
 const Slider: React.FC<TSliderProps> = props => {
   const [activeKey, setActiveKey] = useState<string>(items[0].key);
   const [userDetail, setUserDetail] = useState();
-  const [, setUserEquityList] = useUserEquityList();
 
   useMount(() => {
     props.onClickSliderItem(items.find(item => item.key === activeKey)!);
@@ -69,10 +67,7 @@ const Slider: React.FC<TSliderProps> = props => {
 
   const getUserDetail = () => {
     fetchUserDetail().then(res => {
-      if (res) {
-        setUserDetail(res);
-        setUserEquityList(res.userEquityList);
-      }
+      res && setUserDetail(res);
     });
   };
 
