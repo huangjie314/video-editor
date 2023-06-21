@@ -8,7 +8,7 @@ import type { UploadResponse } from "src/components/t8t-upload/api";
 import { EContentType, EPicRule } from "src/types/enum";
 import useMaterialList from "src/hooks/useMaterialList";
 
-const EidtPane: React.FC = () => {
+const EditPane: React.FC = () => {
   const [picRule, setPicRule] = useState<EPicRule>(EPicRule.Horizontal);
   const { rows, refetch } = useMaterialList({
     page: 1,
@@ -31,7 +31,7 @@ const EidtPane: React.FC = () => {
   };
 
   return (
-    <>
+    <div className={styles.editpane}>
       <div className={styles.upload__section}>
         <T8tUplod
           className={styles.upload}
@@ -57,7 +57,7 @@ const EidtPane: React.FC = () => {
           },
         ]}
       />
-    </>
+    </div>
   );
 };
 
@@ -70,7 +70,7 @@ const BgEdit: React.FC = () => (
       {
         key: "editpane",
         label: `编辑`,
-        children: <EidtPane />,
+        children: <EditPane />,
       },
     ]}
   />

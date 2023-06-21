@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { fetchMaterialList } from "src/api/material";
 import type { TFetchMaterialParams } from "src/types/api";
 
@@ -11,7 +11,7 @@ export default function useMaterialList({
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
 
-  const refetch = () => {
+  const refetch = useCallback(() => {
     const params: TFetchMaterialParams = {
       contentType: contentType,
       page,
@@ -27,12 +27,12 @@ export default function useMaterialList({
         setTotal(total);
       }
     });
-  };
+  }, [page, size, contentType, pictureRule]);
 
   useEffect(() => {
     refetch();
     return () => {};
-  }, [page, size, pictureRule]);
+  }, [refetch]);
 
   return {
     rows,

@@ -8,8 +8,8 @@
     "test": "vite --mode test",
     "start": "vite --mode production",
     "build-test": "tsc && vite build --mode test",
-    "build-prod": "tsc && vite build --mode production",
-    "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "build": "vite build --mode production",
+    "lint": "eslint src --ext ts,tsx --fix --report-unused-disable-directives --max-warnings 0",
     "prepare": "husky install"
   },
   "dependencies": {
@@ -19,7 +19,7 @@
     "@to8to/signature": "^1.0.4",
     "ahooks": "^3.7.7",
     "antd": "^5.6.1",
-    "axios": "^0.27.2",
+    "axios": "^1.4.0",
     "clipboard": "^2.0.11",
     "js-cookie": "^3.0.1",
     "lodash": "^4.17.21",

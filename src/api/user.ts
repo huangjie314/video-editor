@@ -5,9 +5,8 @@ import config from "src/config/config";
 import { genSignature, encryptStr } from "utils/phone";
 import { message } from "antd";
 
-// /vms/user/login
 export const loginRequest = async (params: TLoginParams) => {
-  const res = await http.post("/user/h5/login", {
+  const res = await http.post("/vms/user/login", {
     appName: config.appName,
     encodePhoneNumber: encryptStr(params.phone),
     msgCode: params.code,
@@ -32,13 +31,12 @@ export const logOutRequest = async () => {
   }
 };
 
-// /vms/user/login/sms
 export const smsRequest = async (params: TVerifyCodeParams) => {
   const phoneKey: "phone" | "phoneId" = params.phone ? "phone" : "phoneId";
   const signData = genSignature({
     [phoneKey]: params[phoneKey],
   });
-  const res = await http.post("/user/h5/login/sms", {
+  const res = await http.post("/vms/user/login/sms", {
     appName: config.appName,
     imgUuid: params.imgUuid,
     imgCode: params.imgCode,

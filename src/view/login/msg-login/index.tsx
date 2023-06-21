@@ -21,10 +21,6 @@ export default function Login() {
     );
   };
 
-  const onFinishFailed = (errorInfo: any) => {
-    console.log("Failed:", form, errorInfo);
-  };
-
   const onVerifyPhone = () => {
     const nameList = ["phone"];
     if (graphCode.img) {
@@ -54,14 +50,13 @@ export default function Login() {
       form={form}
       initialValues={{ remember: true }}
       onFinish={onFinish}
-      onFinishFailed={onFinishFailed}
       autoComplete="off"
       layout="vertical"
       size="large"
       style={{ marginTop: "32px" }}
     >
       <Form.Item name="phone" rules={[{ required: true, message: "请输入手机号！" }]}>
-        <Input placeholder="手机号" type="number" maxLength={11} className="input-item" />
+        <Input placeholder="手机号" maxLength={11} className="input-item" />
       </Form.Item>
 
       {graphCode.img ? (

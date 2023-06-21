@@ -6,11 +6,11 @@ import commonjs from '@rollup/plugin-commonjs';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-	server: {
-		host: true,
-		port: 8888,
-		open: false
-	},
+	// server: {
+	// 	host: true,
+	// 	port: 8888,
+	// 	open: false
+	// },
 	plugins: [react(), commonjs()],
 	resolve: {
 		alias: {

@@ -28,23 +28,33 @@ const DigitalPane: React.FC = () => {
 
   return (
     <div className={styles.digital__pane}>
-      <Customize />
-      <Row gutter={8}>
-        {rows.map(item => (
-          <Col className="gutter-row" span={8} key={item.digitalHumanId}>
-            <div
-              className={classNames([
-                styles.digital__items,
-                activeKey === item.digitalHumanId ? styles.active : null,
-              ])}
-              onClick={() => onChooseDigital(item)}
-            >
-              <img src={item.anchorHeadImg} />
-              <span className={styles.digital__items__nickname}>{item.anchorName}</span>
-            </div>
-          </Col>
-        ))}
-      </Row>
+      {rows.length ? (
+        <Row gutter={8}>
+          {rows.map(item => (
+            <Col className="gutter-row" span={8} key={item.digitalHumanId}>
+              <div
+                className={classNames([
+                  styles.digital__items,
+                  activeKey === item.digitalHumanId ? styles.active : null,
+                ])}
+                onClick={() => onChooseDigital(item)}
+              >
+                <img src={item.anchorHeadImg} />
+                <span className={styles.digital__items__nickname}>{item.anchorName}</span>
+              </div>
+            </Col>
+          ))}
+        </Row>
+      ) : (
+        <Customize
+          style={{
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        />
+      )}
     </div>
   );
 };

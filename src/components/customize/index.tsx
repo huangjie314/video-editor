@@ -1,27 +1,28 @@
 import { Empty, Modal } from "antd";
-import React, { useState } from "react";
+import React from "react";
 import styles from "./style.module.less";
+import { useToggle } from "ahooks";
 
-const Customize: React.FC = () => {
-  const [open, setOpen] = useState(false);
+type TCustomize = {
+  style: React.CSSProperties;
+  image?: string;
+  description?: React.ReactNode;
+};
 
-  const onCustomize = () => {
-    setOpen(true);
-  };
-
-  const handleOk = () => {};
-
-  const handleCancel = () => {
-    setOpen(false);
-  };
+const Customize: React.FC<TCustomize> = ({
+  style,
+  image = "src/assets/image/no-data.png",
+  description = "您还没有数字人哦",
+}) => {
+  const [state, { toggle }] = useToggle();
 
   return (
-    <div>
+    <div style={style}>
       <Empty
-        image="src/assets/image/no-data.png"
+        image={image}
         description={
           <span className={styles.empty__desc}>
-            您还没有数字人哦 <span onClick={onCustomize}>立即定制</span>
+            {description} <span onClick={toggle}>立即定制</span>
           </span>
         }
       />
@@ -29,15 +30,10 @@ const Customize: React.FC = () => {
         width={700}
         centered
         closable={false}
-        open={open}
-        onOk={handleOk}
-        onCancel={handleCancel}
+        open={state}
+        onCancel={toggle}
         className={styles.modal}
-        footer={
-          <div className={styles.close__btn} onClick={handleCancel}>
-            关闭
-          </div>
-        }
+        footer={null}
       >
         <div className={styles.content}>
           <div className={styles.title}>定制专属于你的数字人形象</div>
@@ -54,6 +50,13 @@ const Customize: React.FC = () => {
               <br />
               输入文字随时随地为你生成真人口播视频。
             </p>
+          </div>
+          <div className={styles.qrcode}>
+            <img />
+            <p>扫描二维码添加专属客服</p>
+          </div>
+          <div className={styles.close__btn} onClick={toggle}>
+            关闭
           </div>
         </div>
       </Modal>
