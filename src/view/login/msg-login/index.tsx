@@ -21,10 +21,6 @@ export default function Login() {
     );
   };
 
-  const onFinishFailed = (errorInfo: any) => {
-    console.log("Failed:", form, errorInfo);
-  };
-
   const onVerifyPhone = () => {
     const nameList = ["phone"];
     if (graphCode.img) {
@@ -54,7 +50,6 @@ export default function Login() {
       form={form}
       initialValues={{ remember: true }}
       onFinish={onFinish}
-      onFinishFailed={onFinishFailed}
       autoComplete="off"
       layout="vertical"
       size="large"

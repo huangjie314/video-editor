@@ -19,5 +19,6 @@ export default function useWatch<T>(
       firstCalled.current = true;
     }
     oldValue.current = observer;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [observer]);
 }

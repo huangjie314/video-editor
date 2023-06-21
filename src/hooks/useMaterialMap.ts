@@ -197,27 +197,21 @@ export function useIsOpenEnableSubtitle() {
 export function useCheckSynthesis() {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
 
-  return useCallback(
-    () => {
-      const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
-      if (!backgroundMaterial || backgroundMaterial.length <= 0) {
-        return "请选择背景图";
-      }
-      const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IBackground[];
-      if (!digitalManMaterial || digitalManMaterial.length <= 0) {
-        return "请选择数字人";
-      }
-      const digitalManVoiceMaterial = materialMap.get(
-        EMaterialType.DIGITALMANVOICE,
-      ) as IBackground[];
-      if (!digitalManVoiceMaterial || digitalManVoiceMaterial.length <= 0) {
-        return "请确定文本输入不为空或已选择音频文件";
-      }
-      return "";
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [materialMap],
-  );
+  return useCallback(() => {
+    const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
+    if (!backgroundMaterial || backgroundMaterial.length <= 0) {
+      return "请选择背景图";
+    }
+    const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IBackground[];
+    if (!digitalManMaterial || digitalManMaterial.length <= 0) {
+      return "请选择数字人";
+    }
+    const digitalManVoiceMaterial = materialMap.get(EMaterialType.DIGITALMANVOICE) as IBackground[];
+    if (!digitalManVoiceMaterial || digitalManVoiceMaterial.length <= 0) {
+      return "请确定文本输入不为空或已选择音频文件";
+    }
+    return "";
+  }, [materialMap]);
 }
 
 export function useVideo(): [string, (url: string | undefined) => void] {
