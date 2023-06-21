@@ -18,7 +18,7 @@ interface PlayerState {
   isPause: boolean;
   materialMap: Map<EMaterialType, Array<TMateirals>>;
   finishedVideoUrl: string;
-  selectMaterial: IMaterialKeyValue | null;
+  selectMaterial: IMaterialKeyValue | undefined;
 }
 
 // Define the initial state using that type
@@ -32,7 +32,7 @@ const initialState: PlayerState = {
   isPause: true,
   materialMap: new Map(),
   finishedVideoUrl: "",
-  selectMaterial: null,
+  selectMaterial: undefined,
 };
 
 // const setMapByMaterial = (state: PlayerState, material: IMaterialKeyValue) => {
@@ -69,7 +69,7 @@ export const slice = createSlice({
     setTotleFrame: (state, action: PayloadAction<number>) => {
       state.totleFrame = action.payload;
     },
-    setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue>) => {
+    setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue | undefined>) => {
       state.selectMaterial = action.payload;
     },
     setMaterialMap: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
