@@ -25,7 +25,7 @@ export const logOutRequest = async () => {
   });
   if (res.status === 200) {
     message.success("退出成功");
-    return res.result;
+    return true;
   } else {
     message.error(res.message || "退出失败，请稍后重试");
   }
@@ -53,7 +53,6 @@ export const smsRequest = async (params: TVerifyCodeParams) => {
     sendSuccess = true;
   } else if (res.status === 10000) {
     message.error(res.message || "获取验证码失败，请稍候重试~");
-    sendSuccess = true;
   } else {
     message.error(res.message || "获取验证码失败，请稍候重试~");
     showGraphCode = true;

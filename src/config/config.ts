@@ -20,20 +20,20 @@ const config: Config = {
   accountRole: "",
 };
 
-if (import.meta.env.MODE === "development") {
-  config.uidName = "t8t-video-uid-dev";
-  config.ticketName = "t8t-video-ticket-dev";
-  config.userName = "t8t-video-username-dev";
-  config.userId = "t8t-video-userid-dev";
-  config.serviceUrl = "https://apigw.to8to.com/cgi";
-}
+// if (import.meta.env.MODE === "development") {
+//   config.uidName = "t8t-video-uid-dev";
+//   config.ticketName = "t8t-video-ticket-dev";
+//   config.userName = "t8t-video-username-dev";
+//   config.userId = "t8t-video-userid-dev";
+//   config.serviceUrl = "https://apigw.to8to.com/cgi";
+// }
 
-if (import.meta.env.MODE === "test") {
-  config.uidName = "t8t-video-uid-dev";
-  config.ticketName = "t8t-video-ticket-dev";
-  config.userName = "t8t-video-username-dev";
-  config.userId = "t8t-video-userid-dev";
-  config.serviceUrl = "";
-}
+// if (import.meta.env.MODE === "test") {
+//   config.uidName = "t8t-video-uid-dev";
+//   config.ticketName = "t8t-video-ticket-dev";
+//   config.userName = "t8t-video-username-dev";
+//   config.userId = "t8t-video-userid-dev";
+//   config.serviceUrl = "";
+// }
 
 export default config;
