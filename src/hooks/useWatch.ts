@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useMemoizedFn } from "ahooks";
 
 interface IUseWatchOptions {
   immediate: boolean;
@@ -11,14 +12,18 @@ export default function useWatch<T>(
 ) {
   const firstCalled = useRef<boolean>(false);
   const oldValue = useRef<T>();
+  const callback = useMemoizedFn((newVal: T, oldVal?: T) => {
+    fn(newVal, oldVal);
+  });
+
+  const { immediate } = options || {};
 
   useEffect(() => {
-    if (firstCalled.current || options?.immediate) {
-      fn(observer, oldValue.current);
+    if (firstCalled.current || immediate) {
+      callback(observer, oldValue.current);
     } else {
       firstCalled.current = true;
     }
     oldValue.current = observer;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [observer]);
+  }, [observer, immediate, callback]);
 }
