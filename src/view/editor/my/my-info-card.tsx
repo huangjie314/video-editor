@@ -8,19 +8,21 @@ import { useLogout } from "src/hooks/useLogin";
 type TMyInfoCard = {
   userDetail?: {
     userInformation: Record<string, any>;
-    userEquityList: Record<string, any>[];
+    equityInformation: Record<string, any>;
   };
 };
 
 const MyInfoCard: React.FC<TMyInfoCard> = ({
   userDetail = {
     userInformation: {},
-    userEquityList: [],
+    equityInformation: {},
   },
 }) => {
   const [isUnfold, { toggle }] = useToggle();
   const visibleTodos = useMemo(() => {
-    return isUnfold ? userDetail.userEquityList : userDetail.userEquityList.slice(0, 2);
+    return isUnfold
+      ? userDetail.equityInformation.userEquityList
+      : userDetail.equityInformation.userEquityList.slice(0, 2);
   }, [isUnfold, userDetail]);
   const doLogout = useLogout();
 
