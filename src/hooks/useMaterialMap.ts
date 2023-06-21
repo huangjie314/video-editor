@@ -33,6 +33,7 @@ export function useMaterialMapByDraft(): [
   const setMateiralMapDataByDraft = useCallback(
     async (draft: any) => {
       const tempMaterialMap = analyzeData(draft);
+      dispatch(setSelectMaterial());
       dispatch(setDraftId(draft.draftId));
       dispatch(setMaterialMap(tempMaterialMap));
     },
