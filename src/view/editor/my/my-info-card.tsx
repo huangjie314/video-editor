@@ -4,12 +4,10 @@ import React, { useMemo } from "react";
 import { useToggle } from "ahooks";
 import styles from "./style.module.less";
 import { useLogout } from "src/hooks/useLogin";
+import type { TMyInfoDetail } from "src/types/api";
 
 type TMyInfoCard = {
-  userDetail?: {
-    userInformation: Record<string, any>;
-    equityInformation: Record<string, any>;
-  };
+  userDetail?: TMyInfoDetail;
 };
 
 const MyInfoCard: React.FC<TMyInfoCard> = ({
@@ -20,9 +18,9 @@ const MyInfoCard: React.FC<TMyInfoCard> = ({
 }) => {
   const [isUnfold, { toggle }] = useToggle();
   const visibleTodos = useMemo(() => {
-    return isUnfold
-      ? userDetail.equityInformation.userEquityList
-      : userDetail.equityInformation.userEquityList.slice(0, 2);
+    const { userEquityList = [] } =
+      userDetail.equityInformation as TMyInfoDetail["equityInformation"];
+    return isUnfold ? userEquityList : userEquityList.slice(0, 2);
   }, [isUnfold, userDetail]);
   const doLogout = useLogout();
 
@@ -31,14 +29,15 @@ const MyInfoCard: React.FC<TMyInfoCard> = ({
       url: "/",
     });
   };
+  const userInformation = userDetail.userInformation as TMyInfoDetail["userInformation"];
 
   return (
     <div className={styles.myinfo__card}>
       <div className={styles.card__top}>
-        {userDetail.userInformation ? (
+        {userInformation ? (
           <>
-            <Avatar size={50} icon={<UserOutlined />} />
-            <span className={styles.phone}>{userDetail.userInformation.phone}</span>
+            <Avatar size={50} icon={<UserOutlined />} src={userInformation.headImgUrl} />
+            <span className={styles.phone}>{userInformation.phone}</span>
           </>
         ) : null}
       </div>
