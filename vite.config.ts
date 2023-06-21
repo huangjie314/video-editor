@@ -28,5 +28,8 @@ export default defineConfig({
 				}
 			}
 		}
+	},
+	define: {
+		'import.meta.env.BOSS_ENV': JSON.stringify(process.env.BOSS_ENV || 'dev')
 	}
 })
