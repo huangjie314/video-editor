@@ -2,13 +2,15 @@ import { createContext, useContext } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { TDraftData } from "src/types";
 
-export const Context = createContext<{
+type TDraftContext = {
   draftData: TDraftData;
-  transmitDraftData: Dispatch<SetStateAction<TDraftData>>;
-} | null>(null);
+  setDraftData: Dispatch<SetStateAction<TDraftData>>;
+};
 
-export function useDraftData(): [TDraftData, Dispatch<SetStateAction<TDraftData>>] {
-  const { draftData, transmitDraftData } = useContext(Context)!;
+export const Context = createContext<TDraftContext | null>(null);
 
-  return [draftData, transmitDraftData];
+export function useDraftData(): [TDraftContext["draftData"], TDraftContext["setDraftData"]] {
+  const { draftData, setDraftData } = useContext(Context)!;
+
+  return [draftData, setDraftData];
 }

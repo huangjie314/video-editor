@@ -45,7 +45,7 @@ const DraftPane: React.FC = () => {
   const [form] = Form.useForm();
   const [open, setOpen] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
-  const [, transmitDraftData] = useDraftData();
+  const [, setDraftData] = useDraftData();
   const [, setMateiralMapDataByDraft] = useMaterialMapByDraft();
   useMount(() => {
     fetchList();
@@ -59,7 +59,7 @@ const DraftPane: React.FC = () => {
 
   const handleClick = (videoId: number) => {
     fetchDraftDetail(videoId).then(res => {
-      transmitDraftData(res);
+      setDraftData(res);
       (setMateiralMapDataByDraft as (draft: any) => Promise<void>)(res);
     });
   };

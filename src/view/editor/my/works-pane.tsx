@@ -51,7 +51,7 @@ const WorksPane: React.FC = () => {
             }
           />
           <Button
-            disabled={!!item.videoStatus}
+            disabled={!item.videoStatus}
             className={styles.download__btn}
             type="primary"
             shape="round"
