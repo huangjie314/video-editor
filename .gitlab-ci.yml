@@ -8,7 +8,7 @@ stages:
   tags:
     - runner-3
   only:
-    - develop
+    - test
 
 install:
   <<: *trigger
@@ -37,8 +37,6 @@ install:
 # lint:
 #   <<: *trigger
 #   stage: lint
-#   only:
-#     - develop
 #   allow_failure: true
 #   cache:
 #     key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
