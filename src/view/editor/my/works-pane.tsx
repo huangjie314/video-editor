@@ -1,11 +1,15 @@
 import { List, Button } from "antd";
-import { DownloadOutlined } from "@ant-design/icons";
+import { DownloadOutlined, LoadingOutlined } from "@ant-design/icons";
 import React from "react";
 import styles from "./style.module.less";
 import { fetchVideoList } from "src/api/video";
 import { useRequest } from "ahooks";
 import { secondToTime } from "utils/utils";
 import { useVideo } from "src/hooks/useMaterialMap";
+
+const RenderCover: React.FC<{ loading: boolean; src: string }> = props => (
+  <>{props.loading ? <img src={props.src} /> : <LoadingOutlined style={{ fontSize: "40px" }} />}</>
+);
 
 const WorksPane: React.FC = () => {
   const { data, mutate } = useRequest<Record<string, any>[], number[]>(fetchVideoList, {
@@ -34,7 +38,9 @@ const WorksPane: React.FC = () => {
             onVideoItem(item.videoUrl);
           }}
         >
-          <img className={styles.cover} src={item.videoCover} />
+          <div className={styles.cover}>
+            <RenderCover loading={!!item.videoStatus} src={item.videoCover} />
+          </div>
           <List.Item.Meta
             title={<span className={styles.item__title}>{item.videoName}</span>}
             description={
@@ -45,6 +51,7 @@ const WorksPane: React.FC = () => {
             }
           />
           <Button
+            disabled={!!item.videoStatus}
             className={styles.download__btn}
             type="primary"
             shape="round"

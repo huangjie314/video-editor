@@ -5,10 +5,6 @@ import styles from "./style.module.less";
 import WorksPane from "./works-pane";
 import DraftPane from "./draft-pane";
 
-const onChange = (key: string) => {
-  console.log(key);
-};
-
 const items: TabsProps["items"] = [
   {
     key: "works",
@@ -23,13 +19,7 @@ const items: TabsProps["items"] = [
 ];
 
 const My: React.FC = () => (
-  <Tabs
-    defaultActiveKey="1"
-    tabBarGutter={0}
-    className={styles.my__tabs}
-    onChange={onChange}
-    items={items}
-  />
+  <Tabs defaultActiveKey="1" tabBarGutter={0} className={styles.my__tabs} items={items} />
 );
 
 export default My;
