@@ -182,8 +182,12 @@ export function useDigitalManVoice(): [
 export function useIsOpenEnableSubtitle() {
   const [digitalManVoice, setDigitalManVoiceData] = useDigitalManVoice();
   return useCallback(
-    async (enableSubtitle: ESubtitlesMode) => {
-      digitalManVoice && setDigitalManVoiceData({ ...digitalManVoice, enableSubtitle });
+    async (enableSubtitle: boolean) => {
+      digitalManVoice &&
+        setDigitalManVoiceData({
+          ...digitalManVoice,
+          enableSubtitle: enableSubtitle ? ESubtitlesMode.OPENTEXTD : ESubtitlesMode.NOTOPENTEXT,
+        });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [digitalManVoice],

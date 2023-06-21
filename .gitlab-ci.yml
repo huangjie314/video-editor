@@ -1,0 +1,83 @@
+# config|en: https://docs.gitlab.com/ee/ci/yaml/index.html
+stages:
+  - install
+  # - lint
+  - deploy
+
+.trigger: &trigger
+  tags:
+    - runner-3
+  only:
+    - develop
+
+install:
+  <<: *trigger
+  stage: install
+  variables:
+    YARN_REGISTRY: http://npm.package.we.com
+  cache:
+    key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
+    paths:
+      - node_modules/
+  script:
+    - nvm list && nvm use 16.17.0
+    - node -v
+
+    # since gitlab 11.4, support `only: changes`
+    # $CI_VARIABLES_REINSTALL: Settings - CI/CD - Secret variables
+    - >-
+      [ "$CI_VARIABLES_REINSTALL" == true ] && rm -rf node_modules
+    - >-
+      [ ! -d "node_modules" ] && yarn --production=false
+    - >-
+      if git diff --name-only HEAD HEAD^ | grep -q 'package.json'; then
+      yarn --production=false;
+      fi
+
+lint:
+  <<: *trigger
+  stage: lint
+  only:
+    - develop
+  allow_failure: true
+  cache:
+    key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
+    paths:
+      - node_modules/
+    policy: pull
+  script:
+    - nvm list && nvm use 16.17.0
+    - node -v
+
+    - yarn lint
+
+deploy:
+  <<: *trigger
+  stage: deploy
+  variables:
+    YARN_REGISTRY: http://npm.package.we.com
+    NODE_ENV: production
+    BOSS_ENV: test
+    DEPLOY_SSH_PATH_PREFIX: 'root@10.50.7.39:/var/www'
+  cache:
+    key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
+    paths:
+      - node_modules/
+    policy: pull
+  script:
+    - nvm list && nvm use 16.17.0
+    - node -v
+
+    # since gitlab 11.4, support `only: changes`
+    # $CI_VARIABLES_REINSTALL: Settings - CI/CD - Secret variables
+    - >-
+      [ "$CI_VARIABLES_REINSTALL" == true ] && rm -rf node_modules
+    - >-
+      [ ! -d "node_modules" ] && yarn --production=false
+    - >-
+      if git diff --name-only HEAD HEAD^ | grep -q 'package.json'; then
+      yarn --production=false;
+      fi
+    - NODE_ENV=$NODE_ENV BOSS_ENV=$BOSS_ENV yarn build
+    - scp -r dist/* $DEPLOY_SSH_PATH_PREFIX/$CI_PROJECT_NAME 
+  dependencies: []
