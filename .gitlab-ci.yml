@@ -56,7 +56,7 @@ deploy:
     YARN_REGISTRY: http://npm.package.we.com
     NODE_ENV: production
     BOSS_ENV: test
-    DEPLOY_SSH_PATH_PREFIX: 'root@10.50.7.39:/var/www'
+    DEPLOY_SSH_PATH_PREFIX: "www@192.168.41.114:/var/www"
   cache:
     key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
     paths:
