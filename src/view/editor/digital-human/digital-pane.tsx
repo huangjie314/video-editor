@@ -5,6 +5,7 @@ import { Col, Row } from "antd";
 import { useMount } from "ahooks";
 import { fetchDigitalHumanList } from "src/api/digital-human";
 import { useDigitalMan } from "src/hooks/useMaterialMap";
+import Customize from "src/components/customize";
 
 const DigitalPane: React.FC = () => {
   const [activeKey, setActiveKey] = useState<number>();
@@ -28,6 +29,7 @@ const DigitalPane: React.FC = () => {
 
   return (
     <div className={styles.digital__pane}>
+      <Customize />
       <Row gutter={8}>
         {rows.map(item => (
           <Col className="gutter-row" span={8} key={item.digitalHumanId}>
