@@ -83,3 +83,16 @@ export type TToneItem = {
   timbreUrl: string;
   timbreDesc: string;
 };
+
+export type TMyInfoDetail = {
+  userInformation: {
+    accountId: number;
+    headImgUrl: string;
+    phone: string;
+  };
+  equityInformation: {
+    durationTotalResidualNumStr: string;
+    timesTotalResidualNumStr: string;
+    userEquityList: Record<string, any>[];
+  };
+};

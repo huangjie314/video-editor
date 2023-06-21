@@ -15,9 +15,11 @@ export default function useVerifyCode(targetCountNum: number) {
       ...params,
       imgUuid: graphCode.verifyKey,
     });
+    if (!res.sendSuccess) {
+      setCountNum(0);
+    }
     if (res.showGraphCode) {
       refreshGraphCode();
-      setCountNum(0);
     }
   };
 
