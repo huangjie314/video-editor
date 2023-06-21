@@ -30,6 +30,10 @@ export interface IUserInfo {
 }
 
 export interface IMyStore {
-  userEquityList: IUserEquity[];
+  equityInformation: {
+    durationTotalResidualNum: string;
+    timesTotalResidualNum: string;
+    userEquityList: IUserEquity[];
+  };
   userInformation: IUserInfo;
 }

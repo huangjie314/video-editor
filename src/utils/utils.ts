@@ -83,6 +83,13 @@ export const secondToTime = (second: number): string => {
   return time;
 };
 
+export const secondToTimeStr = (second: number): string => {
+  const currentSecond = second >= 60 ? second % 60 : second;
+  const currentMin = second / 60 >= 1 ? Math.floor(second / 60) : 0;
+  const time = `${fillInZero(currentMin)}分钟${fillInZero(Math.ceil(currentSecond))}秒`;
+  return time;
+};
+
 export const frameToTime = (frame: number): string => {
   const tempFrame = Math.floor(frame);
   const currentFrame = tempFrame % frameCount;
