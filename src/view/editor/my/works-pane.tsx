@@ -5,6 +5,7 @@ import styles from "./style.module.less";
 import { fetchVideoList } from "src/api/video";
 import { useRequest } from "ahooks";
 import { secondToTime } from "utils/utils";
+import { useVideo } from "src/hooks/useMaterialMap";
 
 const WorksPane: React.FC = () => {
   const { data, mutate } = useRequest<Record<string, any>[], number[]>(fetchVideoList, {
@@ -14,6 +15,11 @@ const WorksPane: React.FC = () => {
       mutate(data ? data.rows : []);
     },
   });
+  const [, setVideo] = useVideo();
+
+  const onVideoItem = (videoUrl: string) => {
+    setVideo(videoUrl);
+  };
 
   return (
     <List
@@ -22,7 +28,12 @@ const WorksPane: React.FC = () => {
       dataSource={data}
       rowKey="videoId"
       renderItem={item => (
-        <List.Item className={styles.works__item}>
+        <List.Item
+          className={styles.works__item}
+          onClick={() => {
+            onVideoItem(item.videoUrl);
+          }}
+        >
           <img className={styles.cover} src={item.videoCover} />
           <List.Item.Meta
             title={<span className={styles.item__title}>{item.videoName}</span>}

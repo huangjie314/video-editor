@@ -92,6 +92,7 @@ export const slice = createSlice({
       // });
     },
     setMaterialMap: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
+      state.finishedVideoUrl = "";
       state.materialMap = action.payload;
     },
     setFinishedVideoUrl: (state, action: PayloadAction<string>) => {

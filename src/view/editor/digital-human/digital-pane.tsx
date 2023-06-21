@@ -23,7 +23,6 @@ const DigitalPane: React.FC = () => {
     setDigitalMan({
       ...item,
       url: item.previewUrl,
-      id: item.anchorId,
     });
   };
 

@@ -30,7 +30,7 @@ export interface IDigitalMan extends IControlBase {
   anchorId?: number; // 主播表id
   apparelId: string; // 服装id red_suit
   colorId: string; // 颜色id #c03d35
-  // digitalHumanId: string; // 形象人id yidan
+  digitalHumanId: string; // 形象人id yidan
   // positionHorizontal?: number; // 形象人水平位置 固定值 -0.25 0 0.25
   // positionVertical?: number; // 形象人垂直位置 固定值 0 0.1 0.2
   postureId: string; //  姿态id stand

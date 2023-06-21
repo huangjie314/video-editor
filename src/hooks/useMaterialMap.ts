@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { RootState } from "src/store";
-import { setMaterialMap, setSelectMaterial } from "src/store/modules/player";
+import {
+  playFinishedVideo,
+  recoverEditer,
+  setMaterialMap,
+  setSelectMaterial,
+} from "src/store/modules/player";
 import {
   EMaterialType,
   IBackgroundMusic,
@@ -11,7 +16,6 @@ import {
 } from "src/types/materialType";
 import { analyzeData } from "src/view/video/playerDataManage";
 import { useAppDispatch, useAppSelector } from "./hooks";
-import { setDigitalMan } from "src/store/modules/player";
 import { ESubtitlesMode } from "src/types/enum";
 
 export function useMaterialMapByDraft(): [
@@ -126,7 +130,9 @@ export function useDigitalMan(): [IDigitalMan | undefined, (dm: IDigitalMan) => 
             value: dm,
           }),
         );
-        dispatch(setDigitalMan(dm));
+        const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
+        materialMapData.set(EMaterialType.DIGITALMAN, [dm]);
+        dispatch(setMaterialMap(materialMapData));
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [currentRate],
@@ -210,4 +216,17 @@ export function useCheckSynthesis() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [materialMap],
   );
+}
+
+export function useVideo(): [string, (url: string | undefined) => void] {
+  const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
+  const dispatch = useAppDispatch();
+  const setFinishedVideoUrlData = (url: string | undefined) => {
+    if (url) {
+      dispatch(playFinishedVideo(url));
+      return;
+    }
+    dispatch(recoverEditer());
+  };
+  return [finishedVideoUrl, setFinishedVideoUrlData];
 }
