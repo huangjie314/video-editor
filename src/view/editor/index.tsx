@@ -58,7 +58,7 @@ const Component: React.FC = () => {
             <Slider onClickSliderItem={onClickSliderItem} />
           </Layout.Sider>
           <Layout.Content className={styles.content__layout}>
-            <Context.Provider value={{ draftData, transmitDraftData: setDraftData }}>
+            <Context.Provider value={{ draftData, setDraftData }}>
               <div className={styles.material__area}>{tabElement}</div>
             </Context.Provider>
             <div className={styles.preview__area}>
