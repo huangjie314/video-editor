@@ -40,3 +40,8 @@ export enum EPicRule {
   /** 竖图 */
   Vertical = "1",
 }
+
+export enum EEquity {
+  ON = 1,
+  OFF = 2,
+}

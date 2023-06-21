@@ -4,7 +4,7 @@ import { useState } from "react";
 import { fetchSynthesis } from "src/api/video";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
-import { synthesisData } from "src/view/video/playerDataManage";
+import { synthesisData } from "src/view/video/playerDataUtil";
 const { useForm } = Form;
 
 interface ISynthesisPopProp {

@@ -3,6 +3,7 @@ import { RootState } from "src/store";
 import {
   playFinishedVideo,
   recoverEditer,
+  setDraftId,
   setMaterialMap,
   setSelectMaterial,
 } from "src/store/modules/player";
@@ -14,7 +15,7 @@ import {
   IDigitalManVoice,
   IBackground,
 } from "src/types/materialType";
-import { analyzeData } from "src/view/video/playerDataManage";
+import { analyzeData } from "src/view/video/playerDataUtil";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { ESubtitlesMode } from "src/types/enum";
 
@@ -32,6 +33,7 @@ export function useMaterialMapByDraft(): [
   const setMateiralMapDataByDraft = useCallback(
     async (draft: any) => {
       const tempMaterialMap = analyzeData(draft);
+      dispatch(setDraftId(draft.draftId));
       dispatch(setMaterialMap(tempMaterialMap));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
