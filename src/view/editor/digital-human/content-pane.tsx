@@ -26,7 +26,7 @@ type TContentPane = {
 const ContentPane: React.FC<TContentPane> = ({ tone }) => {
   const [driveMode, setDriveMode] = useState(EDriveMode.TEXT);
   const textAreaRef = useRef<TextAreaRef>(null);
-  const [, setDigitalManVoice] = useDigitalManVoice();
+  const [dMV, setDigitalManVoice] = useDigitalManVoice();
   const IsOpenEnableSubtitle = useIsOpenEnableSubtitle();
 
   const onShowSubtitles = (e: CheckboxChangeEvent) => {
@@ -99,6 +99,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
             style={{ resize: "none" }}
             bordered={false}
             placeholder="输入文本"
+            value={dMV?.drivingInput}
           />
         </div>
       ) : (
