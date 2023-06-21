@@ -3,16 +3,26 @@ import React from "react";
 import styles from "./style.module.less";
 import { useToggle } from "ahooks";
 
-const Customize: React.FC = () => {
+type TCustomize = {
+  style: React.CSSProperties;
+  image?: string;
+  description?: React.ReactNode;
+};
+
+const Customize: React.FC<TCustomize> = ({
+  style,
+  image = "src/assets/image/no-data.png",
+  description = "您还没有数字人哦",
+}) => {
   const [state, { toggle }] = useToggle();
 
   return (
-    <div>
+    <div style={style}>
       <Empty
-        image="src/assets/image/no-data.png"
+        image={image}
         description={
           <span className={styles.empty__desc}>
-            您还没有数字人哦 <span onClick={toggle}>立即定制</span>
+            {description} <span onClick={toggle}>立即定制</span>
           </span>
         }
       />

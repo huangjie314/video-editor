@@ -5,6 +5,7 @@ import { classNames } from "utils/utils";
 import { useMount } from "ahooks";
 import { fetchDubList } from "src/api/digital-human";
 import type { TToneItem } from "src/types/api";
+import Customize from "src/components/customize";
 
 type TTonePane = {
   onSelectTone?: (p: TToneItem) => void;
@@ -27,25 +28,38 @@ const TonePane: React.FC<TTonePane> = props => {
 
   return (
     <div className={styles.dub__pane}>
-      <Row gutter={8}>
-        {rows.map(item => (
-          <Col className="gutter-row" span={12} key={item.timbreId}>
-            <div
-              className={classNames([
-                styles.dub__items,
-                activeKey === item.timbreId ? styles.active : null,
-              ])}
-              onClick={() => onChooseTone(item)}
-            >
-              <img src={item.timbreLogoImg} />
-              <div>
-                <div className={styles.dub__items__nickname}>{item.timbreName}</div>
-                <span className={styles.dub__items__sex}>{item.timbreDesc}</span>
+      {rows.length ? (
+        <Row gutter={8}>
+          {rows.map(item => (
+            <Col className="gutter-row" span={12} key={item.timbreId}>
+              <div
+                className={classNames([
+                  styles.dub__items,
+                  activeKey === item.timbreId ? styles.active : null,
+                ])}
+                onClick={() => onChooseTone(item)}
+              >
+                <img src={item.timbreLogoImg} />
+                <div>
+                  <div className={styles.dub__items__nickname}>{item.timbreName}</div>
+                  <span className={styles.dub__items__sex}>{item.timbreDesc}</span>
+                </div>
               </div>
-            </div>
-          </Col>
-        ))}
-      </Row>
+            </Col>
+          ))}
+        </Row>
+      ) : (
+        <Customize
+          style={{
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          image="src/assets/image/no-tone.png"
+          description="您还没有音色哦"
+        />
+      )}
     </div>
   );
 };
