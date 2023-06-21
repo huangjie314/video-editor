@@ -41,6 +41,8 @@ export default function Player() {
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const selectMaterial = useAppSelector((state: RootState) => state.player.selectMaterial);
   const [videoUrl, setVideoUrl] = useState("");
+  const [bgAudioUrl, setBgAudioUrl] = useState("");
+  const [digitalAudioUrl, setDigitalAudioUrl] = useState("");
   const draftId = useAppSelector((state: RootState) => state.player.draftId);
 
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
@@ -206,6 +208,7 @@ export default function Player() {
   };
 
   const drawSelectTrack = () => {
+    return;
     const digitalManMaterials = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
     if (!digitalManMaterials || digitalManMaterials.length <= 0) {
       return;
@@ -314,23 +317,7 @@ export default function Player() {
     if (!audioMaterial || audioMaterial.length <= 0) {
       return;
     }
-
-    backgroundAudio.current.src = audioMaterial[0].url;
-
-    // if(!backgroundMusicInstance.current){
-    //   window.createjs.Sound.registerSound(
-    //     audioMaterial[0].url,
-    //     EMaterialType.BACKGROUNDMUSIC.toString(),
-    //   );
-    //   backgroundMusicInstance.current = window.createjs.Sound.createInstance(EMaterialType.BACKGROUNDMUSIC.toString())
-    //   backgroundMusicInstance.current.setPlaybackResource(backgroundAudio.current)
-    // }else{
-    //   const resource = backgroundMusicInstance.current.getPlaybackResource();
-    //   if (!resource) {
-    //     return;
-    //   }
-    //   resource.src = audioMaterial[0].url
-    // }
+    setBgAudioUrl(audioMaterial[0].url);
   };
 
   const addDigitalManVoiceToStage = () => {
@@ -344,8 +331,7 @@ export default function Player() {
     if (!url) {
       return;
     }
-    digitalManAudio.current.src = url;
-    // window.createjs.Sound.registerSound(url, EMaterialType.DIGITALMANVOICE.toString());
+    setDigitalAudioUrl(url);
   };
 
   const drawPreviewText = (container: any) => {
@@ -374,50 +360,19 @@ export default function Player() {
         videodiv.current.currentTime = tempCurrentFrame / 30;
         videodiv.current.play(); // 播放
       }
-
-      backgroundAudio.current.playbackRate = currentSpeed.value;
-      backgroundAudio.current.play();
-      digitalManAudio.current.playbackRate = currentSpeed.value;
-      digitalManAudio.current.play();
-
-      // if (backgroundMusic) {
-      //   if (backgroundMusicInstance.current) {
-      //     const resource = backgroundMusicInstance.current.getPlaybackResource();
-      //     if (!resource) {
-      //       return;
-      //     }
-      //     resource.play();
-      //     resource.playbackRate = currentSpeed.value;
-      //   } else {
-      //     backgroundMusicInstance.current = window.createjs.Sound.play(
-      //       EMaterialType.BACKGROUNDMUSIC.toString(),
-      //     );
-      //     const resource = backgroundMusicInstance.current.getPlaybackResource();
-      //     resource && (resource.playbackRate = currentSpeed.value);
-      //   }
-      // }
-
-      // if (digitalManVoice) {
-      //   if (digitalVoiceInstance.current) {
-      //     const resource = digitalVoiceInstance.current.getPlaybackResource();
-      //     if (!resource) {
-      //       return;
-      //     }
-      //     resource.play();
-      //     resource.playbackRate = currentSpeed.value;
-      //   } else {
-      //     digitalVoiceInstance.current = window.createjs.Sound.play(
-      //       EMaterialType.DIGITALMANVOICE.toString(),
-      //     );
-      //     const resource = digitalVoiceInstance.current.getPlaybackResource();
-      //     resource && (resource.playbackRate = currentSpeed.value);
-      //   }
-      // }
+      if (bgAudioUrl) {
+        backgroundAudio.current.playbackRate = currentSpeed.value;
+        backgroundAudio.current.play();
+      }
+      if (digitalAudioUrl) {
+        digitalManAudio.current.playbackRate = currentSpeed.value;
+        digitalManAudio.current.play();
+      }
     } else {
       videoUrl && videodiv.current.pause(); // 视频暂停
 
-      backgroundAudio.current.pause();
-      digitalManAudio.current.pause();
+      bgAudioUrl && backgroundAudio.current.pause();
+      digitalAudioUrl && digitalManAudio.current.pause();
       // 音频暂停
       // if (backgroundMusicInstance.current) {
       //   const resource = backgroundMusicInstance.current.getPlaybackResource();
@@ -435,8 +390,8 @@ export default function Player() {
       <div className="video-player-frame">
         <img style={videoStyle} ref={backgroundRef} crossOrigin="anonymous" />
         <img style={videoStyle} ref={digitalManRef} crossOrigin="anonymous" />
-        <audio style={videoStyle} ref={backgroundAudio}></audio>
-        <audio style={videoStyle} ref={digitalManAudio}></audio>
+        <audio src={bgAudioUrl} style={videoStyle} ref={backgroundAudio}></audio>
+        <audio src={digitalAudioUrl} style={videoStyle} ref={digitalManAudio}></audio>
         <video
           style={videoStyle}
           width="250"
