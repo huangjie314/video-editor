@@ -11,7 +11,7 @@ type TCustomize = {
 
 const Customize: React.FC<TCustomize> = ({
   style,
-  image = "src/assets/image/no-data.png",
+  image = new URL("src/assets/image/no-data.png", import.meta.url).href,
   description = "您还没有数字人哦",
 }) => {
   const [state, { toggle }] = useToggle();

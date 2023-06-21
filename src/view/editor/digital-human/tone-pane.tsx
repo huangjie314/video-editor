@@ -56,7 +56,7 @@ const TonePane: React.FC<TTonePane> = props => {
             alignItems: "center",
             justifyContent: "center",
           }}
-          image="src/assets/image/no-tone.png"
+          image={new URL("src/assets/image/no-tone.png", import.meta.url).href}
           description="您还没有音色哦"
         />
       )}
