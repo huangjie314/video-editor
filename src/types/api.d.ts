@@ -49,6 +49,7 @@ export interface IBackgroundMusicParam {
 }
 
 export type TSaveDraftParams = {
+  draftId?: number;
   drivingInput: string;
   textAudioUrl?: string;
   drivingMode: EDriveMode;

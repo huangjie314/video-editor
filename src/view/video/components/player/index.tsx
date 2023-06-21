@@ -16,7 +16,7 @@ import { ECanvasOffesetDirection, ETrackDirection } from "src/types/playerInfo";
 import { useHotkeys } from "react-hotkeys-hook";
 import { postObject } from "src/components/t8t-upload/api";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
-import { setDigitalManPositionInfo, synthesisData } from "src/view/video/playerDataManage";
+import { setDigitalManPositionInfo, synthesisData } from "src/view/video/playerDataUtil";
 import { saveDraft } from "src/api/draft";
 import { EDriveMode } from "src/types/enum";
 import { useBackgroundMusic, useDigitalMan } from "src/hooks/useMaterialMap";
@@ -45,6 +45,7 @@ export default function Player() {
   const [digitalManVoice] = useDigitalMan();
   const backgroundMusicInstance: any = useRef();
   const digitalVoiceInstance: any = useRef();
+  const draftId = useAppSelector((state: RootState) => state.player.draftId);
 
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
   const cutImageByCanvas = async (event: Event) => {
@@ -62,7 +63,7 @@ export default function Player() {
       console.log("URL：", url);
       // 保存草稿
       const sendData = synthesisData(materialMap);
-      saveDraft({ ...sendData, videoCover: url });
+      saveDraft({ ...sendData, videoCover: url, draftId });
     }
   };
 
