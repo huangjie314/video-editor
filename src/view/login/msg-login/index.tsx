@@ -61,7 +61,7 @@ export default function Login() {
       style={{ marginTop: "32px" }}
     >
       <Form.Item name="phone" rules={[{ required: true, message: "请输入手机号！" }]}>
-        <Input placeholder="手机号" type="number" maxLength={11} className="input-item" />
+        <Input placeholder="手机号" maxLength={11} className="input-item" />
       </Form.Item>
 
       {graphCode.img ? (
