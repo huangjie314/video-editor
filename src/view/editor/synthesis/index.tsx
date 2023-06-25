@@ -1,6 +1,6 @@
 import "./index.less";
 import { Button, Form, Input, Modal, Select } from "antd";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { fetchSynthesis } from "src/api/video";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
@@ -30,7 +30,7 @@ export default function SynthesisPop({
   const [remainingStr, setRemainingStr] = useState("");
   const [consumeTimeStr, setConsumeTimeStr] = useState("");
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
-
+  const loading = useRef<boolean>(false);
   const formInitData = {
     videoName: "",
     format: "mp4",
@@ -58,10 +58,14 @@ export default function SynthesisPop({
   const onFinishFailed = () => {};
 
   const handleExpendTipOk = () => {
+    if (loading.current) {
+      return;
+    }
     const fieldValues = form.getFieldsValue();
-
+    loading.current = true;
     const sendData = synthesisData(materialMap, fieldValues);
     fetchSynthesis(sendData).then(() => {
+      loading.current = false;
       form.resetFields();
       onShowSynthesisPop(false);
       setIsShowExpendTip(false);
