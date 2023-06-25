@@ -47,7 +47,7 @@ const WorksPane: React.FC = () => {
               <>
                 <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
                 <p className={styles.item__info}>
-                  2.4MB | {secondToTime(item.videoDuration / 1000)}
+                  {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
                 </p>
               </>
             }

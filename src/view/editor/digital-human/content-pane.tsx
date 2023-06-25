@@ -26,6 +26,7 @@ type TContentPane = {
 const ContentPane: React.FC<TContentPane> = ({ tone }) => {
   const [driveMode, setDriveMode] = useState(EDriveMode.TEXT);
   const textAreaRef = useRef<TextAreaRef>(null);
+  const [genLoading, setGenLoading] = useState(false);
   const [, setDigitalManVoice] = useDigitalManVoice();
   const IsOpenEnableSubtitle = useIsOpenEnableSubtitle();
 
@@ -41,6 +42,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     if (!textContent) {
       return message.info("请输入一段文本！");
     }
+    setGenLoading(true);
     generateAudio(textContent, tone.timbreId).then(res => {
       if (res) {
         setDigitalManVoice({
@@ -51,6 +53,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
           toneId: tone.toneId,
         });
       }
+      setGenLoading(false);
     });
   };
 
@@ -81,7 +84,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
               className={styles.save__btn}
               type="primary"
               shape="round"
-              loading={false}
+              loading={genLoading}
               onClick={onGenAudio}
             >
               保存并生成音频

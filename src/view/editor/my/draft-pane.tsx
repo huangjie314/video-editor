@@ -98,14 +98,14 @@ const DraftPane: React.FC = () => {
               handleClick(item.videoId);
             }}
           >
-            <img className={styles.cover} src={item.timbreLogoImg} />
+            <img className={styles.cover} src={item.videoCover} />
             <List.Item.Meta
               title={<span className={styles.item__title}>{item.videoName}</span>}
               description={
                 <>
                   <p className={styles.item__created}>创建于 {item.updateTimeStr}</p>
                   <p className={styles.item__info}>
-                    2.4MB | {secondToTime(item.videoDuration / 1000)}
+                    {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
                   </p>
                 </>
               }

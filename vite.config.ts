@@ -11,7 +11,10 @@ export default defineConfig({
 		port: 8888,
 		open: false
 	},
-	plugins: [react(), commonjs()],
+	plugins: [
+		react(), 
+		commonjs(), 
+		],
 	resolve: {
 		alias: {
 			'src': fileURLToPath(new URL('./src', import.meta.url)),
@@ -31,5 +34,20 @@ export default defineConfig({
 	},
 	define: {
 		'import.meta.env.BOSS_ENV': JSON.stringify(process.env.BOSS_ENV || 'dev')
+	},
+	build: {
+		rollupOptions: {
+			// external: ['react', 'react-dom'],
+			output: {
+				// globals: {
+				// 	'react': 'React',
+				// 	'react-dom': 'ReactDOM'
+				// },
+				// paths: {
+				// 	'react': 'https://unpkg.com/react@18.2.0/umd/react.production.min.js',
+				// 	'react-dom': 'https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js'
+				// }
+			}
+		}
 	}
 })
