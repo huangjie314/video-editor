@@ -104,7 +104,9 @@ const DraftPane: React.FC = () => {
               description={
                 <>
                   <p className={styles.item__created}>创建于 {item.updateTimeStr}</p>
-                  <p className={styles.item__info}>2.4MB | {secondToTime(item.videoDuration)}</p>
+                  <p className={styles.item__info}>
+                    2.4MB | {secondToTime(item.videoDuration / 1000)}
+                  </p>
                 </>
               }
             />
