@@ -231,5 +231,5 @@ export const setDigitalManPositionInfo = async (
     width: width,
     isControl: true,
   };
-  return Promise.resolve(digitalMan);
+  return digitalMan;
 };
