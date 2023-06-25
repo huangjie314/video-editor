@@ -33,6 +33,8 @@ instance.interceptors.response.use(
       if (status === 605) {
         // token失效
         message.error(response.data.message);
+      } else if (status === 30001) {
+        // 账号已禁用
       } else if (result && result.status === 10000) {
         // 接口内部逻辑报错了
         response.data.result = null;
