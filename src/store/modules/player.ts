@@ -2,7 +2,13 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import { defaultRateType, defaultSpeedType } from "src/config/playerInfo";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
-import { EMaterialType, IMaterialKeyValue, TMateirals } from "src/types/materialType";
+import {
+  EMaterialType,
+  IBackground,
+  IDigitalMan,
+  IMaterialKeyValue,
+  TMateirals,
+} from "src/types/materialType";
 // import { RootState } from ".."
 import { enableMapSet } from "immer";
 enableMapSet();
@@ -69,6 +75,16 @@ export const slice = createSlice({
     setTotleFrame: (state, action: PayloadAction<number>) => {
       state.totleFrame = action.payload;
     },
+    setBackground: (state, action: PayloadAction<IBackground>) => {
+      const materialMapData = new Map<EMaterialType, TMateirals[]>(state.materialMap);
+      materialMapData.set(EMaterialType.BACKGROUND, [action.payload]);
+      state.materialMap = materialMapData;
+    },
+    setDigitalMan: (state, action: PayloadAction<IDigitalMan>) => {
+      const materialMapData = new Map<EMaterialType, TMateirals[]>(state.materialMap);
+      materialMapData.set(EMaterialType.DIGITALMAN, [action.payload]);
+      state.materialMap = materialMapData;
+    },
     setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue | undefined>) => {
       state.selectMaterial = action.payload;
     },
@@ -93,6 +109,8 @@ export const {
   setSpeed,
   setIsPause,
   setTotleFrame,
+  setBackground,
+  setDigitalMan,
   setSelectMaterial,
   setMaterialMap,
   playFinishedVideo, // 播放成品视频，传入url
