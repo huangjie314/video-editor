@@ -11,7 +11,6 @@ type TMusicListProps = {
 };
 
 const MusicList: React.FC<TMusicListProps> = props => {
-  console.log("MusicList render");
   const audioRefList = useRef<HTMLAudioElement[]>([]);
 
   const [activeKey, setActiveKey] = useState<number>();
@@ -59,9 +58,7 @@ const MusicList: React.FC<TMusicListProps> = props => {
                     onTimeUpdate={onTimeUpdate}
                   /> */}
                 </div>
-                <p className={styles.music__title}>
-                  音效音频音效音频-音效01音效音频音效音频-音效01
-                </p>
+                <p className={styles.music__title}>{item.contentName}</p>
               </div>
             </Col>
           ))}

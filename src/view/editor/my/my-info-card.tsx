@@ -1,4 +1,4 @@
-import { Avatar } from "antd";
+import { Avatar, Collapse } from "antd";
 import { UserOutlined, DownOutlined, UpOutlined } from "@ant-design/icons";
 import React, { useMemo } from "react";
 import { useToggle } from "ahooks";
@@ -30,6 +30,8 @@ const MyInfoCard: React.FC<TMyInfoCard> = ({
     });
   };
   const userInformation = userDetail.userInformation as TMyInfoDetail["userInformation"];
+  const { userEquityList = [] } =
+    userDetail.equityInformation as TMyInfoDetail["equityInformation"];
 
   return (
     <div className={styles.myinfo__card}>
@@ -44,27 +46,41 @@ const MyInfoCard: React.FC<TMyInfoCard> = ({
       <div className={styles.card__middle}>
         <div className={styles.title}>
           <span className={styles.title__txt}>会员权益详情</span>
-          <span className={styles.unfold__txt} onClick={toggle}>
-            {isUnfold ? (
-              <>
-                收起
-                <UpOutlined size={8} />
-              </>
-            ) : (
-              <>
-                展开
-                <DownOutlined size={8} />
-              </>
-            )}
-          </span>
+          {userEquityList.length > 2 ? (
+            <span className={styles.unfold__txt} onClick={toggle}>
+              {isUnfold ? (
+                <>
+                  收起
+                  <UpOutlined size={8} />
+                </>
+              ) : (
+                <>
+                  展开
+                  <DownOutlined size={8} />
+                </>
+              )}
+            </span>
+          ) : null}
         </div>
         <ul className={styles.rights}>
-          {visibleTodos.map(equity => (
-            <li className={styles.rights__item} key={equity.equityId}>
-              <i className={styles.rights__icon}></i>
-              <div>
-                <div className={styles.item__title}>{equity.equityName}</div>
-                <p className={styles.item__time}>{equity.failureTimeStr}</p>
+          <Collapse
+            ghost
+            defaultActiveKey={["0"]}
+            expandIconPosition="end"
+            items={visibleTodos.map((equity, index) => ({
+              key: index,
+              label: (
+                <div>
+                  <li className={styles.rights__item} key={equity.equityId}>
+                    <i className={styles.rights__icon}></i>
+                    <div>
+                      <div className={styles.item__title}>{equity.equityName}</div>
+                      <p className={styles.item__time}>{equity.failureTimeStr}</p>
+                    </div>
+                  </li>
+                </div>
+              ),
+              children: (
                 <ul className={styles.item__intro__ul}>
                   {equity.equityDetailList.map((detail: any, index: number) => (
                     <li className={styles.item__intro} key={index}>
@@ -76,9 +92,9 @@ const MyInfoCard: React.FC<TMyInfoCard> = ({
                     </li>
                   ))}
                 </ul>
-              </div>
-            </li>
-          ))}
+              ),
+            }))}
+          />
         </ul>
       </div>
       <div className={styles.card__bottom}>
