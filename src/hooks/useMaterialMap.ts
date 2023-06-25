@@ -4,6 +4,8 @@ import {
   playFinishedVideo,
   recoverEditer,
   setDraftId,
+  setDigitalMan,
+  setBackground,
   setMaterialMap,
   setSelectMaterial,
 } from "src/store/modules/player";
@@ -15,7 +17,7 @@ import {
   IDigitalManVoice,
   IBackground,
 } from "src/types/materialType";
-import { analyzeData } from "src/view/video/playerDataUtil";
+import { analyzeData, setDigitalManPositionInfo } from "src/view/video/playerDataUtil";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { EDriveMode, ESubtitlesMode } from "src/types/enum";
 
@@ -57,7 +59,7 @@ export function useBackground(): [IBackground | undefined, (bg: IBackground) => 
     setBackgroundData(backgroundMaterial[0]);
   }, [materialMap]);
 
-  const setBackground = useCallback(
+  const setBackgroundHook = useCallback(
     (bg: IBackground) => {
       const materialMapData = new Map<EMaterialType, TMateirals[]>(mM);
       materialMapData.set(EMaterialType.BACKGROUND, [bg]);
@@ -67,12 +69,12 @@ export function useBackground(): [IBackground | undefined, (bg: IBackground) => 
           value: bg,
         }),
       );
-      dispatch(setMaterialMap(materialMapData));
+      dispatch(setBackground(bg));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mM],
   );
-  return [background, setBackground];
+  return [background, setBackgroundHook];
 }
 
 export function useBackgroundMusic() {
@@ -126,19 +128,18 @@ export function useDigitalMan(): [IDigitalMan | undefined, (dm: IDigitalMan) => 
     digitalMan,
     useCallback(
       async (dm: IDigitalMan) => {
-        // const res = await setDigitalManPositionInfo(dm, currentRate);
+        const res = await setDigitalManPositionInfo(dm, currentRate);
+        setDm(res);
         dispatch(
           setSelectMaterial({
             type: EMaterialType.DIGITALMAN,
-            value: dm,
+            value: res,
           }),
         );
-        const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
-        materialMapData.set(EMaterialType.DIGITALMAN, [dm]);
-        dispatch(setMaterialMap(materialMapData));
+        dispatch(setDigitalMan(res));
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [currentRate],
+      [materialMap],
     ),
   ];
 }
