@@ -4,51 +4,50 @@ import { secondToTime } from "utils/utils";
 type TAudioProps = {
   src: string;
   className: string;
+  onPlay(elem: HTMLAudioElement): void;
 };
 
-const Audio: React.FC<TAudioProps> = forwardRef<HTMLAudioElement, TAudioProps>((props, ref) => {
-  const [state, setState] = useState({
-    currentTime: 0,
-    duration: 0,
-  });
+const Audio: React.FC<TAudioProps> = forwardRef<HTMLAudioElement, TAudioProps>(
+  ({ className, src, onPlay }, ref) => {
+    const [state, setState] = useState({
+      currentTime: 0,
+      duration: 0,
+    });
 
-  const onLoadedMetadata = (e: any) => {
-    setState(prev => ({ ...prev, duration: e.target.duration }));
-  };
+    const handleLoadedMetadata = (e: any) => {
+      setState(prev => ({ ...prev, duration: e.target.duration }));
+    };
 
-  const onPlay = e => {
-    console.log(e);
-    // console.log(audioRefList);
-    // audioRef.current.audioEl.current.play();
-    // audioRef.current.pause();
-    // audioRef.current.load();
-  };
+    const handlePlay = (e: React.CompositionEvent<HTMLAudioElement>) => {
+      onPlay && onPlay(e.target as HTMLAudioElement);
+    };
 
-  const onTimeUpdate = e => {
-    setState(prev => ({
-      ...prev,
-      currentTime: e.target.currentTime,
-    }));
-  };
+    const handleTimeUpdate = (e: React.CompositionEvent<HTMLAudioElement>) => {
+      setState(prev => ({
+        ...prev,
+        currentTime: (e.target as HTMLAudioElement).currentTime,
+      }));
+    };
 
-  return (
-    <div className={props.className}>
-      <audio
-        ref={ref}
-        src={props.src}
-        controls={true}
-        autoPlay={false}
-        onLoadedMetadata={onLoadedMetadata}
-        onPlay={onPlay}
-        onTimeUpdate={onTimeUpdate}
-      />
-      <div className="time">
-        <span className="currentTime">{secondToTime(state.currentTime)}</span>
-        <span className="split-line">/</span>
-        <span className="duration">{secondToTime(state.duration)}</span>
+    return (
+      <div className={className}>
+        <audio
+          ref={ref}
+          src={src}
+          controls={true}
+          autoPlay={false}
+          onLoadedMetadata={handleLoadedMetadata}
+          onPlay={handlePlay}
+          onTimeUpdate={handleTimeUpdate}
+        />
+        <div className="time">
+          <span className="currentTime">{secondToTime(state.currentTime)}</span>
+          <span className="split-line">/</span>
+          <span className="duration">{secondToTime(state.duration)}</span>
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  },
+);
 
 export default Audio;
