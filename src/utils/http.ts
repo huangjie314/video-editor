@@ -24,7 +24,7 @@ function composeUrl(url: string, needLogin = true): string {
 
 const instance = axios.create({
   baseURL: Config.serviceUrl,
-  timeout: 10000,
+  timeout: 20000,
 });
 
 export const registerInterceptors = (navigate: NavigateFunction) => {

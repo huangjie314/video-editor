@@ -25,8 +25,12 @@ type TContentPane = {
 
 const ContentPane: React.FC<TContentPane> = ({ tone }) => {
   const [driveMode, setDriveMode] = useState(EDriveMode.TEXT);
-  const textAreaRef = useRef<TextAreaRef>(null);
   const [genLoading, setGenLoading] = useState(false);
+  const [audioDriveData, setAudioDriveData] = useState({
+    hasAudioDriveFile: false,
+    filename: "",
+  });
+  const textAreaRef = useRef<TextAreaRef>(null);
   const [, setDigitalManVoice] = useDigitalManVoice();
   const IsOpenEnableSubtitle = useIsOpenEnableSubtitle();
 
@@ -57,7 +61,12 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     });
   };
 
-  const onUploadSuccess = (result: UploadResponse["result"]) => {
+  const onUploadSuccess = (result: UploadResponse["result"], filename: string) => {
+    setAudioDriveData({
+      hasAudioDriveFile: true,
+      filename,
+    });
+
     setDigitalManVoice({
       drivingMode: driveMode,
       drivingInput: result.url,
@@ -106,18 +115,30 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
         </div>
       ) : (
         <div className={styles.audio__drive__box}>
-          <T8tUplod
-            format={["mp3"]}
-            onUploadSuccess={onUploadSuccess}
-            placeholder={
-              <div style={{ textAlign: "center", cursor: "pointer" }}>
-                <CloudUploadOutlined style={{ fontSize: "80px", color: "#4c4e4c" }} />
-                <div className={styles.upload__tip}>
-                  <span>点击</span>或拖拽上传文件
+          {audioDriveData.hasAudioDriveFile ? (
+            <div className={styles.disc}>
+              <div className={styles.disc__img}></div>
+              <div className={styles.disc__name}>{audioDriveData.filename}</div>
+              <T8tUplod
+                format={["mp3"]}
+                onUploadSuccess={onUploadSuccess}
+                placeholder={<div className={styles.replace__btn}>替换音频</div>}
+              />
+            </div>
+          ) : (
+            <T8tUplod
+              format={["mp3"]}
+              onUploadSuccess={onUploadSuccess}
+              placeholder={
+                <div style={{ textAlign: "center", cursor: "pointer" }}>
+                  <CloudUploadOutlined style={{ fontSize: "80px", color: "#4c4e4c" }} />
+                  <div className={styles.upload__tip}>
+                    <span>点击</span>或拖拽上传文件
+                  </div>
                 </div>
-              </div>
-            }
-          />
+              }
+            />
+          )}
         </div>
       )}
     </div>

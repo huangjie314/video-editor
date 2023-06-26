@@ -17,7 +17,7 @@ const EidtPane: React.FC = () => {
 
   const onUploadSuccess = (result: UploadResponse["result"], filename: string) => {
     uploadMaterial({
-      contentName: filename.split(".")[0],
+      contentName: filename,
       contentUrl: result.url,
       contentType: EContentType.MUSIC,
     }).then(res => {
