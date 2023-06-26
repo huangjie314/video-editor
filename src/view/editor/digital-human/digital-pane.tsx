@@ -6,9 +6,10 @@ import { useMount } from "ahooks";
 import { fetchDigitalHumanList } from "src/api/digital-human";
 import { useDigitalMan } from "src/hooks/useMaterialMap";
 import Customize from "src/components/customize";
+import { useWatchDraftData } from "src/hooks/useDraft";
 
 const DigitalPane: React.FC = () => {
-  const [activeKey, setActiveKey] = useState<number>();
+  const [activeKey, setActiveKey] = useState<string>();
   const [rows, setRows] = useState<Record<string, any>[]>([]);
   const [, setDigitalMan] = useDigitalMan();
 
@@ -16,6 +17,13 @@ const DigitalPane: React.FC = () => {
     fetchDigitalHumanList(1).then(res => {
       setRows(res ? res.rows : []);
     });
+  });
+
+  useWatchDraftData(newVal => {
+    if (newVal && newVal.videoSynthesisParam) {
+      console.log(newVal);
+      setActiveKey(newVal.videoSynthesisParam.digitalHumanId);
+    }
   });
 
   const onChooseDigital = (item: any) => {

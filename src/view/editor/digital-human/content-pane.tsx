@@ -5,12 +5,13 @@ import type { CheckboxChangeEvent } from "antd/es/checkbox";
 import { generateAudio } from "src/api/digital-human";
 import { TextAreaRef } from "antd/es/input/TextArea";
 import { useDigitalManVoice } from "src/hooks/useMaterialMap";
-import { EDriveMode } from "src/types/enum";
+import { EDriveMode, ESubtitlesMode } from "src/types/enum";
 import T8tUplod from "src/components/t8t-upload";
 import type { UploadResponse } from "src/components/t8t-upload/api";
 import { CloudUploadOutlined } from "@ant-design/icons";
 import type { TToneItem } from "src/types/api";
 import { useIsOpenEnableSubtitle } from "src/hooks/useMaterialMap";
+import { useWatchDraftData } from "src/hooks/useDraft";
 
 const { TextArea } = Input;
 
@@ -24,18 +25,41 @@ type TContentPane = {
 };
 
 const ContentPane: React.FC<TContentPane> = ({ tone }) => {
-  const [driveMode, setDriveMode] = useState(EDriveMode.TEXT);
-  const [genLoading, setGenLoading] = useState(false);
   const [audioDriveData, setAudioDriveData] = useState({
     hasAudioDriveFile: false,
     filename: "",
+  });
+  const [contentData, setContentData] = useState({
+    showSubtitles: false,
+    genLoading: false,
+    driveMode: EDriveMode.TEXT,
   });
   const textAreaRef = useRef<TextAreaRef>(null);
   const [, setDigitalManVoice] = useDigitalManVoice();
   const IsOpenEnableSubtitle = useIsOpenEnableSubtitle();
 
+  useWatchDraftData(newVal => {
+    if (newVal) {
+      setContentData(prev => ({
+        ...prev,
+        showSubtitles: newVal.enableSubtitle === ESubtitlesMode.OPENTEXTD,
+      }));
+    }
+  });
+
   const onShowSubtitles = (e: CheckboxChangeEvent) => {
     IsOpenEnableSubtitle(e.target.checked);
+    setContentData(prev => ({
+      ...prev,
+      showSubtitles: e.target.checked,
+    }));
+  };
+
+  const onChangeDriveMode = (val: EDriveMode) => {
+    setContentData(prev => ({
+      ...prev,
+      driveMode: val,
+    }));
   };
 
   const onGenAudio = () => {
@@ -46,18 +70,24 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     if (!textContent) {
       return message.info("请输入一段文本！");
     }
-    setGenLoading(true);
+    setContentData(prev => ({
+      ...prev,
+      genLoading: true,
+    }));
     generateAudio(textContent, tone.timbreId).then(res => {
       if (res) {
         setDigitalManVoice({
-          drivingMode: driveMode,
+          drivingMode: contentData.driveMode,
           drivingInput: textContent,
           textAudioUrl: res.audioUrl,
           timbreId: tone.timbreId,
           toneId: tone.toneId,
         });
       }
-      setGenLoading(false);
+      setContentData(prev => ({
+        ...prev,
+        genLoading: false,
+      }));
     });
   };
 
@@ -68,7 +98,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     });
 
     setDigitalManVoice({
-      drivingMode: driveMode,
+      drivingMode: contentData.driveMode,
       drivingInput: result.url,
       timbreId: tone?.timbreId,
       toneId: tone?.toneId,
@@ -81,19 +111,23 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
         <Select
           className={styles.select}
           defaultValue={driveList[0].value}
-          onChange={setDriveMode}
+          onChange={onChangeDriveMode}
           options={driveList}
         />
-        {driveMode === EDriveMode.TEXT ? (
+        {contentData.driveMode === EDriveMode.TEXT ? (
           <>
-            <Checkbox onChange={onShowSubtitles} className={styles.checkbox}>
+            <Checkbox
+              onChange={onShowSubtitles}
+              className={styles.checkbox}
+              checked={contentData.showSubtitles}
+            >
               显示字幕
             </Checkbox>
             <Button
               className={styles.save__btn}
               type="primary"
               shape="round"
-              loading={genLoading}
+              loading={contentData.genLoading}
               onClick={onGenAudio}
             >
               保存并生成音频
@@ -101,7 +135,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
           </>
         ) : null}
       </div>
-      {driveMode === EDriveMode.TEXT ? (
+      {contentData.driveMode === EDriveMode.TEXT ? (
         <div className={styles.text__drive__box}>
           <TextArea
             ref={textAreaRef}

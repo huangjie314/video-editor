@@ -3,9 +3,8 @@ import styles from "./style.module.less";
 import { useState } from "react";
 import { classNames } from "utils/utils";
 import { EMaterialType, IBackground } from "src/types/materialType";
-import { useDraftData } from "src/hooks/useDraft";
+import { useDraftData, useWatchDraftData } from "src/hooks/useDraft";
 import { useBackground } from "src/hooks/useMaterialMap";
-import useWatch from "src/hooks/useWatch";
 import { Col, Row } from "antd";
 
 type TPictureGalleryProps = {
@@ -17,15 +16,11 @@ const PictureGallery: React.FC<TPictureGalleryProps> = props => {
   const [draftData] = useDraftData();
   const [, setBackground] = useBackground();
 
-  useWatch(
-    draftData,
-    newVal => {
-      if (newVal && newVal.pictureResourceList) {
-        setActiveKey(draftData.pictureResourceList[0].resourceId);
-      }
-    },
-    { immediate: true },
-  );
+  useWatchDraftData(newVal => {
+    if (newVal && newVal.pictureResourceList) {
+      setActiveKey(draftData.pictureResourceList[0].resourceId);
+    }
+  });
 
   const onChooseImg = (image: any) => {
     setActiveKey(image.id);

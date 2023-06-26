@@ -5,6 +5,7 @@ import { Col, Row } from "antd";
 import AudioPlayer from "./audio";
 import { useBackgroundMusic } from "src/hooks/useMaterialMap";
 import { IBackgroundMusic } from "src/types/materialType";
+import { useWatchDraftData } from "src/hooks/useDraft";
 
 type TMusicListProps = {
   data: Array<any>;
@@ -15,6 +16,12 @@ const MusicList: React.FC<TMusicListProps> = props => {
   const [activeKey, setActiveKey] = useState<number>();
   const [, setBackgroundMusic] = useBackgroundMusic();
   const curPlayingAudio = useRef<HTMLAudioElement>();
+
+  useWatchDraftData(newVal => {
+    if (newVal && newVal.backgroundMusicParam) {
+      setActiveKey(newVal.backgroundMusicParam.resourceId);
+    }
+  });
 
   const bindAudioRef = (index: number) => (r: HTMLAudioElement) => {
     audioRefList.current[index] = r;

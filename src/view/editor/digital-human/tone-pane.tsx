@@ -6,6 +6,7 @@ import { useMount } from "ahooks";
 import { fetchDubList } from "src/api/digital-human";
 import type { TToneItem } from "src/types/api";
 import Customize from "src/components/customize";
+import { useWatchDraftData } from "src/hooks/useDraft";
 
 type TTonePane = {
   onSelectTone?: (p: TToneItem) => void;
@@ -19,6 +20,13 @@ const TonePane: React.FC<TTonePane> = props => {
     fetchDubList(1).then(res => {
       setRows(res ? res.rows : []);
     });
+  });
+
+  useWatchDraftData(newVal => {
+    if (newVal && newVal.speechSynthesisParam) {
+      setActiveKey(newVal.speechSynthesisParam.timbreId);
+      props.onSelectTone && props.onSelectTone(newVal.speechSynthesisParam);
+    }
   });
 
   const onChooseTone = (item: TToneItem) => {
