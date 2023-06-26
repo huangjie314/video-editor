@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./style.module.less";
 import { Layout } from "antd";
 import Header from "./header/index";
@@ -7,11 +7,14 @@ import type { TMenuItem } from "./slider";
 import { useState } from "react";
 import Video from "../video";
 import SynthesisPop from "./synthesis";
+import Attribute from "./attribute";
 import { TDraftData } from "src/types";
 import { Context } from "src/hooks/useDraft";
 import { useMount } from "ahooks";
 import { fetchDefaultconfig } from "src/api/draft";
 import { useMaterialMapByDraft } from "src/hooks/useMaterialMap";
+import { useAppSelector } from "src/hooks/hooks";
+import { RootState } from "src/store";
 
 const headerStyle: React.CSSProperties = {
   position: "relative",
@@ -32,7 +35,8 @@ const Component: React.FC = () => {
   const [isSynthesisPopShow, setIsSynthesisPopShow] = useState(false);
   const [draftData, setDraftData] = useState<TDraftData | any>({});
   const [, setMaterialMapByDraft] = useMaterialMapByDraft();
-
+  const selectInstance = useAppSelector((state: RootState) => state.player.selectInstance);
+  const [isAttributeVidible, setAtrributeVidible] = useState(false);
   useMount(() => {
     fetchDefaultconfig().then(res => {
       if (res) {
@@ -41,6 +45,14 @@ const Component: React.FC = () => {
       }
     });
   });
+
+  useEffect(() => {
+    if (selectInstance) {
+      setAtrributeVidible(true);
+    } else {
+      setAtrributeVidible(false);
+    }
+  }, [selectInstance]);
 
   const onClickSliderItem = (payload: TMenuItem) => {
     setTabElement(payload.element);
@@ -66,7 +78,7 @@ const Component: React.FC = () => {
             <div className={styles.preview__area}>
               <Video />
             </div>
-            <div className={styles.bottom__area}></div>
+            <div className={styles.bottom__area}>{isAttributeVidible && <Attribute />}</div>
           </Layout.Content>
         </Layout>
       </Layout>

@@ -27,6 +27,7 @@ export default function SynthesisPop({
   const [form] = useForm<ISynthsisFormData>();
   const [isShowExpendTip, setIsShowExpendTip] = useState<boolean>(false);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const instanceMap = useAppSelector((state: RootState) => state.player.instanceMap);
   const [remainingStr, setRemainingStr] = useState("");
   const [consumeTimeStr, setConsumeTimeStr] = useState("");
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
@@ -63,7 +64,7 @@ export default function SynthesisPop({
     }
     const fieldValues = form.getFieldsValue();
     loading.current = true;
-    const sendData = synthesisData(materialMap, fieldValues);
+    const sendData = synthesisData(materialMap, instanceMap, fieldValues);
     fetchSynthesis(sendData).then(() => {
       loading.current = false;
       form.resetFields();

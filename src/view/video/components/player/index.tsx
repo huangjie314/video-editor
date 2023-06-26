@@ -1,6 +1,6 @@
 import "./index.less";
 import React, { useEffect, useRef, useState } from "react";
-import { useAppSelector } from "src/hooks/hooks";
+import { useAppDispatch, useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
 import {
   EMaterialType,
@@ -9,15 +9,18 @@ import {
   IDigitalMan,
   IDigitalManVoice,
   IText,
+  TMaterialInstance,
 } from "src/types/materialType";
-import { dataURLtoFile, getImageSize, getVideoInfo } from "src/utils/utils";
-import { ECanvasOffesetDirection, ETrackDirection } from "src/types/playerInfo";
+import { dataURLtoFile, debounce, getImageSize, getVideoInfo } from "src/utils/utils";
+import { ECanvasOffesetDirection } from "src/types/playerInfo";
 import { useHotkeys } from "react-hotkeys-hook";
 import { postObject } from "src/components/t8t-upload/api";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
-import { setDigitalManPositionInfo, synthesisData } from "src/view/video/playerDataUtil";
+import { synthesisData } from "src/view/video/playerDataUtil";
 import { saveDraft } from "src/api/draft";
 import { EDriveMode } from "src/types/enum";
+import { setInstanceMap } from "src/store/modules/player";
+import DigitalMan from "../../mateiral/digitalMan";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
@@ -35,15 +38,20 @@ export default function Player() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const currentSpeed = useAppSelector((state: RootState) => state.player.speed);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
+  const instanceMap = useAppSelector((state: RootState) => state.player.instanceMap);
   const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
   const isPause = useAppSelector((state: RootState) => state.player.isPause);
   const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame);
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const selectMaterial = useAppSelector((state: RootState) => state.player.selectMaterial);
+  const selectInstance = useAppSelector((state: RootState) => state.player.selectInstance);
   const [videoUrl, setVideoUrl] = useState("");
   const [bgAudioUrl, setBgAudioUrl] = useState("");
   const [digitalAudioUrl, setDigitalAudioUrl] = useState("");
+  const digitalMans = useRef<DigitalMan[]>();
   const draftId = useAppSelector((state: RootState) => state.player.draftId);
+  const dispatch = useAppDispatch();
+  const isRender = useRef(false);
 
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
   const cutImageByCanvas = async (event: Event) => {
@@ -58,23 +66,20 @@ export default function Player() {
     });
     if (uploadRes && uploadRes.status === 200) {
       const url = uploadRes.result.url;
-      console.log("URL：", url);
-      // 保存草稿
-      const sendData = synthesisData(materialMap);
+      const sendData = synthesisData(materialMap, instanceMap);
       saveDraft({ ...sendData, videoCover: url, draftId });
     }
   };
 
-  // const audioUrl = new URL("src/assets/audio.mp3", import.meta.url).href;
   const stage: any = new window.createjs.Stage(canvas.current);
   // stage.enableMouseOver();
   const previewContain = new window.createjs.Container();
   const digitalManContain = new window.createjs.Container();
-  const trackContain = new window.createjs.Container();
+  const trackerContainer = useRef(new window.createjs.Container());
   stage.addChild(previewContain);
   stage.addChild(digitalManContain);
-  stage.addChild(trackContain);
-
+  stage.addChild(trackerContainer.current);
+  trackerContainer.current.visible = true;
   stage.autoClear = false; //可以防止绘制下来的视频闪烁
   window.createjs.Ticker.setFPS(60);
   window.createjs.Ticker.addEventListener("tick", () => {
@@ -97,7 +102,7 @@ export default function Player() {
       return;
     }
     if (finishedVideoUrl) {
-      clearPreviewContainer(previewContain);
+      clearPreviewContainer(previewContain, trackerContainer);
       setVideoUrl(finishedVideoUrl);
       getVideoInfo(finishedVideoUrl).then(({ height, width }) => {
         const videoBitMap = new window.createjs.Bitmap(videodiv.current);
@@ -111,30 +116,50 @@ export default function Player() {
     } else {
       setVideoUrl("");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finishedVideoUrl]);
+
+  // TODO:这里设计还有点问题，只需要在初始化的时候遍历map，生成一个实例的map，后面添加素材创建实例追加进去就好了
+  // 删除也只需要删除画布上的实例
+  useEffect(() => {
+    renderMaterials();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentRate, materialMap]);
+  const renderMaterials = debounce(() => {
+    if (!previewContain) {
+      return;
+    }
     addBackgroungdMusicToStage();
     addDigitalManVoiceToStage();
-    console.log("selectMaterial:", selectMaterial);
     // if (!checkReDraw(selectMaterial?.type)) {
     //   return;
     // }
-    clearPreviewContainer(previewContain);
+    removeDigitalMans();
+    clearPreviewContainer(previewContain, trackerContainer.current);
     drawPreviewBg(previewContain);
-    drawPreviewDigitalMan(digitalManContain);
+    drawDigitalMans();
     drawPreviewText(previewContain);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentRate, materialMap, finishedVideoUrl]);
-
+  }, 500);
   useEffect(() => {
-    drawSelectTrack();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!selectMaterial) {
+      // dispatch(setSelectInstance())
+    }
+    isRender.current = false;
   }, [selectMaterial]);
 
-  const clearPreviewContainer = (container: any) => {
+  useEffect(() => {
+    if (selectInstance?.type === EMaterialType.DIGITALMAN) {
+      selectInstance.value.renderTrack();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectInstance]);
+
+  const clearPreviewContainer = (container: any, trackerContainer: any) => {
     if (!container) {
       return;
     }
     container.removeAllChildren();
+    trackerContainer.removeAllChildren();
     const square = new window.createjs.Shape();
     square.graphics.beginFill("#000").drawRect(0, 0, currentRate.width, currentRate.height);
     container.addChild(square);
@@ -181,6 +206,9 @@ export default function Player() {
       }
       bgBitMap.scale = scale;
       container.addChild(bgBitMap);
+      // bgBitMap.addEventListener('click', ()=>{
+      //   dispatch(setSelectInstance())
+      // });
       // container.addChildAt(bgBitMap, 0);
     } else if (backgroundMaterial[0].type === EMaterialType.VIDEO) {
       const videoBitMap = new window.createjs.Bitmap(videodiv.current);
@@ -191,126 +219,53 @@ export default function Player() {
     }
   };
 
-  const drawPreviewDigitalMan = async (container: any) => {
-    // 目前只有一个数字人
+  const removeDigitalMans = () => {
+    if (!digitalMans || !digitalMans.current) {
+      return;
+    }
+    for (let i = 0; i < digitalMans.current.length; i++) {
+      digitalMans.current[i].destroy();
+    }
+    digitalMans.current = [];
+  };
+
+  const drawDigitalMans = async () => {
     const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
     if (!digitalManMaterial || digitalManMaterial.length <= 0) {
       return;
     }
-
-    // const { width, height } = await getImageSize(digitalManMaterial[0].url);
-    const digitalMan = digitalManMaterial[0];
-    const tempDigitalMan = await setDigitalManPositionInfo(digitalMan, currentRate);
-    const { x, scale, url } = tempDigitalMan;
-    digitalManRef.current.src = url + "?tamp=" + new Date().valueOf();
-    const bgBitMap = new window.createjs.Bitmap(digitalManRef.current);
-    bgBitMap.scale = scale;
-    bgBitMap.x = x;
-    container.addChildAt(bgBitMap);
-  };
-
-  const drawSelectTrack = () => {
-    return;
-    const digitalManMaterials = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
-    if (!digitalManMaterials || digitalManMaterials.length <= 0) {
-      return;
-    }
-    const digitalManMaterial = digitalManMaterials[0];
-    const tempDigitalMan = selectMaterial?.value as IDigitalMan;
-    if (tempDigitalMan.id !== digitalManMaterial.id || !tempDigitalMan?.isControl) {
-      return;
-    }
-    drawTrackFrame(digitalManMaterial);
-    drawTrackTopLeft(digitalManMaterial);
-    drawTrackTopRight(digitalManMaterial);
-    drawTrackBottomRight(digitalManMaterial);
-    drawTrackBottomLeft(digitalManMaterial);
-  };
-
-  const drawTrackFrame = (digitalManMaterial: IDigitalMan) => {
-    const { x = 0, y = 0, height = 100, width = 100, scale = 1 } = digitalManMaterial;
-    const shape = new window.createjs.Shape();
-    const graphics = shape.graphics;
-    graphics.beginStroke("#838788");
-    graphics.setStrokeStyle(2);
-    graphics.moveTo(x, y);
-    graphics.lineTo(x + width * scale, y);
-    graphics.lineTo(x + width * scale, height * scale);
-    graphics.lineTo(x, height * scale);
-    graphics.lineTo(x, y);
-    trackContain.addChild(shape);
-  };
-
-  const drawTrackTopLeft = (digitalManMaterial: IDigitalMan) => {
-    const { x = 0, y = 0 } = digitalManMaterial;
-    const shapeTopLeft = new window.createjs.Shape();
-    const graphicsTopLeft = shapeTopLeft.graphics;
-    graphicsTopLeft.beginFill("#ffffff").rect(x - 5, y - 5, 10, 10);
-    trackEvent(digitalManMaterial, shapeTopLeft, ETrackDirection.TOPLEFT);
-    trackContain.addChild(shapeTopLeft);
-  };
-
-  const drawTrackTopRight = (digitalManMaterial: IDigitalMan) => {
-    const { x = 0, y = 0, width = 100, scale = 1 } = digitalManMaterial;
-    const shapeTopRight = new window.createjs.Shape();
-    const graphicsTopRight = shapeTopRight.graphics;
-    graphicsTopRight.beginFill("#ffffff").rect(x + width * scale - 5, y - 5, 10, 10);
-    trackEvent(digitalManMaterial, shapeTopRight, ETrackDirection.TOPRIGHT);
-    trackContain.addChild(shapeTopRight);
-  };
-
-  const drawTrackBottomRight = (digitalManMaterial: IDigitalMan) => {
-    const { x = 0, height = 100, width = 100, scale = 1 } = digitalManMaterial;
-    const shapeBottomRight = new window.createjs.Shape();
-    const graphicsBottomRight = shapeBottomRight.graphics;
-    graphicsBottomRight
-      .beginFill("#ffffff")
-      .rect(x + width * scale - 5, height * scale - 5, 10, 10);
-    trackEvent(digitalManMaterial, shapeBottomRight, ETrackDirection.BOTTOMRIGHT);
-    trackContain.addChild(shapeBottomRight);
-  };
-
-  const drawTrackBottomLeft = (digitalManMaterial: IDigitalMan) => {
-    const { x = 0, height = 100, scale = 1 } = digitalManMaterial;
-    const shapeBottomLeft = new window.createjs.Shape();
-    const graphicsBottomLeft = shapeBottomLeft.graphics;
-    graphicsBottomLeft.beginFill("#ffffff").rect(x - 5, height * scale - 5, 10, 10);
-    trackEvent(digitalManMaterial, shapeBottomLeft, ETrackDirection.BOTTOMLEFT);
-    trackContain.addChild(shapeBottomLeft);
-  };
-
-  const trackEvent = (digitalManMaterial: IDigitalMan, shape: any, direction: ETrackDirection) => {
-    shape.addEventListener("mouseover", function (e: any) {
-      console.log("1111进入", e);
+    console.log("11111111111111111 drawDigitalMan");
+    const tempDigitalMan = new DigitalMan(
+      digitalManMaterial[0],
+      dispatch,
+      currentRate,
+      previewContain,
+      trackerContainer.current,
+      digitalManRef,
+      stage,
+    );
+    // if (isRender.current) {
+    //   return
+    // }
+    // isRender.current = true
+    tempDigitalMan.init().then(() => {
+      tempDigitalMan.render();
+      digitalMans.current = [tempDigitalMan];
+      if (digitalMans.current?.length) {
+        const tempInstanceMap = new Map<EMaterialType, Array<TMaterialInstance>>(instanceMap);
+        tempInstanceMap.set(EMaterialType.DIGITALMAN, digitalMans.current);
+        dispatch(setInstanceMap(tempInstanceMap));
+      }
     });
-    shape.addEventListener("mouseout", function (e: any) {
-      console.log("1111出去", e);
-    });
-    shape.addEventListener("mousedown", () => {
-      const offsetX = shape.graphics.command.x;
-      const offsetY = shape.graphics.command.y;
-      const { width, height, scale } = digitalManMaterial;
-      console.log("width:", width);
-      console.log("height:", height);
-      console.log("scale:", scale);
-      stage.addEventListener("stagemousemove", () => {
-        if (direction === ETrackDirection.TOPLEFT) {
-          // 重绘当前stage， 发消息给其他图层
-          const tempDigitalManMaterial = {
-            ...digitalManMaterial,
-            x: stage.mouseX - offsetX,
-            y: stage.mouseY - offsetY,
-          };
-          console.log("tempDigitalManMaterial:", tempDigitalManMaterial);
-        }
-
-        shape.x = stage.mouseX - offsetX;
-        shape.y = stage.mouseY - offsetY;
-      });
-      stage.addEventListener("stagemouseup", (e: any) => {
-        e.target.removeAllEventListeners();
-      });
-    });
+    // console.log('222222222tempDigitalMan:', tempDigitalMan)
+    // // if (selectMaterial?.type === EMaterialType.DIGITALMAN) {
+    // //   dispatch(setSelectInstance({ type: EMaterialType.DIGITALMAN, value: tempDigitalMan }))
+    // // }
+    // if (digitalMans.current?.length) {
+    //   const tempInstanceMap = new Map<EMaterialType, Array<TMaterialInstance>>(instanceMap)
+    //   tempInstanceMap.set(EMaterialType.DIGITALMAN, digitalMans.current)
+    //   dispatch(setInstanceMap(tempInstanceMap))
+    // }
   };
 
   const addBackgroungdMusicToStage = () => {

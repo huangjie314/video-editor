@@ -6,8 +6,11 @@ import {
   EMaterialType,
   IBackground,
   IDigitalMan,
+  IMaterialInstance,
   IMaterialKeyValue,
+  IPositionAndScale,
   TMateirals,
+  TMaterialInstance,
 } from "src/types/materialType";
 // import { RootState } from ".."
 import { enableMapSet } from "immer";
@@ -22,9 +25,12 @@ interface PlayerState {
   rate: IRateType;
   speed: ISpeedType;
   isPause: boolean;
-  materialMap: Map<EMaterialType, Array<TMateirals>>;
+  materialMap: any;
   finishedVideoUrl: string;
   selectMaterial: IMaterialKeyValue | undefined;
+  selectInstance: IMaterialInstance | undefined;
+  instanceMap: any;
+  digitalManPositionAndScale: IPositionAndScale | undefined;
 }
 
 // Define the initial state using that type
@@ -39,6 +45,9 @@ const initialState: PlayerState = {
   materialMap: new Map(),
   finishedVideoUrl: "",
   selectMaterial: undefined,
+  selectInstance: undefined,
+  instanceMap: new Map(),
+  digitalManPositionAndScale: undefined,
 };
 
 // const setMapByMaterial = (state: PlayerState, material: IMaterialKeyValue) => {
@@ -49,6 +58,20 @@ const initialState: PlayerState = {
 //   tempMaterialMap.set(material.type, [material.value]);
 //   state.materialMap = tempMaterialMap;
 // };
+
+const reSetMaterial = (state: any, materialMap: any) => {
+  const digitalMans = materialMap.get(EMaterialType.DIGITALMAN);
+  if (digitalMans && digitalMans.length > 0) {
+    const tempDigitalMan = {
+      ...digitalMans[0],
+      ...state.digitalManPositionAndScale,
+    };
+    const materialMapData = new Map<EMaterialType, TMateirals[]>(state.materialMap);
+    materialMapData.set(EMaterialType.DIGITALMAN, [tempDigitalMan]);
+    state.materialMap = materialMapData;
+  }
+  return state.materialMap;
+};
 
 export const slice = createSlice({
   name: "player",
@@ -78,19 +101,33 @@ export const slice = createSlice({
     setBackground: (state, action: PayloadAction<IBackground>) => {
       const materialMapData = new Map<EMaterialType, TMateirals[]>(state.materialMap);
       materialMapData.set(EMaterialType.BACKGROUND, [action.payload]);
-      state.materialMap = materialMapData;
+      state.materialMap = reSetMaterial(state, materialMapData);
     },
     setDigitalMan: (state, action: PayloadAction<IDigitalMan>) => {
       const materialMapData = new Map<EMaterialType, TMateirals[]>(state.materialMap);
       materialMapData.set(EMaterialType.DIGITALMAN, [action.payload]);
-      state.materialMap = materialMapData;
+      state.materialMap = reSetMaterial(state, materialMapData);
+    },
+    setDigitalManPositionAndScale: (state, action: PayloadAction<IPositionAndScale>) => {
+      state.digitalManPositionAndScale = action.payload;
+      console.log("state.digitalManPositionAndScale:", action.payload);
     },
     setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue | undefined>) => {
       state.selectMaterial = action.payload;
     },
+    setSelectInstance: (state, action: PayloadAction<IMaterialInstance | undefined>) => {
+      state.selectInstance = action.payload;
+    },
     setMaterialMap: (state, action: PayloadAction<Map<EMaterialType, Array<TMateirals>>>) => {
       state.finishedVideoUrl = "";
       state.materialMap = action.payload;
+      state.materialMap = reSetMaterial(state, action.payload);
+    },
+    setInstanceMap: (
+      state,
+      action: PayloadAction<Map<EMaterialType, Array<TMaterialInstance>>>,
+    ) => {
+      state.instanceMap = action.payload;
     },
     playFinishedVideo: (state, action: PayloadAction<string>) => {
       state.finishedVideoUrl = action.payload;
@@ -111,8 +148,11 @@ export const {
   setTotleFrame,
   setBackground,
   setDigitalMan,
+  setDigitalManPositionAndScale,
   setSelectMaterial,
+  setSelectInstance,
   setMaterialMap,
+  setInstanceMap,
   playFinishedVideo, // 播放成品视频，传入url
   recoverEditer, // 从成品视频播放回到编辑状态
 } = slice.actions;
