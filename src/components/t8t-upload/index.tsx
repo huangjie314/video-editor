@@ -17,7 +17,7 @@ interface IT8tUploadProps extends UploadProps {
   maxWhSize?: [number, number];
   bizId?: BIZ_ID_TYPE;
   beforeUpload?: (file: RcFile) => boolean | Promise<boolean>;
-  onUploadSuccess?: (p: UploadResponse["result"]) => void;
+  onUploadSuccess?: (p: UploadResponse["result"], filename: string) => void;
   placeholder?: React.ReactNode;
 }
 
@@ -154,7 +154,7 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
       bizId: props.bizId || BIZ_ID_TYPE.TC,
     });
     if (uploadRes && uploadRes.status === 200) {
-      props.onUploadSuccess && props.onUploadSuccess(uploadRes.result);
+      props.onUploadSuccess && props.onUploadSuccess(uploadRes.result, (payload.file as File).name);
     }
     setLoading(false);
   };

@@ -12,17 +12,25 @@ type TMusicListProps = {
 
 const MusicList: React.FC<TMusicListProps> = props => {
   const audioRefList = useRef<HTMLAudioElement[]>([]);
-
   const [activeKey, setActiveKey] = useState<number>();
   const [, setBackgroundMusic] = useBackgroundMusic();
-  const bindAudioRef = (index: number) => (r: any) => {
+  const curPlayingAudio = useRef<HTMLAudioElement>();
+
+  const bindAudioRef = (index: number) => (r: HTMLAudioElement) => {
     audioRefList.current[index] = r;
   };
 
   const onClick = (item: any, index: number) => {
     setActiveKey(item.id);
-    console.log(audioRefList);
-    audioRefList.current[index].play();
+    const clickedAudio = audioRefList.current[index];
+    if (clickedAudio.paused) {
+      curPlayingAudio.current?.pause();
+      clickedAudio.play();
+    } else {
+      clickedAudio.pause();
+    }
+    curPlayingAudio.current = clickedAudio;
+
     (setBackgroundMusic as (music: IBackgroundMusic) => void)({
       id: item.id,
       url: item.contentUrl,
@@ -48,15 +56,6 @@ const MusicList: React.FC<TMusicListProps> = props => {
                     className={styles.audio}
                     src={item.contentUrl}
                   />
-                  {/* <audio
-                    src={item.contentUrl}
-                    controls={true}
-                    autoPlay={false}
-                    // ref={ele => { console.log(11); audioRef.current[index] = ele! }}
-                    onLoadedMetadata={onLoadedMetadata}
-                    onPlay={onPlay}
-                    onTimeUpdate={onTimeUpdate}
-                  /> */}
                 </div>
                 <p className={styles.music__title}>{item.contentName}</p>
               </div>
