@@ -103,7 +103,7 @@ const DraftPane: React.FC = () => {
               title={<span className={styles.item__title}>{item.videoName}</span>}
               description={
                 <>
-                  <p className={styles.item__created}>创建于 {item.updateTimeStr}</p>
+                  <p className={styles.item__created}>更新于 {item.updateTimeStr}</p>
                   <p className={styles.item__info}>
                     {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
                   </p>

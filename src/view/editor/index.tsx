@@ -32,11 +32,13 @@ const Component: React.FC = () => {
   const [isSynthesisPopShow, setIsSynthesisPopShow] = useState(false);
   const [draftData, setDraftData] = useState<TDraftData | any>({});
   const [, setMaterialMapByDraft] = useMaterialMapByDraft();
+
   useMount(() => {
     fetchDefaultconfig().then(res => {
-      console.log("res:", res);
-      setDraftData(res);
-      setMaterialMapByDraft(res);
+      if (res) {
+        setDraftData(res);
+        setMaterialMapByDraft(res);
+      }
     });
   });
 
