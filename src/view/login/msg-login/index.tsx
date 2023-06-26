@@ -21,28 +21,20 @@ export default function Login() {
     );
   };
 
-  const onVerifyPhone = () => {
+  const onSendVerifyCode = () => {
     const nameList = ["phone"];
     if (graphCode.img) {
       nameList.push("graphCode");
     }
-    return form
+    form
       .validateFields(nameList)
-      .then(value => {
-        return value;
-      })
-      .catch(() => {});
-  };
-
-  const onClickVerifyCode = () => {
-    onVerifyPhone().then(values => {
-      if (values) {
+      .then(values => {
         sendVerifyCode({
           phone: values.phone,
           imgCode: values.graphCode,
         });
-      }
-    });
+      })
+      .catch(() => {});
   };
 
   return (
@@ -55,12 +47,30 @@ export default function Login() {
       size="large"
       style={{ marginTop: "32px" }}
     >
-      <Form.Item name="phone" rules={[{ required: true, message: "请输入手机号！" }]}>
+      <Form.Item
+        name="phone"
+        rules={[
+          {
+            required: true,
+            message: "请输入正确手机号！",
+            whitespace: true,
+            pattern: /^1[3-9]\d{9}$/,
+          },
+        ]}
+      >
         <Input placeholder="手机号" maxLength={11} className="input-item" />
       </Form.Item>
 
       {graphCode.img ? (
-        <Form.Item name="graphCode" rules={[{ required: true, message: "请输入图形验证码！" }]}>
+        <Form.Item
+          name="graphCode"
+          rules={[
+            {
+              required: true,
+              message: "请输入图形验证码！",
+            },
+          ]}
+        >
           <Input
             placeholder="请输入图形验证码"
             className="input-item"
@@ -73,7 +83,7 @@ export default function Login() {
         <Input
           placeholder="请输入验证码"
           className="input-item"
-          suffix={<VerifyCode countdown={countdown} onClick={onClickVerifyCode} />}
+          suffix={<VerifyCode countdown={countdown} onClick={onSendVerifyCode} />}
         />
       </Form.Item>
 
@@ -91,8 +101,7 @@ type TVerifyCodeProps = {
   onClick(): void;
 };
 
-const VerifyCode: React.FC<TVerifyCodeProps> = props => {
-  const { countdown, onClick } = props;
+const VerifyCode: React.FC<TVerifyCodeProps> = ({ countdown, onClick }) => {
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     onClick();

@@ -98,7 +98,9 @@ const DraftPane: React.FC = () => {
               handleClick(item.videoId);
             }}
           >
-            <img className={styles.cover} src={item.videoCover} />
+            <div className={styles.cover}>
+              <img src={item.videoCover} />
+            </div>
             <List.Item.Meta
               title={<span className={styles.item__title}>{item.videoName}</span>}
               description={
