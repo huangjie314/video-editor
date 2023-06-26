@@ -6,6 +6,7 @@ import { EMaterialType, IBackground } from "src/types/materialType";
 import { useDraftData } from "src/hooks/useDraft";
 import { useBackground } from "src/hooks/useMaterialMap";
 import useWatch from "src/hooks/useWatch";
+import { Col, Row } from "antd";
 
 type TPictureGalleryProps = {
   data: Array<any>;
@@ -39,14 +40,20 @@ const PictureGallery: React.FC<TPictureGalleryProps> = props => {
   return (
     <>
       <div className={styles.picture__gallery}>
-        {props.data.map(image => (
-          <div
-            className={classNames([styles.thumb, activeKey === image.id ? styles.active : null])}
-            key={image.id}
-          >
-            <img src={image.contentUrl} onClick={() => onChooseImg(image)} />
-          </div>
-        ))}
+        <Row gutter={8}>
+          {props.data.map(image => (
+            <Col className="gutter-row" span={8} key={image.id}>
+              <div
+                className={classNames([
+                  styles.thumb,
+                  activeKey === image.id ? styles.active : null,
+                ])}
+              >
+                <img src={image.contentUrl} onClick={() => onChooseImg(image)} />
+              </div>
+            </Col>
+          ))}
+        </Row>
       </div>
     </>
   );

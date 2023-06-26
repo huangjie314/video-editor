@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef } from "react";
 import { Tabs } from "antd";
 import T8tUplod from "src/components/t8t-upload";
 import PictureGallery from "./picture-gallery";
@@ -9,24 +9,30 @@ import { EContentType, EPicRule } from "src/types/enum";
 import useMaterialList from "src/hooks/useMaterialList";
 
 const EditPane: React.FC = () => {
-  const [picRule, setPicRule] = useState<EPicRule>(EPicRule.Horizontal);
-  const { rows, refetch } = useMaterialList({
+  const picRule = useRef<EPicRule>(EPicRule.Horizontal);
+  const { rows: horizontalRows, refetch: refetch0 } = useMaterialList({
     page: 1,
     contentType: EContentType.IMAGE,
-    pictureRule: picRule,
+    pictureRule: EPicRule.Horizontal,
+  });
+
+  const { rows: verticalRows, refetch: refetch1 } = useMaterialList({
+    page: 1,
+    contentType: EContentType.IMAGE,
+    pictureRule: EPicRule.Vertical,
   });
 
   const onChange = (key: string) => {
-    setPicRule(key as EPicRule);
+    picRule.current = key as EPicRule;
   };
 
   const onUploadSuccess = (result: UploadResponse["result"]) => {
     uploadMaterial({
       contentUrl: result.url,
       contentType: EContentType.IMAGE,
-      pictureRule: picRule,
+      pictureRule: picRule.current,
     }).then(res => {
-      res && refetch();
+      res && (picRule.current === EPicRule.Horizontal ? refetch0() : refetch1());
     });
   };
 
@@ -35,7 +41,7 @@ const EditPane: React.FC = () => {
       <div className={styles.upload__section}>
         <T8tUplod
           className={styles.upload}
-          format={["jpeg", "jpg", "png"]}
+          format={["jpeg", "jpg", "png", "gif"]}
           onUploadSuccess={onUploadSuccess}
         />
       </div>
@@ -48,12 +54,12 @@ const EditPane: React.FC = () => {
           {
             key: EPicRule.Horizontal,
             label: `横屏`,
-            children: <PictureGallery data={rows} />,
+            children: <PictureGallery data={horizontalRows} />,
           },
           {
             key: EPicRule.Vertical,
             label: `竖屏`,
-            children: <PictureGallery data={rows} />,
+            children: <PictureGallery data={verticalRows} />,
           },
         ]}
       />
