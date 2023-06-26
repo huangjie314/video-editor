@@ -76,7 +76,11 @@ export const graphCodeRequest = async () => {
 
 export const fetchUserDetail = async () => {
   const res = await http.post("/vms/user/detail", {});
-  if (res.status === 200) {
+  const { status } = res;
+  if (status === 200) {
     return res.result;
+  } else if (status === 605 || status === 30001) {
+    // token失效 | 账号已禁用
+    message.error(res.message);
   }
 };

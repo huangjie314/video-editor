@@ -1,29 +1,25 @@
-import { RouteObject } from "./types";
+import type { RouteObject } from "./types";
 import lazyLoad from "./lazyLoad";
 import Home from "src/view/home/index";
 import Page404 from "src/view/404/index";
 import Page403 from "src/view/403/index";
-import Login from "src/view/login";
-import Editor from "src/view/editor";
 
 const routes: RouteObject[] = [
   {
     path: "/login",
-    element: <Login />,
+    element: lazyLoad(() => import("src/view/login")),
   },
   {
     path: "/editor",
-    element: <Editor />,
+    element: lazyLoad(() => import("src/view/editor")),
+    meta: {
+      title: "编辑",
+      auth: ["admin"],
+    },
   },
   {
     path: "/",
     element: <Home />,
-    children: [
-      {
-        path: "video",
-        element: lazyLoad(() => import("src/view/video/index")),
-      },
-    ],
   },
   {
     path: "/403",
