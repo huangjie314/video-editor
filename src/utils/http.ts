@@ -2,6 +2,7 @@ import { message } from "antd";
 import axios from "axios";
 import cookie from "js-cookie";
 import Config from "src/config/config";
+import type { NavigateFunction } from "react-router/lib/hooks.d.ts";
 
 function getLoginQueryString() {
   let uid = "",
@@ -26,26 +27,30 @@ const instance = axios.create({
   timeout: 10000,
 });
 
-instance.interceptors.response.use(
-  function (response) {
-    if (response.status === 200) {
-      const { status, result } = response.data;
-      if (status === 605) {
-        // token失效
-        message.error(response.data.message);
-      } else if (status === 30001) {
-        // 账号已禁用
-      } else if (result && result.status === 10000) {
-        // 接口内部逻辑报错了
-        response.data.result = null;
+export const registerInterceptors = (navigate: NavigateFunction) => {
+  instance.interceptors.response.use(
+    function (response) {
+      if (response.status === 200) {
+        const { status, result } = response.data;
+        if (status === 605 || status === 30001) {
+          // token失效 | 账号已禁用
+          message.error({
+            key: "systemErrorMessage",
+            content: response.data.message,
+          });
+          navigate("/login", { replace: true });
+        } else if (result && result.status === 10000) {
+          // 接口内部逻辑报错了
+          response.data.result = null;
+        }
       }
-    }
-    return response;
-  },
-  function (error) {
-    return Promise.reject(error);
-  },
-);
+      return response;
+    },
+    function (error) {
+      return Promise.reject(error);
+    },
+  );
+};
 
 export default {
   get: (url: string, data?: any): Promise<any> => {
