@@ -3,9 +3,18 @@ import styles from "./style.module.less";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Modal } from "antd";
+import { fetchAuxiliaryData } from "src/api/video";
+import { useMount } from "ahooks";
 
 const Home: React.FC = () => {
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [videoUrl, setVideoUrl] = useState<string>();
+
+  useMount(() => {
+    fetchAuxiliaryData().then(res => {
+      res && setVideoUrl(res);
+    });
+  });
 
   return (
     <>
@@ -40,13 +49,7 @@ const Home: React.FC = () => {
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
       >
-        <video
-          width="100%"
-          height="675"
-          src="/src/assets/video.mp4"
-          preload="metadata"
-          controls
-        ></video>
+        <video width="100%" height="675" src={videoUrl} preload="metadata" controls></video>
       </Modal>
     </>
   );

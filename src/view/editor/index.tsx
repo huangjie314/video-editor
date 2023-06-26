@@ -10,7 +10,7 @@ import SynthesisPop from "./synthesis";
 import { TDraftData } from "src/types";
 import { Context } from "src/hooks/useDraft";
 import { useMount } from "ahooks";
-import { fetchDefaultconfig } from "src/api/editPage";
+import { fetchDefaultconfig } from "src/api/draft";
 import { useMaterialMapByDraft } from "src/hooks/useMaterialMap";
 
 const headerStyle: React.CSSProperties = {

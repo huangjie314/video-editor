@@ -1,7 +1,8 @@
 import { Empty, Modal } from "antd";
-import React from "react";
+import React, { useState } from "react";
 import styles from "./style.module.less";
-import { useToggle } from "ahooks";
+import { useToggle, useMount } from "ahooks";
+import { fetchAuxiliaryData } from "src/api/video";
 
 type TCustomize = {
   style: React.CSSProperties;
@@ -15,6 +16,13 @@ const Customize: React.FC<TCustomize> = ({
   description = "您还没有数字人哦",
 }) => {
   const [state, { toggle }] = useToggle();
+  const [qrcode, setQrcode] = useState<string>();
+
+  useMount(() => {
+    fetchAuxiliaryData("ai_man_code").then(res => {
+      res && setQrcode(res);
+    });
+  });
 
   return (
     <div style={style}>
@@ -52,7 +60,7 @@ const Customize: React.FC<TCustomize> = ({
             </p>
           </div>
           <div className={styles.qrcode}>
-            <img />
+            <img src={qrcode} />
             <p>扫描二维码添加专属客服</p>
           </div>
           <div className={styles.close__btn} onClick={toggle}>
