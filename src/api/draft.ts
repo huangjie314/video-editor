@@ -55,3 +55,10 @@ export const renameDraft = async (draftId: string, draftName: string) => {
     message.error("重命名失败");
   }
 };
+
+export const fetchDefaultconfig = async () => {
+  const res = await http.post("/vms/user/default/config", {});
+  if (res.status === 200) {
+    return res.result;
+  }
+};

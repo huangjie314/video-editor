@@ -16,7 +16,7 @@ function getLoginQueryString() {
 
 function composeUrl(url: string, needLogin = true): string {
   if (needLogin) {
-    const spliceStr = url.indexOf("?") === -1 ? "?" : "";
+    const spliceStr = url.indexOf("?") === -1 ? "?" : "&";
     return `${url}${spliceStr}${getLoginQueryString()}`;
   }
   return url;
@@ -102,7 +102,6 @@ export default {
   post: (url: string, data: any): Promise<any> => {
     return new Promise(resolve => {
       if (data === undefined) data = {};
-
       instance
         .post(composeUrl(url), data)
         .then(res => {

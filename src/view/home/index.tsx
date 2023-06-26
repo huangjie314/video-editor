@@ -3,9 +3,15 @@ import styles from "./style.module.less";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Modal } from "antd";
+import { fetchAuxiliaryData } from "src/api/video";
+import { useMount } from "ahooks";
 
 const Home: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
+
+  useMount(() => {
+    fetchAuxiliaryData();
+  });
 
   return (
     <>

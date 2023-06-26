@@ -26,3 +26,14 @@ export const fetchSynthesis = async (params: ISynthesis) => {
     message.error(res.message || "合成失败");
   }
 };
+
+export const fetchAuxiliaryData = async (key = "ai_man_video") => {
+  const res = await http.get(
+    `https://www.to8to.com/api/v2/app.php?m=config&a=get&module=common&key=${key}`,
+    {},
+  );
+  console.log(res);
+  if (res.status === 200) {
+    return res.result;
+  }
+};
