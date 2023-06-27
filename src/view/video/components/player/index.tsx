@@ -78,7 +78,6 @@ export default function Player() {
   stage.addChild(previewContain);
   stage.addChild(digitalManContain);
   stage.addChild(trackerContainer.current);
-  trackerContainer.current.visible = true;
   stage.autoClear = false; //可以防止绘制下来的视频闪烁
   window.createjs.Ticker.setFPS(60);
   window.createjs.Ticker.addEventListener("tick", () => {
@@ -100,8 +99,8 @@ export default function Player() {
     if (!previewContain) {
       return;
     }
+    clearPreviewContainer(previewContain, trackerContainer.current);
     if (finishedVideoUrl) {
-      clearPreviewContainer(previewContain, trackerContainer.current);
       setVideoUrl(finishedVideoUrl);
       getVideoInfo(finishedVideoUrl).then(({ height, width }) => {
         const videoBitMap = new window.createjs.Bitmap(videodiv.current);
@@ -114,6 +113,7 @@ export default function Player() {
       return;
     } else {
       setVideoUrl("");
+      renderMaterials();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finishedVideoUrl]);
@@ -130,12 +130,12 @@ export default function Player() {
     }
     addBackgroungdMusicToStage();
     addDigitalManVoiceToStage();
-    // if (!checkReDraw(selectMaterial?.type)) {
-    //   return;
-    // }
-    clearPreviewContainer(previewContain, trackerContainer.current);
+    if (!checkReDraw(selectMaterial?.type)) {
+      return;
+    }
+    // clearPreviewContainer(previewContain, trackerContainer.current);
     await drawPreviewBg(previewContain);
-    drawDigitalMans();
+    await drawDigitalMans();
     drawPreviewText(previewContain);
   };
   useEffect(() => {
@@ -147,15 +147,15 @@ export default function Player() {
 
   useEffect(() => {
     if (selectInstance?.type === EMaterialType.DIGITALMAN) {
+      trackerContainer.current.visible = true;
       selectInstance.value.renderTrack();
+      return;
     }
+    trackerContainer.current.visible = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectInstance]);
 
   const clearPreviewContainer = (container: any, trackerContainer: any) => {
-    if (!container) {
-      return;
-    }
     container.removeAllChildren();
     trackerContainer.removeAllChildren();
     const square = new window.createjs.Shape();
@@ -163,12 +163,15 @@ export default function Player() {
     container.addChild(square);
   };
 
-  // const checkReDraw = (type: EMaterialType | undefined) => {
-  //   if (type === EMaterialType.BACKGROUNDMUSIC || type === EMaterialType.DIGITALMANVOICE) {
-  //     return false;
-  //   }
-  //   return true;
-  // };
+  const checkReDraw = (type: EMaterialType | undefined) => {
+    if (!type) {
+      return true;
+    }
+    if (type === EMaterialType.BACKGROUNDMUSIC || type === EMaterialType.DIGITALMANVOICE) {
+      return false;
+    }
+    return true;
+  };
 
   const drawPreviewBg = async (container: any) => {
     const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
@@ -204,6 +207,7 @@ export default function Player() {
       }
       bgBitMap.scale = scale;
       container.addChild(bgBitMap);
+      return Promise.resolve();
       // bgBitMap.addEventListener('click', ()=>{
       //   dispatch(setSelectInstance())
       // });

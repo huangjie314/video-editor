@@ -56,13 +56,27 @@ class DigitalMan implements IDigitalMan {
     this.dispatch = dispatch;
     this.digitalManRef = digitalManRef;
     this.stage = stage;
-    const { url = "", x = 0, y = 0, scale = 1, anchorId } = digitalMan;
+    const {
+      url = "",
+      x = 0,
+      y = 0,
+      scale = 1,
+      anchorId,
+      digitalHumanId = "yidan",
+      apparelId = "red_suit",
+      colorId = "#c03d35",
+      postureId = "stand",
+    } = digitalMan;
     this.url = url;
     this.x = x;
     this.y = y;
     this.scale = scale;
     this.anchorId = anchorId;
-    console.log("init DigitalMan");
+    this.digitalHumanId = digitalHumanId;
+    this.apparelId = apparelId;
+    this.colorId = colorId;
+    this.postureId = postureId;
+    console.log("digitalMan:", digitalMan);
   }
   async init() {
     const { width, height } = await getImageSize(this.url);
