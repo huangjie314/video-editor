@@ -13,12 +13,15 @@ import {
   IDigitalMan,
   IDigitalManVoice,
   TMateirals,
+  TMaterialInstance,
 } from "src/types/materialType";
 import { IRateType } from "src/types/playerInfo";
 import { getImageSize } from "src/utils/utils";
+import DigitalMan from "./mateiral/digitalMan";
 
 export const synthesisData = (
   materialMap: Map<EMaterialType, TMateirals[]>,
+  instanceMap: Map<EMaterialType, TMaterialInstance[]>,
   { videoName = "" }: any = {},
 ): ISynthesis => {
   // 背景图片
@@ -63,28 +66,9 @@ export const synthesisData = (
 
   // 数字人数据
   let videoSynthesisParam = {} as IVideoSynthesisParams;
-  const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
+  const digitalManMaterial = instanceMap.get(EMaterialType.DIGITALMAN) as DigitalMan[];
   if (digitalManMaterial && digitalManMaterial.length > 0) {
-    const {
-      anchorId = 1,
-      apparelId = "red_suit",
-      colorId = "#c03d35",
-      digitalHumanId = "",
-      x: positionHorizontal = 0,
-      y: positionVertical = 0,
-      postureId = "stand",
-      scale: zoom = 1,
-    } = digitalManMaterial[0];
-    videoSynthesisParam = {
-      anchorId,
-      apparelId,
-      colorId,
-      digitalHumanId,
-      positionHorizontal,
-      positionVertical,
-      postureId,
-      zoom,
-    };
+    videoSynthesisParam = digitalManMaterial[0].sendData() as IVideoSynthesisParams;
   }
 
   // 数字人声音音色
@@ -224,9 +208,9 @@ export const setDigitalManPositionInfo = async (
   const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
   digitalMan = {
     ...digitalMan,
-    x: tempCanvasOffsetLeft,
-    y: 0,
-    scale,
+    offsetX: tempCanvasOffsetLeft,
+    offsetY: 0,
+    originScale: scale,
     height: height,
     width: width,
     isControl: true,

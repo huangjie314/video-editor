@@ -16,8 +16,18 @@ export enum ECanvasOffesetDirection {
 }
 
 export enum ETrackDirection {
+  CENTER,
   TOPLEFT,
   TOPRIGHT,
   BOTTOMLEFT,
   BOTTOMRIGHT,
+}
+
+export interface ITrackerInstance {
+  topLeft: any;
+  topRight: any;
+  center: any;
+  bottomLeft: any;
+  bottomRight: any;
+  frame: any;
 }

@@ -1,3 +1,4 @@
+import DigitalMan from "src/view/video/mateiral/digitalMan";
 import { EDriveMode, ESubtitlesMode } from "./enum";
 
 export enum EMaterialType {
@@ -22,10 +23,21 @@ interface IControlBase {
   rotate?: number;
   isControl?: boolean; // 是否允许拖拽
   id?: number;
+  offsetX?: number;
+  offsetY?: number;
+  originScale?: number;
   // 时间轴
+}
+export interface IPositionAndScale {
+  x?: number;
+  y?: number;
+  scale?: number;
 }
 // 数字人形象图片
 export interface IDigitalMan extends IControlBase {
+  container?: any;
+  trackerContainer?: any;
+  instance?: any;
   url: string;
   anchorId?: number; // 主播表id
   apparelId: string; // 服装id red_suit
@@ -35,6 +47,10 @@ export interface IDigitalMan extends IControlBase {
   // positionVertical?: number; // 形象人垂直位置 固定值 0 0.1 0.2
   postureId: string; //  姿态id stand
   // zoom?: number; // 形象人缩放大小 固定值 1 0.8 0.6
+  render?(): void;
+  renderTrack?(): void;
+  init?(): void;
+  remove?(): void;
 }
 export interface IVideo extends IControlBase {
   url: string;
@@ -83,9 +99,16 @@ export type TMateirals =
   | IVideo
   | IAudio
   | IPicture
-  | IText;
+  | IText
+  | DigitalMan;
 
+export type TMaterialInstance = DigitalMan;
 export interface IMaterialKeyValue {
   type: EMaterialType;
   value: TMateirals;
+}
+
+export interface IMaterialInstance {
+  type: EMaterialType;
+  value: DigitalMan; // 后面追加 背景、装饰
 }

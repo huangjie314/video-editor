@@ -49,7 +49,6 @@ export default function Video() {
     setCurrentTimeStr(frameToTime(currentFrame));
     // 帧换成值
     setSliderValue(frameToSliderValue(currentFrame));
-    console.log("currentFrame change");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentFrame]);
 
@@ -82,12 +81,10 @@ export default function Video() {
 
   useEffect(() => {
     if (finishedVideoUrl) {
-      console.log("finishedVideoUrl change");
       dispatch(setRate(defaultRateType));
       dispatch(setSpeed(defaultSpeedType));
       setdisableRateAndSpeed(true);
       getVideoInfo(finishedVideoUrl).then(({ duration }) => {
-        console.log("loadVideo");
         const tempFrame = Math.floor(duration * 30);
         dispatch(setCurrentFrame(0));
         currentTimeTemp.current = 0;
@@ -112,11 +109,9 @@ export default function Video() {
       }
       const checkFrame = throttle(
         () => {
-          console.log("throttle checkFrame");
           if (currentTimeTemp.current <= totleFrame) {
             dispatch(setCurrentFrame(currentTimeTemp.current));
           } else {
-            console.log("currentTimeTemp.current：", currentTimeTemp);
             clearInterval(timer);
             setTimer(null);
             dispatch(setCurrentFrame(totleFrame));

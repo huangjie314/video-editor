@@ -1,0 +1,114 @@
+.editor-attribute {
+    padding: 50px 34px 0;
+
+    .attribute-label {
+        font-size: 12px;
+        color: #FFFFFF;
+        letter-spacing: 0;
+        font-weight: 400;
+        margin-bottom: 20px;
+    }
+
+    .attribute-form {
+        display: flex;
+        align-items: center;
+
+        .ant-slider {
+            padding: 0;
+            margin: 10px 10px 0 0;
+            width: 100%;
+
+            .ant-slider-rail {
+                background: #4C4E4C;
+            }
+
+            .ant-slider-track {
+                background: #3A8EF0;
+            }
+
+            .ant-slider-handle {
+                width: 10px;
+                height: 10px;
+                top: -2px;
+            }
+        }
+
+        .attribute-form-item-label {
+            flex: none;
+            width: 38px;
+            padding-left: 0;
+            margin-left: 0;
+            font-size: 12px;
+            color: #AEAEAE;
+            font-weight: 400;
+            &.posiiton-label {
+              margin-left: 50px;
+            }
+        }
+
+        .ant-form-item-control-input-content {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ant-form-item {
+            .ant-form-item-required {
+                font-size: 12px;
+                color: #AEAEAE;
+                font-weight: 400;
+
+                &::before {
+                    content: '' !important;
+                }
+            }
+        }
+
+        .ant-form-item-control {
+            margin-left: 5px;
+        }
+
+
+        .ant-input-number-group-wrapper {
+            width: 72px !important;
+            flex-grow: 1;
+            flex-shrink: 0;
+            margin-right: 10px;
+
+            .ant-input-number-handler-wrap {
+                right: -20px;
+            }
+
+            .ant-input-number-handler {
+                background: #464646;
+                border: none;
+            }
+
+            .ant-input-number-wrapper {
+                background: #1A1C1A;
+                border-radius: 4px;
+                border: none;
+
+                .ant-input-number {
+                    background: #1A1C1A;
+                    border: none;
+                }
+
+                input {
+                    font-size: 12px;
+                    color: #AEAEAE;
+                    text-align: center;
+                    font-weight: 400;
+                }
+            }
+
+            .ant-input-number-group-addon {
+                font-size: 12px;
+                color: #4B4B4B;
+                text-align: center;
+                font-weight: 400;
+                border: none;
+                padding-left: 0px;
+            }
+        }
+    }
+}
