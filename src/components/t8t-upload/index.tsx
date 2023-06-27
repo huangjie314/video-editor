@@ -111,7 +111,7 @@ const UploadButton: React.FC<{ loading: boolean }> = props => (
     {props.loading ? (
       <LoadingOutlined style={{ fontSize: "40px" }} />
     ) : (
-      <PlusOutlined style={{ fontSize: "40px" }} />
+      <PlusOutlined style={{ fontSize: "40px", color: "#4c4e4c" }} />
     )}
   </div>
 );

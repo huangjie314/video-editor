@@ -26,7 +26,7 @@ const EidtPane: React.FC = () => {
   };
 
   return (
-    <>
+    <div className={styles.music__edit__pane}>
       <div className={styles.upload__section}>
         <T8tUplod
           className={styles.upload}
@@ -36,7 +36,7 @@ const EidtPane: React.FC = () => {
         />
       </div>
       <MusicList data={rows} />
-    </>
+    </div>
   );
 };
 

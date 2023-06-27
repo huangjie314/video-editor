@@ -110,6 +110,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
       <div className={styles.content__pane__top}>
         <Select
           className={styles.select}
+          popupClassName={styles.select__popup}
           defaultValue={driveList[0].value}
           onChange={onChangeDriveMode}
           options={driveList}
