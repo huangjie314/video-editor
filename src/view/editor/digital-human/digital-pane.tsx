@@ -39,7 +39,7 @@ const DigitalPane: React.FC = () => {
       {rows.length ? (
         <Row gutter={8}>
           {rows.map(item => (
-            <Col className="gutter-row" span={8} key={item.digitalHumanId}>
+            <Col className="gutter-row" span={6} key={item.digitalHumanId}>
               <div
                 className={classNames([
                   styles.digital__items,

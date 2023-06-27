@@ -49,7 +49,7 @@ const MusicList: React.FC<TMusicListProps> = props => {
       <div className={styles.music__list}>
         <Row gutter={16}>
           {props.data.map((item, index) => (
-            <Col className="gutter-row" span={12} key={item.id}>
+            <Col className="gutter-row" span={8} key={item.id}>
               <div className={styles.music__item} onClick={() => onClick(item, index)}>
                 <div
                   className={classNames([
