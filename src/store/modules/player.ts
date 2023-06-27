@@ -66,11 +66,11 @@ const reSetMaterial = (state: any, materialMap: any) => {
       ...digitalMans[0],
       ...state.digitalManPositionAndScale,
     };
-    const materialMapData = new Map<EMaterialType, TMateirals[]>(state.materialMap);
+    const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
     materialMapData.set(EMaterialType.DIGITALMAN, [tempDigitalMan]);
-    state.materialMap = materialMapData;
+    return materialMapData;
   }
-  return state.materialMap;
+  return materialMap;
 };
 
 export const slice = createSlice({

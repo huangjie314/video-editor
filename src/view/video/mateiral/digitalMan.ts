@@ -6,22 +6,22 @@ import { getImageSize } from "src/utils/utils";
 import { IVideoSynthesisParams } from "src/types/api";
 
 class DigitalMan implements IDigitalMan {
-  public x?: number;
-  public y?: number;
-  public width?: number;
-  public height?: number;
-  public scale?: number;
-  public rotate?: number;
-  public isControl?: boolean; // 是否允许拖拽
-  public id?: number;
-  public offsetX?: number;
-  public offsetY?: number;
-  public originScale?: number;
-  public container: any;
-  public trackerContainer: any;
-  public stage: any;
-  public instance?: any;
-  public trackerInstance: ITrackerInstance = {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  scale?: number;
+  rotate?: number;
+  isControl?: boolean; // 是否允许拖拽
+  id?: number;
+  offsetX?: number;
+  offsetY?: number;
+  originScale?: number;
+  container: any;
+  trackerContainer: any;
+  stage: any;
+  instance?: any;
+  trackerInstance: ITrackerInstance = {
     topLeft: null,
     topRight: null,
     center: null,
@@ -29,17 +29,18 @@ class DigitalMan implements IDigitalMan {
     bottomRight: null,
     frame: null,
   };
-  public currentRate: IRateType;
-  public digitalManRef: any;
-  public dispatch: any;
-  public url: string;
-  public anchorId?: number = 0; // 主播表id
-  public apparelId = "red_suit"; // 服装id
-  public colorId = "#c03d35"; // 颜色id
-  public digitalHumanId = "yidan"; // 形象人id
-  public postureId = "stand"; //  姿态id stand: string;
-  public isRenderTracker = false;
-  public bindEventFun: any;
+  currentRate: IRateType;
+  digitalManRef: any;
+  dispatch: any;
+  url: string;
+  anchorId?: number = 0; // 主播表id
+  apparelId = "red_suit"; // 服装id
+  colorId = "#c03d35"; // 颜色id
+  digitalHumanId = "yidan"; // 形象人id
+  postureId = "stand"; //  姿态id stand: string;
+  isRenderTracker = false;
+  bindEventFun: any;
+  isDestroyed = false;
   constructor(
     digitalMan: IDigitalMan,
     dispatch: any,
@@ -80,6 +81,9 @@ class DigitalMan implements IDigitalMan {
     return this.instance;
   }
   render() {
+    if (this.isDestroyed) {
+      return;
+    }
     this.renderMaterial();
     // this.renderTrack()
   }
@@ -131,6 +135,9 @@ class DigitalMan implements IDigitalMan {
     );
   }
   renderTrack() {
+    if (this.isDestroyed) {
+      return;
+    }
     if (this.isRenderTracker) {
       return;
     }
@@ -426,6 +433,7 @@ class DigitalMan implements IDigitalMan {
     };
   }
   destroy() {
+    this.isDestroyed = true;
     this.bindEventFun && this.instance.removeEventListener("click", this.bindEventFun);
     this.container.removeChild(this.instance);
     this.trackerContainer.removeChild(this.trackerInstance.center);
@@ -433,8 +441,6 @@ class DigitalMan implements IDigitalMan {
     this.trackerContainer.removeChild(this.trackerInstance.topRight);
     this.trackerContainer.removeChild(this.trackerInstance.bottomLeft);
     this.trackerContainer.removeChild(this.trackerInstance.bottomRight);
-    this.container = null;
-    this.trackerContainer = null;
   }
 }
 

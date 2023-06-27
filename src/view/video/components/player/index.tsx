@@ -11,7 +11,7 @@ import {
   IText,
   TMaterialInstance,
 } from "src/types/materialType";
-import { dataURLtoFile, debounce, getImageSize, getVideoInfo } from "src/utils/utils";
+import { dataURLtoFile, getImageSize, getVideoInfo } from "src/utils/utils";
 import { ECanvasOffesetDirection } from "src/types/playerInfo";
 import { useHotkeys } from "react-hotkeys-hook";
 import { postObject } from "src/components/t8t-upload/api";
@@ -19,7 +19,7 @@ import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { synthesisData } from "src/view/video/playerDataUtil";
 import { saveDraft } from "src/api/draft";
 import { EDriveMode } from "src/types/enum";
-import { setInstanceMap } from "src/store/modules/player";
+import { setInstanceMap, setSelectInstance } from "src/store/modules/player";
 import DigitalMan from "../../mateiral/digitalMan";
 
 const videoStyle: React.CSSProperties = {
@@ -51,7 +51,6 @@ export default function Player() {
   const digitalMans = useRef<DigitalMan[]>();
   const draftId = useAppSelector((state: RootState) => state.player.draftId);
   const dispatch = useAppDispatch();
-  const isRender = useRef(false);
 
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
   const cutImageByCanvas = async (event: Event) => {
@@ -102,7 +101,7 @@ export default function Player() {
       return;
     }
     if (finishedVideoUrl) {
-      clearPreviewContainer(previewContain, trackerContainer);
+      clearPreviewContainer(previewContain, trackerContainer.current);
       setVideoUrl(finishedVideoUrl);
       getVideoInfo(finishedVideoUrl).then(({ height, width }) => {
         const videoBitMap = new window.createjs.Bitmap(videodiv.current);
@@ -125,8 +124,8 @@ export default function Player() {
     renderMaterials();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentRate, materialMap]);
-  const renderMaterials = debounce(() => {
-    if (!previewContain) {
+  const renderMaterials = async () => {
+    if (!previewContain || materialMap.size === 0) {
       return;
     }
     addBackgroungdMusicToStage();
@@ -134,17 +133,16 @@ export default function Player() {
     // if (!checkReDraw(selectMaterial?.type)) {
     //   return;
     // }
-    removeDigitalMans();
     clearPreviewContainer(previewContain, trackerContainer.current);
-    drawPreviewBg(previewContain);
+    await drawPreviewBg(previewContain);
     drawDigitalMans();
     drawPreviewText(previewContain);
-  }, 500);
+  };
   useEffect(() => {
-    if (!selectMaterial) {
-      // dispatch(setSelectInstance())
+    if (!selectMaterial || selectMaterial.type !== EMaterialType.DIGITALMAN) {
+      dispatch(setSelectInstance());
     }
-    isRender.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectMaterial]);
 
   useEffect(() => {
@@ -230,11 +228,11 @@ export default function Player() {
   };
 
   const drawDigitalMans = async () => {
+    removeDigitalMans();
     const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
     if (!digitalManMaterial || digitalManMaterial.length <= 0) {
       return;
     }
-    console.log("11111111111111111 drawDigitalMan");
     const tempDigitalMan = new DigitalMan(
       digitalManMaterial[0],
       dispatch,
@@ -244,19 +242,21 @@ export default function Player() {
       digitalManRef,
       stage,
     );
-    // if (isRender.current) {
-    //   return
-    // }
-    // isRender.current = true
     tempDigitalMan.init().then(() => {
       tempDigitalMan.render();
-      digitalMans.current = [tempDigitalMan];
-      if (digitalMans.current?.length) {
-        const tempInstanceMap = new Map<EMaterialType, Array<TMaterialInstance>>(instanceMap);
-        tempInstanceMap.set(EMaterialType.DIGITALMAN, digitalMans.current);
-        dispatch(setInstanceMap(tempInstanceMap));
+      if (selectMaterial?.type === EMaterialType.DIGITALMAN) {
+        dispatch(
+          setSelectInstance({
+            type: EMaterialType.DIGITALMAN,
+            value: tempDigitalMan,
+          }),
+        );
       }
     });
+    digitalMans.current = [tempDigitalMan];
+    const tempInstanceMap = new Map<EMaterialType, Array<TMaterialInstance>>(instanceMap);
+    tempInstanceMap.set(EMaterialType.DIGITALMAN, digitalMans.current);
+    dispatch(setInstanceMap(tempInstanceMap));
     // console.log('222222222tempDigitalMan:', tempDigitalMan)
     // // if (selectMaterial?.type === EMaterialType.DIGITALMAN) {
     // //   dispatch(setSelectInstance({ type: EMaterialType.DIGITALMAN, value: tempDigitalMan }))
