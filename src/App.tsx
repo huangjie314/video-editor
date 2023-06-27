@@ -40,7 +40,20 @@ const WithGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const App: React.FC = () => {
   return (
     <Provider store={store}>
-      <ConfigProvider locale={locale}>
+      <ConfigProvider
+        locale={locale}
+        theme={{
+          token: {
+            // colorPrimary: '#00b96b',
+            colorBgContainer: "rgba(0,0,0, 1)",
+            colorTextPlaceholder: "#5e5d5d",
+            controlOutline: "transparnt",
+            borderRadius: 4,
+            borderRadiusLG: 6,
+            colorText: "#979997",
+          },
+        }}
+      >
         <BrowserRouter>
           <WithGuard>
             <Routes />

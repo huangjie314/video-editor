@@ -1,9 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { Input, Select, Checkbox, Button, message } from "antd";
 import styles from "./style.module.less";
 import type { CheckboxChangeEvent } from "antd/es/checkbox";
 import { generateAudio } from "src/api/digital-human";
-import { TextAreaRef } from "antd/es/input/TextArea";
 import { useDigitalManVoice } from "src/hooks/useMaterialMap";
 import { EDriveMode, ESubtitlesMode } from "src/types/enum";
 import T8tUplod from "src/components/t8t-upload";
@@ -33,8 +32,8 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     showSubtitles: false,
     genLoading: false,
     driveMode: EDriveMode.TEXT,
+    textarea: "",
   });
-  const textAreaRef = useRef<TextAreaRef>(null);
   const [, setDigitalManVoice] = useDigitalManVoice();
   const IsOpenEnableSubtitle = useIsOpenEnableSubtitle();
 
@@ -43,9 +42,17 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
       setContentData(prev => ({
         ...prev,
         showSubtitles: newVal.enableSubtitle === ESubtitlesMode.OPENTEXTD,
+        textarea: newVal.drivingInput,
       }));
     }
   });
+
+  const onTextareaChange = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+    setContentData(prev => ({
+      ...prev,
+      textarea: e.target.value,
+    }));
+  };
 
   const onShowSubtitles = (e: CheckboxChangeEvent) => {
     IsOpenEnableSubtitle(e.target.checked);
@@ -66,7 +73,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     if (!tone?.timbreId) {
       return message.info("请先选好一种音色！");
     }
-    const textContent = textAreaRef.current!.resizableTextArea!.textArea.value;
+    const textContent = contentData.textarea;
     if (!textContent) {
       return message.info("请输入一段文本！");
     }
@@ -110,6 +117,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
       <div className={styles.content__pane__top}>
         <Select
           className={styles.select}
+          popupClassName={styles.select__popup}
           defaultValue={driveList[0].value}
           onChange={onChangeDriveMode}
           options={driveList}
@@ -138,13 +146,14 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
       {contentData.driveMode === EDriveMode.TEXT ? (
         <div className={styles.text__drive__box}>
           <TextArea
-            ref={textAreaRef}
             showCount
-            maxLength={5000}
+            maxLength={3000}
             className={styles.textarea}
             style={{ resize: "none" }}
             bordered={false}
             placeholder="输入文本"
+            value={contentData.textarea}
+            onChange={onTextareaChange}
           />
         </div>
       ) : (
