@@ -15,6 +15,7 @@ import { fetchDefaultconfig } from "src/api/draft";
 import { useMaterialMapByDraft } from "src/hooks/useMaterialMap";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
+// import KeepAlive from 'react-activation'
 
 const headerStyle: React.CSSProperties = {
   position: "relative",
@@ -31,7 +32,7 @@ const siderStyle: React.CSSProperties = {
 };
 
 const Component: React.FC = () => {
-  const [tabElement, setTabElement] = useState<React.ReactNode>(null);
+  const [TabElement, setTabElement] = useState<React.ReactNode>(null);
   const [isSynthesisPopShow, setIsSynthesisPopShow] = useState(false);
   const [draftData, setDraftData] = useState<TDraftData | any>({});
   const [, setMaterialMapByDraft] = useMaterialMapByDraft();
@@ -61,6 +62,8 @@ const Component: React.FC = () => {
     setIsSynthesisPopShow(isShow);
   };
 
+  console.log(TabElement);
+
   return (
     <>
       <Layout style={{ height: "100vh", background: "#191919" }}>
@@ -73,7 +76,11 @@ const Component: React.FC = () => {
           </Layout.Sider>
           <Layout.Content className={styles.content__layout}>
             <Context.Provider value={{ draftData, setDraftData }}>
-              <div className={styles.material__area}>{tabElement}</div>
+              <div className={styles.material__area}>
+                {/* <KeepAlive> */}
+                {TabElement}
+                {/* </KeepAlive> */}
+              </div>
             </Context.Provider>
             <div className={styles.preview__area}>
               <Video />
