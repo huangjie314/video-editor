@@ -37,7 +37,15 @@ const PictureGallery: React.FC<TPictureGalleryProps> = props => {
       <div className={styles.picture__gallery}>
         <Row gutter={8}>
           {props.data.map(image => (
-            <Col className="gutter-row" span={8} key={image.id}>
+            <Col
+              className="gutter-row"
+              span={5}
+              key={image.id}
+              style={{
+                maxWidth: "20%",
+                flex: "0 0 20%",
+              }}
+            >
               <div
                 className={classNames([
                   styles.thumb,
