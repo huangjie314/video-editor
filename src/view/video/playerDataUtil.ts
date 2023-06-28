@@ -23,6 +23,7 @@ export const synthesisData = (
   materialMap: Map<EMaterialType, TMateirals[]>,
   instanceMap: Map<EMaterialType, TMaterialInstance[]>,
   { videoName = "" }: any = {},
+  audioDuration = 0,
 ): ISynthesis => {
   // 背景图片
   let pictureResourceList: Array<TPicResource> = [];
@@ -106,6 +107,7 @@ export const synthesisData = (
   }
 
   return {
+    audioDuration,
     drivingInput,
     drivingMode,
     enableSubtitle,

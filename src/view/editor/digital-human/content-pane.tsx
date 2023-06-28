@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Input, Select, Checkbox, Button, message } from "antd";
 import styles from "./style.module.less";
 import type { CheckboxChangeEvent } from "antd/es/checkbox";
-import { generateAudio } from "src/api/digital-human";
+import { generateAudio, fetchAudioResult } from "src/api/digital-human";
 import { useDigitalManVoice } from "src/hooks/useMaterialMap";
 import { EDriveMode, ESubtitlesMode } from "src/types/enum";
 import T8tUplod from "src/components/t8t-upload";
@@ -11,6 +11,7 @@ import { CloudUploadOutlined } from "@ant-design/icons";
 import type { TToneItem } from "src/types/api";
 import { useIsOpenEnableSubtitle } from "src/hooks/useMaterialMap";
 import { useWatchDraftData } from "src/hooks/useDraft";
+import { useRequest } from "ahooks";
 
 const { TextArea } = Input;
 
@@ -37,37 +38,65 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
   const [, setDigitalManVoice] = useDigitalManVoice();
   const IsOpenEnableSubtitle = useIsOpenEnableSubtitle();
 
+  const updateContentData = (state: Partial<typeof contentData>) => {
+    setContentData(prev => ({
+      ...prev,
+      ...state,
+    }));
+  };
+
   useWatchDraftData(newVal => {
     if (newVal) {
-      setContentData(prev => ({
-        ...prev,
+      updateContentData({
         showSubtitles: newVal.enableSubtitle === ESubtitlesMode.OPENTEXTD,
         textarea: newVal.drivingInput,
-      }));
+      });
     }
   });
 
   const onTextareaChange = (e: React.FocusEvent<HTMLTextAreaElement>) => {
-    setContentData(prev => ({
-      ...prev,
+    updateContentData({
       textarea: e.target.value,
-    }));
+    });
   };
 
   const onShowSubtitles = (e: CheckboxChangeEvent) => {
     IsOpenEnableSubtitle(e.target.checked);
-    setContentData(prev => ({
-      ...prev,
+    updateContentData({
       showSubtitles: e.target.checked,
-    }));
+    });
   };
 
   const onChangeDriveMode = (val: EDriveMode) => {
-    setContentData(prev => ({
-      ...prev,
+    updateContentData({
       driveMode: val,
-    }));
+    });
   };
+
+  const { run, cancel } = useRequest(fetchAudioResult, {
+    pollingInterval: 3000,
+    manual: true,
+    onSuccess(data) {
+      if (data?.userMaterialId) {
+        cancel();
+        setDigitalManVoice({
+          drivingMode: contentData.driveMode,
+          drivingInput: contentData.textarea,
+          textAudioUrl: data.audioUrl,
+          timbreId: tone?.timbreId,
+          toneId: tone?.toneId,
+        });
+        updateContentData({
+          genLoading: false,
+        });
+      }
+    },
+    onError() {
+      updateContentData({
+        genLoading: false,
+      });
+    },
+  });
 
   const onGenAudio = () => {
     if (!tone?.timbreId) {
@@ -77,24 +106,11 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     if (!textContent) {
       return message.info("请输入一段文本！");
     }
-    setContentData(prev => ({
-      ...prev,
+    updateContentData({
       genLoading: true,
-    }));
+    });
     generateAudio(textContent, tone.timbreId).then(res => {
-      if (res) {
-        setDigitalManVoice({
-          drivingMode: contentData.driveMode,
-          drivingInput: textContent,
-          textAudioUrl: res.audioUrl,
-          timbreId: tone.timbreId,
-          toneId: tone.toneId,
-        });
-      }
-      setContentData(prev => ({
-        ...prev,
-        genLoading: false,
-      }));
+      res && run(res.userMaterialId);
     });
   };
 

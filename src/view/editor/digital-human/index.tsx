@@ -6,10 +6,6 @@ import TonePane from "./tone-pane";
 import ContentPane from "./content-pane";
 import type { TToneItem } from "src/types/api";
 
-const onChange = (key: string) => {
-  console.log(key);
-};
-
 const DigitalHuman: React.FC = () => {
   const [tone, setTone] = useState<TToneItem>();
 
@@ -18,7 +14,6 @@ const DigitalHuman: React.FC = () => {
       defaultActiveKey="1"
       tabBarGutter={0}
       className={styles.digital_human_tabs}
-      onChange={onChange}
       items={[
         {
           key: "digitalHumanPane",

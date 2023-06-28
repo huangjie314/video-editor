@@ -3,7 +3,7 @@ import styles from "./style.module.less";
 import { useState } from "react";
 import { classNames } from "utils/utils";
 import { EMaterialType, IBackground } from "src/types/materialType";
-import { useDraftData, useWatchDraftData } from "src/hooks/useDraft";
+import { useWatchDraftData } from "src/hooks/useDraft";
 import { useBackground } from "src/hooks/useMaterialMap";
 import { Col, Row } from "antd";
 
@@ -13,12 +13,11 @@ type TPictureGalleryProps = {
 
 const PictureGallery: React.FC<TPictureGalleryProps> = props => {
   const [activeKey, setActiveKey] = useState<number>();
-  const [draftData] = useDraftData();
   const [, setBackground] = useBackground();
 
   useWatchDraftData(newVal => {
     if (newVal && newVal.pictureResourceList) {
-      setActiveKey(draftData.pictureResourceList[0].resourceId);
+      setActiveKey(newVal.pictureResourceList[0].resourceId);
     }
   });
 

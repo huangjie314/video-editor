@@ -7,6 +7,7 @@ import lazyLoad from "src/router/lazyLoad";
 import { Tooltip } from "antd";
 import MyInfoCard from "../my/my-info-card";
 import { fetchUserDetail } from "src/api/user";
+import KeepAlive from "react-activation";
 
 export type TMenuItem = {
   key: string;
@@ -22,21 +23,21 @@ const items: TMenuItem[] = [
     icon: new URL("src/assets/image/icon-digitalman.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-digitalman-active.png", import.meta.url).href,
     label: "数字人编辑",
-    element: lazyLoad(() => import("../digital-human")),
+    element: <KeepAlive id="digitalHuman">{lazyLoad(() => import("../digital-human"))}</KeepAlive>,
   },
   {
     key: "bgEdit",
     icon: new URL("src/assets/image/icon-bg.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-bg-active.png", import.meta.url).href,
     label: "背景编辑",
-    element: lazyLoad(() => import("../bg-edit")),
+    element: <KeepAlive id="bgEdit">{lazyLoad(() => import("../bg-edit"))}</KeepAlive>,
   },
   {
     key: "musicEdit",
     icon: new URL("src/assets/image/icon-music.png", import.meta.url).href,
     activeIcon: new URL("src/assets/image/icon-music-active.png", import.meta.url).href,
     label: "配乐编辑",
-    element: lazyLoad(() => import("../music-edit")),
+    element: <KeepAlive id="musicEdit">{lazyLoad(() => import("../music-edit"))}</KeepAlive>,
   },
   {
     key: "my",

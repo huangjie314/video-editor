@@ -5,6 +5,11 @@ export interface IPageParams {
   size?: number;
 }
 
+export interface IListResult<T> {
+  rows: T[];
+  total: number;
+}
+
 export type TLoginParams = {
   phone: string;
   code: string;
@@ -49,6 +54,7 @@ export interface IBackgroundMusicParam {
 }
 
 export type TSaveDraftParams = {
+  audioDuration?: number;
   draftId?: number;
   drivingInput: string;
   textAudioUrl?: string;

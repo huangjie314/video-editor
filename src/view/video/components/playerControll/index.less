@@ -18,6 +18,10 @@
             width: 10px;
             height: 10px;
             top: -2px;
+
+            &::after {
+                box-shadow: none;
+            }
         }
     }
 
@@ -51,11 +55,29 @@
             min-width: 164px;
             flex: 1 1;
             margin-right: 10px;
-            .ant-select-selection-item{
+
+            .ant-select-selection-item {
                 color: #AEAEAE;
             }
+
             .video-player-select {
                 margin-right: 10px;
+
+                &.select-rate {
+                    .ant-select-selection-item {
+                        &::before {
+                            content: '比例 ';
+                        }
+                    }
+                }
+
+                &.select-speed {
+                    .ant-select-selection-item {
+                        &::before {
+                            content: '速率 ';
+                        }
+                    }
+                }
 
                 .ant-select-selector {
                     display: flex;
@@ -73,6 +95,15 @@
 
                     .ant-select-selection-item {
                         padding-right: 0;
+
+                        &::before {
+                            font-size: 12px;
+                            color: #AEAEAE;
+                            text-align: center;
+                            font-weight: 400;
+                            height: 28px;
+                            border: none;
+                        }
                     }
                 }
 

@@ -20,10 +20,30 @@ export const fetchDubList = async (page: number, size = 50) => {
   }
 };
 
-export const generateAudio = async (textContent: string, timbreId: number) => {
+export const generateAudio = async (
+  textContent: string,
+  timbreId: number,
+): Promise<{
+  userMaterialId: number;
+} | void> => {
   const res = await http.post("/vms/user/synthetic/audio", {
     textContent,
     timbreId,
+  });
+  if (res.status === 200) {
+    return res.result;
+  }
+};
+
+export const fetchAudioResult = async (
+  audioId: number,
+): Promise<{
+  audioDuration?: number;
+  audioUrl?: string;
+  userMaterialId?: number;
+} | void> => {
+  const res = await http.post("/vms/user/synthetic/audio/result", {
+    userMaterialId: audioId,
   });
   if (res.status === 200) {
     return res.result;

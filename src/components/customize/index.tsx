@@ -5,16 +5,19 @@ import { useToggle, useMount } from "ahooks";
 import { fetchAuxiliaryData } from "src/api/video";
 
 type TCustomize = {
-  style: React.CSSProperties;
+  style?: React.CSSProperties;
   image?: string;
   description?: React.ReactNode;
 };
 
-const Customize: React.FC<TCustomize> = ({
-  style,
+export const NoData: React.FC<TCustomize> = ({
   image = new URL("src/assets/image/no-data.png", import.meta.url).href,
-  description = "您还没有数字人哦",
+  description = "暂无数据",
 }) => {
+  return <Empty imageStyle={{ marginTop: "100px" }} image={image} description={description} />;
+};
+
+const Customize: React.FC<TCustomize> = ({ style, image, description = "您还没有数字人哦" }) => {
   const [state, { toggle }] = useToggle();
   const [qrcode, setQrcode] = useState<string>();
 
@@ -26,7 +29,7 @@ const Customize: React.FC<TCustomize> = ({
 
   return (
     <div style={style}>
-      <Empty
+      <NoData
         image={image}
         description={
           <span className={styles.empty__desc}>

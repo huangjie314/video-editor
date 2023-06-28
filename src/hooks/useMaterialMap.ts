@@ -165,7 +165,10 @@ export function useDigitalManVoice(
     useCallback(
       async (dm: IDigitalManVoice) => {
         const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
-        const tempDm = materialMapData.get(EMaterialType.DIGITALMANVOICE);
+        let tempDm = materialMapData.get(EMaterialType.DIGITALMANVOICE);
+        if (tempDm && tempDm.length > 0) {
+          tempDm = tempDm[0];
+        }
         materialMapData.set(EMaterialType.DIGITALMANVOICE, [{ ...tempDm, ...dm }]);
         dispatch(
           setSelectMaterial({
@@ -215,13 +218,20 @@ export function useCheckSynthesis() {
     if (!backgroundMaterial || backgroundMaterial.length <= 0) {
       return "请选择背景图";
     }
-    const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IBackground[];
+    const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
     if (!digitalManMaterial || digitalManMaterial.length <= 0) {
       return "请选择数字人";
     }
-    const digitalManVoiceMaterial = materialMap.get(EMaterialType.DIGITALMANVOICE) as IBackground[];
+    const digitalManVoiceMaterial = materialMap.get(
+      EMaterialType.DIGITALMANVOICE,
+    ) as IDigitalManVoice[];
     if (!digitalManVoiceMaterial || digitalManVoiceMaterial.length <= 0) {
-      return "请确定文本输入不为空或已选择音频文件";
+      return "请确定是否已生成音频或已选择音频文件";
+    }
+    const { drivingMode, textAudioUrl, drivingInput } = digitalManVoiceMaterial[0];
+    const url = drivingMode === EDriveMode.TEXT ? textAudioUrl : drivingInput;
+    if (!url) {
+      return "请确定是否已生成音频或已选择音频文件";
     }
     return "";
   }, [materialMap]);

@@ -54,14 +54,7 @@ const DigitalPane: React.FC = () => {
           ))}
         </Row>
       ) : (
-        <Customize
-          style={{
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        />
+        <Customize />
       )}
     </div>
   );

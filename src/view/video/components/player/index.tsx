@@ -19,7 +19,7 @@ import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { synthesisData } from "src/view/video/playerDataUtil";
 import { saveDraft } from "src/api/draft";
 import { EDriveMode } from "src/types/enum";
-import { setInstanceMap, setSelectInstance } from "src/store/modules/player";
+import { playFinishedVideo, setInstanceMap, setSelectInstance } from "src/store/modules/player";
 import DigitalMan from "../../mateiral/digitalMan";
 
 const videoStyle: React.CSSProperties = {
@@ -49,9 +49,10 @@ export default function Player() {
   const [bgAudioUrl, setBgAudioUrl] = useState("");
   const [digitalAudioUrl, setDigitalAudioUrl] = useState("");
   const digitalMans = useRef<DigitalMan[]>();
+  const videoInstance = useRef();
   const draftId = useAppSelector((state: RootState) => state.player.draftId);
   const dispatch = useAppDispatch();
-
+  const currentRateRef = useRef(currentRate);
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
   const cutImageByCanvas = async (event: Event) => {
     event.stopPropagation();
@@ -73,10 +74,10 @@ export default function Player() {
   const stage: any = new window.createjs.Stage(canvas.current);
   // stage.enableMouseOver();
   const previewContain = new window.createjs.Container();
-  const digitalManContain = new window.createjs.Container();
+  const digitalManContain = useRef(new window.createjs.Container());
   const trackerContainer = useRef(new window.createjs.Container());
   stage.addChild(previewContain);
-  stage.addChild(digitalManContain);
+  stage.addChild(digitalManContain.current);
   stage.addChild(trackerContainer.current);
   stage.autoClear = false; //可以防止绘制下来的视频闪烁
   window.createjs.Ticker.setFPS(60);
@@ -99,8 +100,9 @@ export default function Player() {
     if (!previewContain) {
       return;
     }
-    clearPreviewContainer(previewContain, trackerContainer.current);
     if (finishedVideoUrl) {
+      clearPreviewContainer(previewContain, trackerContainer.current);
+      dispatch(setSelectInstance());
       setVideoUrl(finishedVideoUrl);
       getVideoInfo(finishedVideoUrl).then(({ height, width }) => {
         const videoBitMap = new window.createjs.Bitmap(videodiv.current);
@@ -108,12 +110,17 @@ export default function Player() {
         const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
         videoBitMap.x = tempCanvasOffsetLeft;
         videoBitMap.scale = scale;
-        previewContain.addChild(videoBitMap);
+        digitalManContain.current.addChild(videoBitMap);
+        videoInstance.current = videoBitMap;
       });
-      return;
     } else {
-      setVideoUrl("");
-      renderMaterials();
+      if (videoInstance.current) {
+        setVideoUrl("");
+        digitalManContain.current.removeChild(videoInstance.current);
+        clearPreviewContainer(previewContain, trackerContainer.current);
+        addVoice();
+        addPic();
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finishedVideoUrl]);
@@ -121,26 +128,27 @@ export default function Player() {
   // TODO:这里设计还有点问题，只需要在初始化的时候遍历map，生成一个实例的map，后面添加素材创建实例追加进去就好了
   // 删除也只需要删除画布上的实例
   useEffect(() => {
+    if (materialMap.size === 0 || finishedVideoUrl) {
+      return;
+    }
+    console.log("materialMap renderMaterials:", materialMap);
     renderMaterials();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentRate, materialMap]);
-  const renderMaterials = async () => {
-    if (!previewContain || materialMap.size === 0) {
+  }, [materialMap]);
+
+  useEffect(() => {
+    if (currentRateRef.current.value === currentRate.value) {
       return;
     }
-    addBackgroungdMusicToStage();
-    addDigitalManVoiceToStage();
-    if (!checkReDraw(selectMaterial?.type)) {
-      return;
-    }
-    // clearPreviewContainer(previewContain, trackerContainer.current);
-    await drawPreviewBg(previewContain);
-    await drawDigitalMans();
-    drawPreviewText(previewContain);
-  };
+    currentRateRef.current = { ...currentRate };
+    clearPreviewContainer(previewContain, trackerContainer.current);
+    renderMaterials();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentRate]);
   useEffect(() => {
     if (!selectMaterial || selectMaterial.type !== EMaterialType.DIGITALMAN) {
       dispatch(setSelectInstance());
+      dispatch(playFinishedVideo(""));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectMaterial]);
@@ -162,7 +170,25 @@ export default function Player() {
     square.graphics.beginFill("#000").drawRect(0, 0, currentRate.width, currentRate.height);
     container.addChild(square);
   };
-
+  const addVoice = () => {
+    addBackgroungdMusicToStage();
+    addDigitalManVoiceToStage();
+  };
+  const addPic = async () => {
+    await drawPreviewBg(previewContain);
+    await drawDigitalMans();
+    drawPreviewText(previewContain);
+  };
+  const renderMaterials = async () => {
+    if (!previewContain) {
+      return;
+    }
+    addVoice();
+    if (!checkReDraw(selectMaterial?.type)) {
+      return;
+    }
+    addPic();
+  };
   const checkReDraw = (type: EMaterialType | undefined) => {
     if (!type) {
       return true;

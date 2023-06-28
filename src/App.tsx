@@ -44,10 +44,11 @@ const App: React.FC = () => {
         locale={locale}
         theme={{
           token: {
-            // colorPrimary: '#00b96b',
+            colorPrimary: "#3A8EF0",
             colorBgContainer: "rgba(0,0,0, 1)",
             colorTextPlaceholder: "#5e5d5d",
             controlOutline: "transparnt",
+            colorBorder: "rgba(217, 217, 217, 0.5)",
             borderRadius: 4,
             borderRadiusLG: 6,
             colorText: "#979997",

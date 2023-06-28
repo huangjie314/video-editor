@@ -1,6 +1,6 @@
 import "./index.less";
 import { Button, Form, Input, Modal, Select } from "antd";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { fetchSynthesis } from "src/api/video";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
@@ -8,6 +8,7 @@ import { synthesisData } from "src/view/video/playerDataUtil";
 import { fetchUserDetail } from "src/api/user";
 import { secondToTimeStr } from "src/utils/utils";
 import { frameCount } from "src/config/playerInfo";
+
 const { useForm } = Form;
 
 interface ISynthesisPopProp {
@@ -31,7 +32,7 @@ export default function SynthesisPop({
   const [remainingStr, setRemainingStr] = useState("");
   const [consumeTimeStr, setConsumeTimeStr] = useState("");
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
-  const loading = useRef<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const formInitData = {
     videoName: "",
     format: "mp4",
@@ -59,14 +60,15 @@ export default function SynthesisPop({
   const onFinishFailed = () => {};
 
   const handleExpendTipOk = () => {
-    if (loading.current) {
+    if (loading) {
       return;
     }
+    setLoading(true);
     const fieldValues = form.getFieldsValue();
-    loading.current = true;
-    const sendData = synthesisData(materialMap, instanceMap, fieldValues);
+    const second = totleFrame / frameCount;
+    const sendData = synthesisData(materialMap, instanceMap, fieldValues, second);
     fetchSynthesis(sendData).then(() => {
-      loading.current = false;
+      setLoading(false);
       form.resetFields();
       onShowSynthesisPop(false);
       setIsShowExpendTip(false);
@@ -105,6 +107,7 @@ export default function SynthesisPop({
           </Form.Item>
           <Form.Item name="format" label="格式" rules={[{ required: true, message: "请选择格式" }]}>
             <Select
+              className="select"
               placeholder="请选择格式"
               disabled
               allowClear
@@ -118,6 +121,8 @@ export default function SynthesisPop({
           >
             <Select
               placeholder="请选择分辨率"
+              className="rate-select select"
+              popupClassName="select__popup"
               allowClear
               options={[
                 { value: "720P", label: "720P高清（适合社交娱乐）" },
@@ -144,6 +149,7 @@ export default function SynthesisPop({
         open={isShowExpendTip}
         onOk={handleExpendTipOk}
         onCancel={handleExpendTipHide}
+        confirmLoading={loading}
       >
         <div className="header-expend-content">
           本次合成预计使用数字人{consumeTimeStr}(按每15秒整数计算)

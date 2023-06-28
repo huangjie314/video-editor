@@ -9,13 +9,13 @@ import Video from "../video";
 import SynthesisPop from "./synthesis";
 import Attribute from "./attribute";
 import { TDraftData } from "src/types";
-import { Context } from "src/hooks/useDraft";
+import { DraftContext } from "src/hooks/useDraft";
 import { useMount } from "ahooks";
 import { fetchDefaultconfig } from "src/api/draft";
 import { useMaterialMapByDraft } from "src/hooks/useMaterialMap";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
-// import KeepAlive from 'react-activation'
+import { AliveScope } from "react-activation";
 
 const headerStyle: React.CSSProperties = {
   position: "relative",
@@ -32,12 +32,13 @@ const siderStyle: React.CSSProperties = {
 };
 
 const Component: React.FC = () => {
-  const [TabElement, setTabElement] = useState<React.ReactNode>(null);
+  const [tabElement, setTabElement] = useState<React.ReactNode>(null);
   const [isSynthesisPopShow, setIsSynthesisPopShow] = useState(false);
   const [draftData, setDraftData] = useState<TDraftData | any>({});
   const [, setMaterialMapByDraft] = useMaterialMapByDraft();
   const selectInstance = useAppSelector((state: RootState) => state.player.selectInstance);
   const [isAttributeVidible, setAtrributeVidible] = useState(false);
+
   useMount(() => {
     fetchDefaultconfig().then(res => {
       if (res) {
@@ -58,11 +59,10 @@ const Component: React.FC = () => {
   const onClickSliderItem = (payload: TMenuItem) => {
     setTabElement(payload.element);
   };
+
   const handleSynthesisClick = (isShow: boolean) => {
     setIsSynthesisPopShow(isShow);
   };
-
-  console.log(TabElement);
 
   return (
     <>
@@ -75,13 +75,11 @@ const Component: React.FC = () => {
             <Slider onClickSliderItem={onClickSliderItem} />
           </Layout.Sider>
           <Layout.Content className={styles.content__layout}>
-            <Context.Provider value={{ draftData, setDraftData }}>
+            <DraftContext.Provider value={{ draftData, setDraftData }}>
               <div className={styles.material__area}>
-                {/* <KeepAlive> */}
-                {TabElement}
-                {/* </KeepAlive> */}
+                <AliveScope>{tabElement}</AliveScope>
               </div>
-            </Context.Provider>
+            </DraftContext.Provider>
             <div className={styles.preview__area}>
               <Video />
             </div>

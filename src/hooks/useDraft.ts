@@ -8,10 +8,10 @@ type TDraftContext = {
   setDraftData: Dispatch<SetStateAction<TDraftData>>;
 };
 
-export const Context = createContext<TDraftContext | null>(null);
+export const DraftContext = createContext<TDraftContext | null>(null);
 
 export function useDraftData(): [TDraftContext["draftData"], TDraftContext["setDraftData"]] {
-  const { draftData, setDraftData } = useContext(Context)!;
+  const { draftData, setDraftData } = useContext(DraftContext)!;
 
   return [draftData, setDraftData];
 }

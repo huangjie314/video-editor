@@ -10,7 +10,8 @@
     background-color: #000000;
     background-image: url('/home-bg.png');
     background-repeat: no-repeat;
-    background-size: cover;
+    background-size: 1920px auto;
+    background-position: center top;
   }
   .home__stage {
     max-width: 1200px;
@@ -82,7 +83,7 @@
   .section__bottom {
     position: absolute;
     left: 50%;
-    top: 630px;
+    top: 700px;
     transform: translate(-50%, 0);
     width: 1200px;
     height: 192px;
@@ -93,6 +94,20 @@
     position: absolute;
     top: 180px;
     right: 50px;
+  }
+}
+.video__modal {
+  :global .ant-modal-content {
+    padding: 0;
+    .ant-modal-body {
+      line-height: 0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .ant-modal-close {
+      top: -20px;
+      right: -20px;
+    }
   }
 }
   

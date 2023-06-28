@@ -9,6 +9,7 @@ import { Form, Input } from "antd";
 import { secondToTime } from "utils/utils";
 import { useDraftData } from "src/hooks/useDraft";
 import { useMaterialMapByDraft } from "src/hooks/useMaterialMap";
+import { NoData } from "src/components/customize";
 
 type TToolTipOpt = {
   videoId: number;
@@ -47,6 +48,7 @@ const DraftPane: React.FC = () => {
   const [confirmLoading, setConfirmLoading] = useState(false);
   const [, setDraftData] = useDraftData();
   const [, setMateiralMapDataByDraft] = useMaterialMapByDraft();
+
   useMount(() => {
     fetchList();
   });
@@ -86,72 +88,80 @@ const DraftPane: React.FC = () => {
 
   return (
     <>
-      <List
-        className={styles.draft__pane}
-        itemLayout="horizontal"
-        dataSource={rows}
-        rowKey="videoId"
-        renderItem={item => (
-          <List.Item
-            className={styles.draft__item}
-            onClick={() => {
-              handleClick(item.videoId);
-            }}
-          >
-            <div className={styles.cover}>
-              <img src={item.videoCover} />
-            </div>
-            <List.Item.Meta
-              title={<span className={styles.item__title}>{item.videoName}</span>}
-              description={
-                <>
-                  <p className={styles.item__created}>更新于 {item.updateTimeStr}</p>
-                  <p className={styles.item__info}>
-                    {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
-                  </p>
-                </>
-              }
-            />
-            <Tooltip
-              title={
-                <ToolTipOpt
-                  videoId={item.videoId}
-                  onDelete={fetchList}
-                  onRename={() => {
-                    handleRename(item);
-                  }}
+      {rows.length ? (
+        <>
+          <List
+            className={styles.draft__pane}
+            itemLayout="horizontal"
+            dataSource={rows}
+            rowKey="videoId"
+            renderItem={item => (
+              <List.Item
+                className={styles.draft__item}
+                onClick={() => {
+                  handleClick(item.videoId);
+                }}
+              >
+                <div className={styles.cover}>
+                  <img src={item.videoCover} />
+                </div>
+                <List.Item.Meta
+                  title={<span className={styles.item__title}>{item.videoName}</span>}
+                  description={
+                    <>
+                      <p className={styles.item__created}>更新于 {item.updateTimeStr}</p>
+                      <p className={styles.item__info}>
+                        {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
+                      </p>
+                    </>
+                  }
                 />
-              }
-            >
-              <EllipsisOutlined style={{ color: "#FFFFFF", fontSize: "24px", cursor: "pointer" }} />
-            </Tooltip>
-          </List.Item>
-        )}
-      />
-      <Modal
-        title="重命名"
-        centered
-        destroyOnClose
-        open={open}
-        onOk={handleOk}
-        confirmLoading={confirmLoading}
-        onCancel={handleCancel}
-      >
-        <Form
-          form={form}
-          preserve={false}
-          initialValues={{ draftName: draftItemObj.current.videoName }}
-          autoComplete="off"
-        >
-          <Form.Item
-            label="草稿名"
-            name="draftName"
-            rules={[{ required: true, whitespace: true, message: "草稿名不能为空!" }]}
+                <Tooltip
+                  title={
+                    <ToolTipOpt
+                      videoId={item.videoId}
+                      onDelete={fetchList}
+                      onRename={() => {
+                        handleRename(item);
+                      }}
+                    />
+                  }
+                >
+                  <EllipsisOutlined
+                    style={{ color: "#FFFFFF", fontSize: "24px", cursor: "pointer" }}
+                  />
+                </Tooltip>
+              </List.Item>
+            )}
+          />
+          <Modal
+            title="重命名"
+            centered
+            destroyOnClose
+            open={open}
+            onOk={handleOk}
+            confirmLoading={confirmLoading}
+            onCancel={handleCancel}
           >
-            <Input placeholder="请输入草稿名" />
-          </Form.Item>
-        </Form>
-      </Modal>
+            <Form
+              form={form}
+              preserve={false}
+              initialValues={{ draftName: draftItemObj.current.videoName }}
+              autoComplete="off"
+            >
+              <Form.Item
+                label="草稿名"
+                name="draftName"
+                rules={[{ required: true, whitespace: true, message: "草稿名不能为空!" }]}
+              >
+                <Input placeholder="请输入草稿名" />
+              </Form.Item>
+            </Form>
+          </Modal>
+        </>
+      ) : (
+        <NoData />
+      )}
     </>
   );
 };

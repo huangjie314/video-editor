@@ -6,18 +6,16 @@ import { fetchVideoList } from "src/api/video";
 import { useRequest } from "ahooks";
 import { secondToTime } from "utils/utils";
 import { useVideo } from "src/hooks/useMaterialMap";
+import { NoData } from "src/components/customize";
 
 const RenderCover: React.FC<{ loading: boolean; src: string }> = props => (
   <>{props.loading ? <img src={props.src} /> : <LoadingOutlined style={{ fontSize: "40px" }} />}</>
 );
 
 const WorksPane: React.FC = () => {
-  const { data, mutate } = useRequest<Record<string, any>[], number[]>(fetchVideoList, {
+  const { data } = useRequest(fetchVideoList, {
     defaultParams: [1],
-    pollingInterval: 3000,
-    onSuccess(data: any) {
-      mutate(data ? data.rows : []);
-    },
+    pollingInterval: 5000,
   });
   const [, setVideo] = useVideo();
 
@@ -25,11 +23,11 @@ const WorksPane: React.FC = () => {
     setVideo(videoUrl);
   };
 
-  return (
+  return data?.rows?.length ? (
     <List
       className={styles.works__pane}
       itemLayout="horizontal"
-      dataSource={data}
+      dataSource={data.rows}
       rowKey="videoId"
       renderItem={item => (
         <List.Item
@@ -65,6 +63,8 @@ const WorksPane: React.FC = () => {
         </List.Item>
       )}
     />
+  ) : (
+    <NoData />
   );
 };
 export default WorksPane;

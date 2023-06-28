@@ -7,6 +7,7 @@ import { fetchDubList } from "src/api/digital-human";
 import type { TToneItem } from "src/types/api";
 import Customize from "src/components/customize";
 import { useWatchDraftData } from "src/hooks/useDraft";
+import Audio from "../music-edit/audio";
 
 type TTonePane = {
   onSelectTone?: (p: TToneItem) => void;
@@ -15,10 +16,11 @@ type TTonePane = {
 const TonePane: React.FC<TTonePane> = props => {
   const [activeKey, setActiveKey] = useState<number>();
   const [rows, setRows] = useState<TToneItem[]>([]);
+  const [timbreUrl, setTimbreUrl] = useState<TToneItem["timbreUrl"]>();
 
   useMount(() => {
     fetchDubList(1).then(res => {
-      setRows(res ? res.rows : []);
+      setRows(res?.rows || []);
     });
   });
 
@@ -31,26 +33,27 @@ const TonePane: React.FC<TTonePane> = props => {
 
   const onChooseTone = (item: TToneItem) => {
     setActiveKey(item.timbreId);
+    setTimbreUrl(item.timbreUrl);
     props.onSelectTone && props.onSelectTone(item);
   };
 
   return (
-    <div className={styles.dub__pane}>
+    <div className={styles.tone__pane}>
       {rows.length ? (
         <Row gutter={8}>
           {rows.map(item => (
-            <Col className="gutter-row" span={12} key={item.timbreId}>
+            <Col className="gutter-row" span={8} key={item.timbreId}>
               <div
                 className={classNames([
-                  styles.dub__items,
+                  styles.tone__items,
                   activeKey === item.timbreId ? styles.active : null,
                 ])}
                 onClick={() => onChooseTone(item)}
               >
                 <img src={item.timbreLogoImg} />
                 <div>
-                  <div className={styles.dub__items__nickname}>{item.timbreName}</div>
-                  <span className={styles.dub__items__sex}>{item.timbreDesc}</span>
+                  <div className={styles.tone__items__nickname}>{item.timbreName}</div>
+                  <span className={styles.tone__items__sex}>{item.timbreDesc}</span>
                 </div>
               </div>
             </Col>
@@ -58,16 +61,11 @@ const TonePane: React.FC<TTonePane> = props => {
         </Row>
       ) : (
         <Customize
-          style={{
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
           image={new URL("src/assets/image/no-tone.png", import.meta.url).href}
           description="您还没有音色哦"
         />
       )}
+      {timbreUrl ? <Audio src={timbreUrl} autoPlay style={{ display: "none" }} /> : null}
     </div>
   );
 };

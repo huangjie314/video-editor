@@ -13,15 +13,20 @@
     background: @panel-color;
     margin-right: 4px;
     position: relative;
-    :global .ant-tabs {
-      color: #979997;
-      font-size: 12px;
-      .ant-tabs-content {
+    :global {
+      .ka-wrapper, .ka-content {
         height: 100%;
-        .ant-tabs-tabpane-active {
-          height: 100%;
-        }
       }
+      .ant-tabs {
+        color: #979997;
+        font-size: 12px;
+        .ant-tabs-content {
+          height: 100%;
+          .ant-tabs-tabpane-active {
+            height: 100%;
+          }
+        }
+    } 
     }
   }
   .preview__area {

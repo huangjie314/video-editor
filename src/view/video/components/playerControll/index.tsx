@@ -38,6 +38,8 @@ export default function Video() {
   const currentTimeTemp = useRef(currentFrame);
   const [timer, setTimer] = useState<any>();
   const [disableRateAndSpeed, setdisableRateAndSpeed] = useState<boolean>(false);
+  const voiceUrl = useRef("");
+
   useEffect(() => {
     setEndTimeStr(frameToTime(totleFrame));
     dispatch(setIsPause(true));
@@ -70,11 +72,17 @@ export default function Video() {
       if (!url) {
         return;
       }
-      getAudioDuration(url).then(({ duration }) => {
-        const tempFrame = duration * 30;
-        dispatch(setCurrentFrame(0));
-        dispatch(setTotleFrame(tempFrame));
-      });
+      if (voiceUrl.current === url) {
+        return;
+      }
+      voiceUrl.current = url;
+      getAudioDuration(url)
+        .then(({ duration }) => {
+          const tempFrame = duration * 30;
+          dispatch(setCurrentFrame(0));
+          dispatch(setTotleFrame(tempFrame));
+        })
+        .catch(err => console.error(err));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [materialMap]);
@@ -192,7 +200,7 @@ export default function Video() {
         <div className="video-controller-frame">
           <div className="video-controller-rate">
             <Select
-              className="video-player-select"
+              className="video-player-select select-rate"
               style={{ width: 80 }}
               value={currentRate.value}
               onChange={handleRateChange}
@@ -200,7 +208,7 @@ export default function Video() {
               disabled={disableRateAndSpeed}
             />
             <Select
-              className="video-player-select"
+              className="video-player-select select-speed"
               value={currentSpeed.value}
               style={{ width: 80 }}
               onChange={handleSpeedChange}

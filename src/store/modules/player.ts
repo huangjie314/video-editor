@@ -87,6 +87,8 @@ export const slice = createSlice({
       state.currentFrame = action.payload;
     },
     setRate: (state, action: PayloadAction<IRateType>) => {
+      const materialMapData = new Map<EMaterialType, TMateirals[]>(state.materialMap);
+      state.materialMap = reSetMaterial(state, materialMapData);
       state.rate = action.payload;
     },
     setSpeed: (state, action: PayloadAction<ISpeedType>) => {

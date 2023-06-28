@@ -36,8 +36,9 @@
     justify-content: center;
     margin-bottom: 8px;
     cursor: pointer;
+    border: 1px solid transparent;
     &.active{
-      border: 2px solid rgba(58,142,240,1);
+      border-color: rgba(58,142,240,1);
     }
     img {
       width: 74px;
@@ -54,10 +55,10 @@
     }
   }
 }
-.dub__pane {
+.tone__pane {
   padding: 0 12px;
   height: 100%;
-  .dub__items {
+  .tone__items {
     height: 100px;
     background: #4C4E4C;
     border-radius: 4px;
@@ -65,26 +66,27 @@
     align-items: center;
     margin-bottom: 8px;
     cursor: pointer;
-    border: 2px solid transparent;
+    border: 1px solid transparent;
     &.active{
-      border: 2px solid rgba(58,142,240,1);
+      border-color: rgba(58,142,240,1);
     }
     img {
-      flex: 0 0 60px;
-      height: 60px;
-      object-fit: cover;
+      flex: 0 0 50px;
+      height: 50px;
+      object-fit: scale-down;
       border-radius: 50%;
       margin-right: 20px;
       margin-left: 20px;
+      background-color: #FFFFFF;
     }
-    .dub__items__nickname {
+    .tone__items__nickname {
       font-size: 16px;
       color: #F6F8F6;
       letter-spacing: 0.57px;
       font-weight: 600;
       margin-bottom: 3px;
     }
-    .dub__items__sex {
+    .tone__items__sex {
       font-size: 14px;
       color: #979997;
       letter-spacing: 0.5px;
@@ -106,7 +108,7 @@
           border: none;
         }
         .ant-select-arrow {
-          color: #b4b4b4 !important;
+          color: #b4b4b4;
         }
       }
     }

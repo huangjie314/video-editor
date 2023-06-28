@@ -354,7 +354,9 @@ class DigitalMan implements IDigitalMan {
     let screenOffsetY = 0;
     let mouseDownX = 0;
     let mouseDownY = 0;
+    let originDistance = 0;
     let rate = this.scale || 1;
+    let tempRate = rate;
     const mouseDown = () => {
       const { x = 0, y = 0 } = this;
       screenOffsetX = this.stage.mouseX - shape.graphics.command.x - x;
@@ -362,8 +364,13 @@ class DigitalMan implements IDigitalMan {
       mouseDownX = this.stage.mouseX;
       mouseDownY = this.stage.mouseY;
       rate = this.scale || 1;
+      tempRate = rate;
       document.addEventListener("mousemove", mouseMove);
       document.addEventListener("mouseup", mouseUp);
+      const { width = 100, height = 100, originScale = 1 } = this;
+      originDistance = Math.sqrt(
+        Math.pow((width * originScale) / 2, 2) + Math.pow((height * originScale) / 2, 2),
+      );
     };
 
     const mouseMove = () => {
@@ -373,17 +380,21 @@ class DigitalMan implements IDigitalMan {
         direction === ETrackDirection.BOTTOMLEFT ||
         direction === ETrackDirection.BOTTOMRIGHT
       ) {
-        const { width = 100, height = 100, originScale = 1 } = this;
-        const currentMouseDownX = this.stage.mouseX - mouseDownX;
-        const currentMouseDownY = this.stage.mouseY - mouseDownY;
+        let currentMouseDownX = 0;
+        let currentMouseDownY = 0;
+
+        if (direction === ETrackDirection.TOPLEFT || direction === ETrackDirection.BOTTOMLEFT) {
+          currentMouseDownX = this.stage.mouseX - mouseDownX;
+          currentMouseDownY = this.stage.mouseY - mouseDownY;
+        } else {
+          currentMouseDownX = Math.abs(this.stage.mouseX - mouseDownX);
+          currentMouseDownY = Math.abs(this.stage.mouseY - mouseDownY);
+        }
         const dirGrow = currentMouseDownX > 0 ? 1 : -1;
         const distance = Math.sqrt(
           currentMouseDownX * currentMouseDownX + currentMouseDownY * currentMouseDownY,
         );
-        const originDistance = Math.sqrt(
-          Math.pow(width * originScale, 2) + Math.pow(height * originScale, 2),
-        );
-        rate = rate - (distance / originDistance) * dirGrow;
+        rate = tempRate - (distance / originDistance) * dirGrow;
         if (rate > 1) {
           rate = 1;
         } else if (rate < 0.1) {
@@ -394,13 +405,9 @@ class DigitalMan implements IDigitalMan {
         const { offsetX = 0, offsetY = 0 } = this;
         this.x = this.stage.mouseX - screenOffsetX - offsetX;
         this.y = this.stage.mouseY - screenOffsetY - offsetY;
-        // this.x = this.stage.mouseX
-        // this.y = this.stage.mouseY
       }
       this.scale = rate;
       this.reRender();
-      // shape.x = this.stage.mouseX - screenOffsetX;
-      // shape.y = this.stage.mouseY - screenOffsetY;
     };
     const mouseUp = () => {
       this.x && this.dispatch(setX(this.x));
