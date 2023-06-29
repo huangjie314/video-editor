@@ -45,3 +45,12 @@ export enum EEquity {
   ON = 1,
   OFF = 2,
 }
+
+export enum EVideoStatus {
+  /** 合成中 */
+  PENDING = 0,
+  /** 合成成功 */
+  SUCCESS = 1,
+  /** 合成失败 */
+  FAILURE = 2,
+}

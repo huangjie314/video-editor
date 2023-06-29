@@ -38,3 +38,12 @@ export const fetchAuxiliaryData = async (key = "ai_man_video"): Promise<string |
     return res.data.url;
   }
 };
+
+export const doRetry = async (videoId: number) => {
+  const res = await http.post("/vms/user/synthetic/video/retry", {
+    videoId,
+  });
+  if (res.status === 200) {
+    return true;
+  }
+};

@@ -1,16 +1,71 @@
 import { List, Button } from "antd";
-import { DownloadOutlined, LoadingOutlined } from "@ant-design/icons";
-import React from "react";
+import { DownloadOutlined, LoadingOutlined, ReloadOutlined } from "@ant-design/icons";
+import React, { useState, memo } from "react";
 import styles from "./style.module.less";
-import { fetchVideoList } from "src/api/video";
+import { fetchVideoList, doRetry } from "src/api/video";
 import { useRequest } from "ahooks";
 import { secondToTime } from "utils/utils";
 import { useVideo } from "src/hooks/useMaterialMap";
 import { NoData } from "src/components/customize";
+import { download } from "src/utils/fileOp";
+import { EVideoStatus } from "src/types/enum";
+import { useCallback } from "react";
 
 const RenderCover: React.FC<{ loading: boolean; src: string }> = props => (
   <>{props.loading ? <img src={props.src} /> : <LoadingOutlined style={{ fontSize: "40px" }} />}</>
 );
+
+const WorksButton: React.FC<{
+  onDownload: (p: Record<string, any>) => void;
+  status: EVideoStatus;
+  videoId: number;
+  videoUrl: string;
+  videoName: string;
+}> = ({ onDownload, status, videoId, videoUrl, videoName }) => {
+  const [retryLoading, setRetryLoading] = useState(false);
+
+  const handleClickBtn = () => {
+    if (status === EVideoStatus.FAILURE) {
+      // retry
+      setRetryLoading(true);
+      doRetry(videoId).then(() => {
+        retryLoading && setRetryLoading(false);
+      });
+      setTimeout(() => {
+        setRetryLoading(false);
+      }, 2000);
+    } else if (status === EVideoStatus.SUCCESS) {
+      // download
+      onDownload({
+        videoName,
+        videoUrl,
+        videoId,
+      });
+    }
+  };
+
+  return (
+    <Button
+      className={styles.download__btn}
+      disabled={status === EVideoStatus.PENDING}
+      type="primary"
+      shape="round"
+      danger={status === EVideoStatus.FAILURE}
+      icon={
+        status === EVideoStatus.FAILURE ? (
+          <ReloadOutlined spin={retryLoading} />
+        ) : (
+          <DownloadOutlined />
+        )
+      }
+      onClick={handleClickBtn}
+    >
+      {status === EVideoStatus.FAILURE ? "重试" : "下载"}
+    </Button>
+  );
+};
+
+const MemoizedWorksButton = memo(WorksButton);
 
 const WorksPane: React.FC = () => {
   const { data } = useRequest(fetchVideoList, {
@@ -19,9 +74,13 @@ const WorksPane: React.FC = () => {
   });
   const [, setVideo] = useVideo();
 
-  const onVideoItem = (videoUrl: string) => {
+  const handleClickItem = (videoUrl: string) => {
     setVideo(videoUrl);
   };
+
+  const handleDownload = useCallback(({ videoName, videoUrl, videoId }: Record<string, any>) => {
+    download(videoUrl, `${videoName}@${videoId}`);
+  }, []);
 
   return data?.rows?.length ? (
     <List
@@ -30,36 +89,34 @@ const WorksPane: React.FC = () => {
       dataSource={data.rows}
       rowKey="videoId"
       renderItem={item => (
-        <List.Item
-          className={styles.works__item}
-          onClick={() => {
-            onVideoItem(item.videoUrl);
-          }}
-        >
-          <div className={styles.cover}>
-            <RenderCover loading={!!item.videoStatus} src={item.videoCover} />
-          </div>
-          <List.Item.Meta
-            title={<span className={styles.item__title}>{item.videoName}</span>}
-            description={
-              <>
-                <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
-                <p className={styles.item__info}>
-                  {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
-                </p>
-              </>
-            }
-          />
-          <Button
-            disabled={!item.videoStatus}
-            className={styles.download__btn}
-            type="primary"
-            shape="round"
-            icon={<DownloadOutlined />}
-            href={item.videoUrl}
+        <List.Item className={styles.works__item}>
+          <div
+            onClick={() => {
+              handleClickItem(item.videoUrl);
+            }}
           >
-            下载
-          </Button>
+            <div className={styles.cover}>
+              <RenderCover loading={!!item.videoStatus} src={item.videoCover} />
+            </div>
+            <List.Item.Meta
+              title={<span className={styles.item__title}>{item.videoName}</span>}
+              description={
+                <>
+                  <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
+                  <p className={styles.item__info}>
+                    {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
+                  </p>
+                </>
+              }
+            />
+          </div>
+          <MemoizedWorksButton
+            onDownload={handleDownload}
+            status={item.videoStatus}
+            videoId={item.videoId}
+            videoUrl={item.videoUrl}
+            videoName={item.videoName}
+          />
         </List.Item>
       )}
     />

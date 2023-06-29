@@ -30,12 +30,17 @@
   .works__item, .draft__item {
     height: 120px;
     background: #4C4E4C;
+    border: none;
     border-radius: 4px;
     margin-bottom: 8px;
     padding: 20px;
-    display: flex;
     position: relative;
     cursor: pointer;
+    > div {
+      display: flex;
+      height: 100%;
+      width: 100%;
+    }
     .cover {
       display: flex;
       justify-content: center;
@@ -74,10 +79,14 @@
       font-weight: 400;
     }
     .download__btn {
+      width: 96px;
+      height: 40px;
       position: absolute;
-      right: 10px;
-      bottom: 10px;
-      &:global(.ant-btn-disabled) {
+      right: 20px;
+      top: 50%;
+      transform: translate(0, -50%);
+      box-shadow: none;
+      &:global(:disabled) {
         color: #d9d9d9;
       }
     }
@@ -99,7 +108,6 @@
     cursor: pointer;
   }
 }
-
 .myinfo__card {
   width: 320px;
   background: #FFFFFF;
@@ -109,7 +117,6 @@
   .card__top {
     display: flex;
     align-items: center;
-    background: red;
     padding: 20px;
     background: linear-gradient(#fff8ea, #FFFFFF);
     .phone {
@@ -224,6 +231,15 @@
       color: #FD6343;
       font-weight: 600;
       cursor: pointer;
+    }
+  }
+}
+.rename__modal {
+  :global .ant-modal-content {
+    background-color: #282828;
+    .ant-modal-header {
+      background-color: transparent;
+      margin-bottom: 25px;
     }
   }
 }

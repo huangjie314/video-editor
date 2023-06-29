@@ -1,3 +1,4 @@
+import Background from "src/view/video/mateiral/background";
 import DigitalMan from "src/view/video/mateiral/digitalMan";
 import { EDriveMode, ESubtitlesMode } from "./enum";
 
@@ -102,7 +103,7 @@ export type TMateirals =
   | IText
   | DigitalMan;
 
-export type TMaterialInstance = DigitalMan;
+export type TMaterialInstance = DigitalMan | Background;
 export interface IMaterialKeyValue {
   type: EMaterialType;
   value: TMateirals;
@@ -111,4 +112,11 @@ export interface IMaterialKeyValue {
 export interface IMaterialInstance {
   type: EMaterialType;
   value: DigitalMan; // 后面追加 背景、装饰
+}
+
+export interface IDraftInfo{
+  draftId: number,
+  draftName: string,
+  draftCover: string,
+  loading?: boolean,
 }

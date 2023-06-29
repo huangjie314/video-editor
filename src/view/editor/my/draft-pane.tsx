@@ -135,9 +135,10 @@ const DraftPane: React.FC = () => {
             )}
           />
           <Modal
+            className={styles.rename__modal}
             title="重命名"
-            centered
             destroyOnClose
+            closable={false}
             open={open}
             onOk={handleOk}
             confirmLoading={confirmLoading}
@@ -154,7 +155,7 @@ const DraftPane: React.FC = () => {
                 name="draftName"
                 rules={[{ required: true, whitespace: true, message: "草稿名不能为空!" }]}
               >
-                <Input placeholder="请输入草稿名" />
+                <Input placeholder="请输入草稿名" style={{ boxShadow: "none" }} />
               </Form.Item>
             </Form>
           </Modal>

@@ -5,7 +5,7 @@ import { ETrackDirection, IRateType, ITrackerInstance } from "src/types/playerIn
 import { getImageSize } from "src/utils/utils";
 import { IVideoSynthesisParams } from "src/types/api";
 
-class DigitalMan implements IDigitalMan {
+class DigitalMan {
   x?: number;
   y?: number;
   width?: number;
@@ -76,7 +76,6 @@ class DigitalMan implements IDigitalMan {
     this.apparelId = apparelId;
     this.colorId = colorId;
     this.postureId = postureId;
-    console.log("digitalMan:", digitalMan);
   }
   async init() {
     const { width, height } = await getImageSize(this.url);

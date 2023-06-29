@@ -21,7 +21,13 @@ export function useWatchDraftData(
 ) {
   const [draftData] = useDraftData();
 
-  useWatch(draftData, (newVal, oldVal) => {
-    handler(newVal, oldVal);
-  });
+  useWatch(
+    draftData,
+    (newVal, oldVal) => {
+      handler(newVal, oldVal);
+    },
+    {
+      immediate: true,
+    },
+  );
 }

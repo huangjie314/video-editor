@@ -6,6 +6,7 @@ import {
   EMaterialType,
   IBackground,
   IDigitalMan,
+  IDraftInfo,
   IMaterialInstance,
   IMaterialKeyValue,
   IPositionAndScale,
@@ -18,7 +19,7 @@ enableMapSet();
 
 // Define a type for the slice state
 interface PlayerState {
-  draftId: number;
+  draftInfo: IDraftInfo;
   isEdit: boolean;
   currentFrame: number;
   totleFrame: number;
@@ -35,7 +36,12 @@ interface PlayerState {
 
 // Define the initial state using that type
 const initialState: PlayerState = {
-  draftId: 0,
+  draftInfo: {
+    draftId: 0,
+    draftName: '未命名草稿',
+    loading: false,
+    draftCover: ''
+  },
   isEdit: true,
   currentFrame: 0,
   totleFrame: 90,
@@ -77,8 +83,8 @@ export const slice = createSlice({
   name: "player",
   initialState,
   reducers: {
-    setDraftId: (state, action: PayloadAction<number>) => {
-      state.draftId = action.payload;
+    setDraftInfo: (state, action: PayloadAction<IDraftInfo>) => {
+      state.draftInfo = action.payload;
     },
     setIsEdit: (state, action: PayloadAction<boolean>) => {
       state.isEdit = action.payload;
@@ -141,7 +147,7 @@ export const slice = createSlice({
 });
 
 export const {
-  setDraftId,
+  setDraftInfo,
   setIsEdit,
   setCurrentFrame,
   setRate,

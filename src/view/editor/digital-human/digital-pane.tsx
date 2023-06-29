@@ -21,7 +21,6 @@ const DigitalPane: React.FC = () => {
 
   useWatchDraftData(newVal => {
     if (newVal && newVal.videoSynthesisParam) {
-      console.log(newVal);
       setActiveKey(newVal.videoSynthesisParam.digitalHumanId);
     }
   });

@@ -3,11 +3,11 @@ import { RootState } from "src/store";
 import {
   playFinishedVideo,
   recoverEditer,
-  setDraftId,
   setDigitalMan,
   setBackground,
   setMaterialMap,
   setSelectMaterial,
+  setDraftInfo,
 } from "src/store/modules/player";
 import {
   EMaterialType,
@@ -36,7 +36,11 @@ export function useMaterialMapByDraft(): [
     async (draft: any) => {
       const tempMaterialMap = analyzeData(draft);
       dispatch(setSelectMaterial());
-      dispatch(setDraftId(draft.draftId));
+      dispatch(setDraftInfo({
+        draftId: draft.draftId,
+        draftName: draft.videoName,
+        draftCover: draft.videoCover,
+      }));
       dispatch(setMaterialMap(tempMaterialMap));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

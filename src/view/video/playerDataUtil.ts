@@ -17,6 +17,7 @@ import {
 } from "src/types/materialType";
 import { IRateType } from "src/types/playerInfo";
 import { getImageSize } from "src/utils/utils";
+import Background from "./mateiral/background";
 import DigitalMan from "./mateiral/digitalMan";
 
 export const synthesisData = (
@@ -27,29 +28,11 @@ export const synthesisData = (
 ): ISynthesis => {
   // 背景图片
   let pictureResourceList: Array<TPicResource> = [];
-  const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
-  console.log("manage backgroundMaterial:", backgroundMaterial);
-  if (backgroundMaterial && backgroundMaterial.length > 0) {
-    const {
-      id: resourceId = 0,
-      url: resourceUrl = "https://pic.to8to.com/te/shortlink/0b58972a073a4be088f5583d32dbc5d2.jpg",
-      x = 0,
-      y = 0,
-      scale = 1,
-    } = backgroundMaterial[0];
+  const backgroundMaterial = instanceMap.get(EMaterialType.BACKGROUND) as Background[];
+  console.log("sendData backgroundMaterial:", backgroundMaterial);
 
-    pictureResourceList = [
-      {
-        resourceId,
-        resourceUrl,
-        type: "BACKGROUND",
-        resourceMetadata: {
-          positionX: x.toString(),
-          positionY: y.toString(),
-          scaling: scale.toString(),
-        },
-      },
-    ];
+  if (backgroundMaterial && backgroundMaterial.length > 0) {
+    pictureResourceList = [backgroundMaterial[0].sendData() as TPicResource];
   }
 
   // 背景音乐
@@ -83,7 +66,6 @@ export const synthesisData = (
     EMaterialType.DIGITALMANVOICE,
   ) as IDigitalManVoice[];
   if (digitalManVoiceMaterial && digitalManVoiceMaterial.length > 0) {
-    console.log("digitalManVoiceMaterial[0]:", digitalManVoiceMaterial[0]);
     const {
       styleId = "1",
       styleType = "1",
