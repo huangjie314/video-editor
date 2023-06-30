@@ -1,24 +1,46 @@
-import React from "react";
+import React, { forwardRef, useImperativeHandle, useState } from "react";
 import styles from "./style.module.less";
-import { useState } from "react";
 import { classNames } from "utils/utils";
 import { EMaterialType, IBackground } from "src/types/materialType";
 import { useWatchDraftData } from "src/hooks/useDraft";
 import { useBackground } from "src/hooks/useMaterialMap";
-import { Col, Row } from "antd";
+import { Col, Row, Divider } from "antd";
+import InfiniteScroll from "react-infinite-scroll-component";
+import type { EPicRule } from "src/types/enum";
+import { EContentType } from "src/types/enum";
+import useMaterialList from "src/hooks/useMaterialList";
 
 type TPictureGalleryProps = {
-  data: Array<any>;
+  picRule: EPicRule;
 };
 
-const PictureGallery: React.FC<TPictureGalleryProps> = props => {
+export type TRef = {
+  refetch: () => void;
+};
+
+const PictureGallery: React.ForwardRefRenderFunction<TRef, TPictureGalleryProps> = (
+  { picRule },
+  ref,
+) => {
   const [activeKey, setActiveKey] = useState<number>();
   const [, setBackground] = useBackground();
+
+  const { rows, total, refetch, next } = useMaterialList<Record<string, any>>({
+    page: 1,
+    contentType: EContentType.IMAGE,
+    pictureRule: picRule,
+  });
 
   useWatchDraftData(newVal => {
     if (newVal && newVal.pictureResourceList) {
       setActiveKey(newVal.pictureResourceList[0].resourceId);
     }
+  });
+
+  useImperativeHandle(ref, () => {
+    return {
+      refetch,
+    };
   });
 
   const onChooseImg = (image: any) => {
@@ -33,32 +55,42 @@ const PictureGallery: React.FC<TPictureGalleryProps> = props => {
 
   return (
     <>
-      <div className={styles.picture__gallery}>
-        <Row gutter={8}>
-          {props.data.map(image => (
-            <Col
-              className="gutter-row"
-              span={5}
-              key={image.id}
-              style={{
-                maxWidth: "20%",
-                flex: "0 0 20%",
-              }}
-            >
-              <div
-                className={classNames([
-                  styles.thumb,
-                  activeKey === image.id ? styles.active : null,
-                ])}
+      <div className={styles.picture__gallery} id={"pictureGallery" + picRule}>
+        <InfiniteScroll
+          dataLength={rows.length}
+          next={next}
+          hasMore={rows.length < total}
+          loader={null}
+          endMessage={<Divider plain>no more</Divider>}
+          scrollableTarget={"pictureGallery" + picRule}
+          style={{ overflowX: "hidden" }}
+        >
+          <Row gutter={8}>
+            {rows.map(image => (
+              <Col
+                className="gutter-row"
+                span={5}
+                key={image.id}
+                style={{
+                  maxWidth: "20%",
+                  flex: "0 0 20%",
+                }}
               >
-                <img src={image.contentUrl} onClick={() => onChooseImg(image)} />
-              </div>
-            </Col>
-          ))}
-        </Row>
+                <div
+                  className={classNames([
+                    styles.thumb,
+                    activeKey === image.id ? styles.active : null,
+                  ])}
+                >
+                  <img loading="lazy" src={image.contentUrl} onClick={() => onChooseImg(image)} />
+                </div>
+              </Col>
+            ))}
+          </Row>
+        </InfiniteScroll>
       </div>
     </>
   );
 };
 
-export default PictureGallery;
+export default forwardRef(PictureGallery);

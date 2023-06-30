@@ -6,21 +6,12 @@ import styles from "./style.module.less";
 import { uploadMaterial } from "src/api/material";
 import type { UploadResponse } from "src/components/t8t-upload/api";
 import { EContentType, EPicRule } from "src/types/enum";
-import useMaterialList from "src/hooks/useMaterialList";
+import type { TRef } from "./picture-gallery";
 
 const EditPane: React.FC = () => {
   const picRule = useRef<EPicRule>(EPicRule.Horizontal);
-  const { rows: horizontalRows, refetch: refetch0 } = useMaterialList({
-    page: 1,
-    contentType: EContentType.IMAGE,
-    pictureRule: EPicRule.Horizontal,
-  });
-
-  const { rows: verticalRows, refetch: refetch1 } = useMaterialList({
-    page: 1,
-    contentType: EContentType.IMAGE,
-    pictureRule: EPicRule.Vertical,
-  });
+  const horizontalRef = useRef<TRef>();
+  const verticalRef = useRef<TRef>();
 
   const onChange = (key: string) => {
     picRule.current = key as EPicRule;
@@ -31,8 +22,8 @@ const EditPane: React.FC = () => {
       contentUrl: result.url,
       contentType: EContentType.IMAGE,
       pictureRule: picRule.current,
-    }).then(res => {
-      res && (picRule.current === EPicRule.Horizontal ? refetch0() : refetch1());
+    }).then(() => {
+      (picRule.current === EPicRule.Horizontal ? horizontalRef : verticalRef).current?.refetch();
     });
   };
 
@@ -54,12 +45,12 @@ const EditPane: React.FC = () => {
           {
             key: EPicRule.Horizontal,
             label: `横屏`,
-            children: <PictureGallery data={horizontalRows} />,
+            children: <PictureGallery picRule={EPicRule.Horizontal} ref={horizontalRef} />,
           },
           {
             key: EPicRule.Vertical,
             label: `竖屏`,
-            children: <PictureGallery data={verticalRows} />,
+            children: <PictureGallery picRule={EPicRule.Vertical} ref={verticalRef} />,
           },
         ]}
       />

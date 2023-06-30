@@ -36,11 +36,13 @@ export function useMaterialMapByDraft(): [
     async (draft: any) => {
       const tempMaterialMap = analyzeData(draft);
       dispatch(setSelectMaterial());
-      dispatch(setDraftInfo({
-        draftId: draft.draftId,
-        draftName: draft.videoName,
-        draftCover: draft.videoCover,
-      }));
+      dispatch(
+        setDraftInfo({
+          draftId: draft.draftId,
+          draftName: draft.videoName,
+          draftCover: draft.videoCover,
+        }),
+      );
       dispatch(setMaterialMap(tempMaterialMap));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,7 +83,7 @@ export function useBackground(): [IBackground | undefined, (bg: IBackground) => 
   return [background, setBackgroundHook];
 }
 
-export function useBackgroundMusic() {
+export function useBackgroundMusic(): [IBackgroundMusic | void, (p: IBackgroundMusic) => void] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dispatch = useAppDispatch();
   const [mM, setMM] = useState<Map<EMaterialType, TMateirals[]>>();

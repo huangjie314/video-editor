@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Tabs } from "antd";
 import T8tUplod from "src/components/t8t-upload";
 import styles from "./style.module.less";
@@ -6,22 +6,19 @@ import MusicList from "./music-list";
 import { uploadMaterial } from "src/api/material";
 import type { UploadResponse } from "src/components/t8t-upload/api";
 import { EContentType } from "src/types/enum";
-import useMaterialList from "src/hooks/useMaterialList";
 import { BIZ_ID_TYPE } from "@to8to/oss-uploader";
+import { TRef } from "./music-list";
 
 const EidtPane: React.FC = () => {
-  const { rows, refetch } = useMaterialList({
-    page: 1,
-    contentType: EContentType.MUSIC,
-  });
+  const musicListRef = useRef<TRef>();
 
   const onUploadSuccess = (result: UploadResponse["result"], filename: string) => {
     uploadMaterial({
       contentName: filename,
       contentUrl: result.url,
       contentType: EContentType.MUSIC,
-    }).then(res => {
-      res && refetch();
+    }).then(() => {
+      musicListRef.current?.refetch();
     });
   };
 
@@ -35,7 +32,7 @@ const EidtPane: React.FC = () => {
           bizId={BIZ_ID_TYPE.VIDEO}
         />
       </div>
-      <MusicList data={rows} />
+      <MusicList ref={musicListRef} />
     </div>
   );
 };

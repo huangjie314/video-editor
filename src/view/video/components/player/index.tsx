@@ -95,7 +95,7 @@ export default function Player() {
       clearPreviewContainer(previewContain);
       dispatch(setSelectInstance());
       setVideoUrl(finishedVideoUrl);
-      drawVideo(finishedVideoUrl)
+      drawVideo(finishedVideoUrl);
     } else {
       if (videoInstance.current) {
         setVideoUrl("");
@@ -113,7 +113,7 @@ export default function Player() {
     if (materialMap.size === 0 || finishedVideoUrl) {
       return;
     }
-    previewContain.removeChild(maskInstance.current)
+    previewContain.removeChild(maskInstance.current);
     renderMaterials();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [materialMap]);
@@ -146,13 +146,13 @@ export default function Player() {
   }, [selectInstance]);
 
   const clearPreviewContainer = (container: any) => {
-    container.removeChild(maskInstance.current)
+    container.removeChild(maskInstance.current);
     removeBgs();
     removeDigitalMans();
     const square = new window.createjs.Shape();
     square.graphics.beginFill("#000").drawRect(0, 0, currentRate.width, currentRate.height);
     container.addChild(square);
-    maskInstance.current = square
+    maskInstance.current = square;
   };
   const addVoice = () => {
     addBackgroungdMusicToStage();
@@ -252,23 +252,18 @@ export default function Player() {
     digitalMans.current = [tempDigitalMan];
   };
 
-  const removeVideo = ()=>{
-    videoInstance.current && videoInstance.current.destroy()
-  }
+  const removeVideo = () => {
+    videoInstance.current && videoInstance.current.destroy();
+  };
 
-  const drawVideo = (url: string)=>{
+  const drawVideo = (url: string) => {
     removeVideo();
-    const video = new VideoMaterial(
-      url,
-      videoContain.current,
-      videodiv,
-      currentRate,
-    );
+    const video = new VideoMaterial(url, videoContain.current, videodiv, currentRate);
     video.init().then(() => {
       video.render();
     });
-    videoInstance.current = video
-  }
+    videoInstance.current = video;
+  };
 
   const setDispatchInstanceMap = () => {
     if (digitalMans.current && bgs.current) {
@@ -326,6 +321,7 @@ export default function Player() {
       }
       if (videoUrl) {
         videodiv.current.currentTime = tempCurrentFrame / 30;
+        videodiv.current.muted = false;
         videodiv.current.play(); // 播放
       } else {
         if (bgAudioUrl) {
@@ -339,6 +335,7 @@ export default function Player() {
       }
     } else {
       if (videoUrl) {
+        videodiv.current.muted = true;
         videodiv.current.pause();
       } else {
         bgAudioUrl && backgroundAudio.current.pause();

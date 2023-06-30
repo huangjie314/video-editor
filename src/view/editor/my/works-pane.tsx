@@ -11,8 +11,18 @@ import { download } from "src/utils/fileOp";
 import { EVideoStatus } from "src/types/enum";
 import { useCallback } from "react";
 
-const RenderCover: React.FC<{ loading: boolean; src: string }> = props => (
-  <>{props.loading ? <img src={props.src} /> : <LoadingOutlined style={{ fontSize: "40px" }} />}</>
+const RenderCover: React.FC<{ loading: boolean; src: string }> = ({ src, loading }) => (
+  <>
+    {loading ? (
+      src ? (
+        <img src={src} />
+      ) : (
+        <div className={styles.img__error}></div>
+      )
+    ) : (
+      <LoadingOutlined style={{ fontSize: "40px" }} />
+    )}
+  </>
 );
 
 const WorksButton: React.FC<{

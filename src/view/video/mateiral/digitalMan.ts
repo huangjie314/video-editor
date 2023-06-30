@@ -381,15 +381,16 @@ class DigitalMan {
       ) {
         let currentMouseDownX = 0;
         let currentMouseDownY = 0;
-
+        let dirGrow;
         if (direction === ETrackDirection.TOPLEFT || direction === ETrackDirection.BOTTOMLEFT) {
           currentMouseDownX = this.stage.mouseX - mouseDownX;
           currentMouseDownY = this.stage.mouseY - mouseDownY;
+          dirGrow = currentMouseDownX > 0 ? 1 : -1;
         } else {
-          currentMouseDownX = Math.abs(this.stage.mouseX - mouseDownX);
+          currentMouseDownX = this.stage.mouseX - mouseDownX;
           currentMouseDownY = Math.abs(this.stage.mouseY - mouseDownY);
+          dirGrow = currentMouseDownX > 0 ? -1 : 1;
         }
-        const dirGrow = currentMouseDownX > 0 ? 1 : -1;
         const distance = Math.sqrt(
           currentMouseDownX * currentMouseDownX + currentMouseDownY * currentMouseDownY,
         );
