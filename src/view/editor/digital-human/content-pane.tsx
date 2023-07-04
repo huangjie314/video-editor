@@ -21,7 +21,7 @@ const driveList = [
 ];
 
 type TContentPane = {
-  tone?: TToneItem;
+  tone?: Partial<TToneItem>;
 };
 
 const ContentPane: React.FC<TContentPane> = ({ tone }) => {

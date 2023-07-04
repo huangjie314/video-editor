@@ -1,3 +1,4 @@
+import { RATETYPE } from "src/config/playerInfo";
 import {
   IBackgroundMusicParam,
   ISynthesis,
@@ -23,6 +24,7 @@ import DigitalMan from "./mateiral/digitalMan";
 export const synthesisData = (
   materialMap: Map<EMaterialType, TMateirals[]>,
   instanceMap: Map<EMaterialType, TMaterialInstance[]>,
+  rate: IRateType = RATETYPE[0],
   { videoName = "" }: any = {},
   audioDuration = 0,
 ): ISynthesis => {
@@ -93,6 +95,7 @@ export const synthesisData = (
     drivingInput,
     drivingMode,
     enableSubtitle,
+    videoSpecification: rate.value,
     textAudioUrl,
     pictureResourceList,
     speechSynthesisParam,

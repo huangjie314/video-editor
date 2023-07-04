@@ -1,12 +1,12 @@
 import { List, Button } from "antd";
-import { DownloadOutlined, LoadingOutlined, ReloadOutlined } from "@ant-design/icons";
+import { DownloadOutlined, ReloadOutlined, Loading3QuartersOutlined } from "@ant-design/icons";
 import React, { useState, memo } from "react";
 import styles from "./style.module.less";
 import { fetchVideoList, doRetry } from "src/api/video";
 import { useRequest } from "ahooks";
 import { secondToTime } from "utils/utils";
 import { useVideo } from "src/hooks/useMaterialMap";
-import { NoData } from "src/components/customize";
+import { Loading, NoData } from "src/components/customize";
 import { download } from "src/utils/fileOp";
 import { EVideoStatus } from "src/types/enum";
 import { useCallback } from "react";
@@ -15,12 +15,12 @@ const RenderCover: React.FC<{ loading: boolean; src: string }> = ({ src, loading
   <>
     {loading ? (
       src ? (
-        <img src={src} />
+        <img loading="lazy" src={src} />
       ) : (
         <div className={styles.img__error}></div>
       )
     ) : (
-      <LoadingOutlined style={{ fontSize: "40px" }} />
+      <Loading3QuartersOutlined style={{ fontSize: 30 }} spin />
     )}
   </>
 );
@@ -78,8 +78,9 @@ const WorksButton: React.FC<{
 const MemoizedWorksButton = memo(WorksButton);
 
 const WorksPane: React.FC = () => {
-  const { data } = useRequest(fetchVideoList, {
-    defaultParams: [1],
+  const [page, setPage] = useState(1);
+  const { data } = useRequest(() => fetchVideoList(page, 7), {
+    refreshDeps: [page],
     pollingInterval: 5000,
   });
   const [, setVideo] = useVideo();
@@ -92,46 +93,56 @@ const WorksPane: React.FC = () => {
     download(videoUrl, `${videoName}@${videoId}`);
   }, []);
 
-  return data?.rows?.length ? (
-    <List
-      className={styles.works__pane}
-      itemLayout="horizontal"
-      dataSource={data.rows}
-      rowKey="videoId"
-      renderItem={item => (
-        <List.Item className={styles.works__item}>
-          <div
-            onClick={() => {
-              handleClickItem(item.videoUrl);
-            }}
-          >
-            <div className={styles.cover}>
-              <RenderCover loading={!!item.videoStatus} src={item.videoCover} />
+  return data ? (
+    data.rows.length ? (
+      <List
+        className={styles.works__pane}
+        itemLayout="horizontal"
+        dataSource={data.rows}
+        rowKey="videoId"
+        split={false}
+        pagination={{
+          onChange: setPage,
+          pageSize: 7,
+          total: data.total,
+        }}
+        renderItem={item => (
+          <List.Item className={styles.works__item}>
+            <div
+              onClick={() => {
+                handleClickItem(item.videoUrl);
+              }}
+            >
+              <div className={styles.cover}>
+                <RenderCover loading={!!item.videoStatus} src={item.videoCover} />
+              </div>
+              <List.Item.Meta
+                title={<span className={styles.item__title}>{item.videoName}</span>}
+                description={
+                  <>
+                    <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
+                    <p className={styles.item__info}>
+                      {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
+                    </p>
+                  </>
+                }
+              />
             </div>
-            <List.Item.Meta
-              title={<span className={styles.item__title}>{item.videoName}</span>}
-              description={
-                <>
-                  <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
-                  <p className={styles.item__info}>
-                    {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
-                  </p>
-                </>
-              }
+            <MemoizedWorksButton
+              onDownload={handleDownload}
+              status={item.videoStatus}
+              videoId={item.videoId}
+              videoUrl={item.videoUrl}
+              videoName={item.videoName}
             />
-          </div>
-          <MemoizedWorksButton
-            onDownload={handleDownload}
-            status={item.videoStatus}
-            videoId={item.videoId}
-            videoUrl={item.videoUrl}
-            videoName={item.videoName}
-          />
-        </List.Item>
-      )}
-    />
+          </List.Item>
+        )}
+      />
+    ) : (
+      <NoData />
+    )
   ) : (
-    <NoData />
+    <Loading />
   );
 };
 export default WorksPane;

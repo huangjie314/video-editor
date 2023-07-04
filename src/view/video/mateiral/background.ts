@@ -1,6 +1,6 @@
 import { EMaterialType, IBackground } from "src/types/materialType";
 import { ECanvasOffesetDirection, IRateType } from "src/types/playerInfo";
-import { getImageSize } from "src/utils/utils";
+import { getImageSize, urlSymbol } from "src/utils/utils";
 import { TPicResource } from "src/types/api";
 
 class Background {
@@ -88,7 +88,8 @@ class Background {
     } = this;
 
     if (type === EMaterialType.PICTURE) {
-      backgroundRef.current.src = url + "?tamp=" + new Date().valueOf();
+      const symbol = urlSymbol(url);
+      backgroundRef.current.src = url + symbol + "tamp=" + new Date().valueOf();
       const bgBitMap = new window.createjs.Bitmap(backgroundRef.current);
       let scale;
       if (offsetDir === ECanvasOffesetDirection.x) {

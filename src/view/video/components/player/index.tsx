@@ -17,7 +17,7 @@ import { playFinishedVideo, setInstanceMap, setSelectInstance } from "src/store/
 import DigitalMan from "../../mateiral/digitalMan";
 import { useSaveDraft } from "src/hooks/useSaveDraft";
 import Background from "../../mateiral/background";
-import VideoMaterial from "src/store/modules/video";
+import VideoMaterial from "src/view/video/mateiral/video";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",

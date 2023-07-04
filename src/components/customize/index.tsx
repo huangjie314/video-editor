@@ -1,13 +1,36 @@
-import { Empty, Modal } from "antd";
 import React, { useState } from "react";
+import { Empty, Modal, Spin } from "antd";
 import styles from "./style.module.less";
 import { useToggle, useMount } from "ahooks";
 import { fetchAuxiliaryData } from "src/api/video";
+import { LoadingOutlined } from "@ant-design/icons";
 
 type TCustomize = {
   style?: React.CSSProperties;
   image?: string;
   description?: React.ReactNode;
+};
+
+export const Loading: React.FC = () => {
+  return (
+    <Spin
+      size="large"
+      indicator={<LoadingOutlined style={{ fontSize: 40 }} spin />}
+      style={{ position: "absolute", top: "40%", left: "50%", transform: "translate(-50%)" }}
+    />
+  );
+};
+
+export const EndMessage: React.FC<{ len: number; customize?: boolean }> = ({ len, customize }) => {
+  return len === 0 ? (
+    customize ? (
+      <Customize />
+    ) : (
+      <NoData />
+    )
+  ) : (
+    <p style={{ textAlign: "center", color: "#636161", fontSize: "12px" }}>没有更多数据了~~</p>
+  );
 };
 
 export const NoData: React.FC<TCustomize> = ({

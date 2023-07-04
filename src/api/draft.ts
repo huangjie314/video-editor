@@ -5,7 +5,7 @@ import type { TSaveDraftParams, IListResult } from "src/types/api";
 export const fetchDraftList = async (
   page: number,
   size = 50,
-): Promise<IListResult<Record<string, any>> | undefined> => {
+): Promise<IListResult<Record<string, any>> | void> => {
   const res = await http.post("/vms/user/draft/page", {
     page: page,
     size: size,
@@ -54,9 +54,8 @@ export const renameDraft = async (draftId: string, draftName: string) => {
   if (res.status === 200) {
     message.success("重命名成功");
     return true;
-  } else {
-    message.error("重命名失败");
   }
+  message.error("重命名失败");
 };
 
 export const fetchDefaultconfig = async () => {

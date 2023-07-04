@@ -7,7 +7,7 @@ import ContentPane from "./content-pane";
 import type { TToneItem } from "src/types/api";
 
 const DigitalHuman: React.FC = () => {
-  const [tone, setTone] = useState<TToneItem>();
+  const [tone, setTone] = useState<Partial<TToneItem>>();
 
   return (
     <Tabs

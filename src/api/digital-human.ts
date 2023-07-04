@@ -1,6 +1,10 @@
+import type { IListResult } from "src/types/api";
 import http from "src/utils/http";
 
-export const fetchDigitalHumanList = async (page: number, size = 50) => {
+export const fetchDigitalHumanList = async (
+  page: number,
+  size = 50,
+): Promise<IListResult<Record<string, any>> | void> => {
   const res = await http.post("/vms/anchor/page", {
     page: page,
     size: size,

@@ -52,6 +52,7 @@ const App: React.FC = () => {
             borderRadius: 4,
             borderRadiusLG: 6,
             colorText: "#979997",
+            colorFillSecondary: "rgba(30, 30, 30, 1)",
           },
         }}
       >

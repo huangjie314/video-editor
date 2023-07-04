@@ -224,4 +224,9 @@ export const debounce = (func: any, delay: number): any => {
       func.apply(this, args);
     }, delay);
   };
-}
+};
+
+export const urlSymbol = (url: string): string => {
+  const symbol = url.indexOf("?") > 0 ? "&" : "?";
+  return symbol;
+};

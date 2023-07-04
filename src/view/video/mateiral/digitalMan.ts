@@ -2,7 +2,7 @@ import { setDigitalManPositionAndScale, setSelectInstance } from "src/store/modu
 import { setScale, setX, setY } from "src/store/modules/attribute";
 import { EMaterialType, IDigitalMan } from "src/types/materialType";
 import { ETrackDirection, IRateType, ITrackerInstance } from "src/types/playerInfo";
-import { getImageSize } from "src/utils/utils";
+import { getImageSize, urlSymbol } from "src/utils/utils";
 import { IVideoSynthesisParams } from "src/types/api";
 
 class DigitalMan {
@@ -126,7 +126,8 @@ class DigitalMan {
   }
   async renderMaterial() {
     const { x = 0, y = 0, url, offsetX = 0, originScale = 1 } = this;
-    this.digitalManRef.current.src = url + "?tamp=" + new Date().valueOf();
+    const symbol = urlSymbol(url);
+    this.digitalManRef.current.src = url + symbol + "tamp=" + new Date().valueOf();
     const bgBitMap = new window.createjs.Bitmap(this.digitalManRef.current);
     bgBitMap.scale = originScale;
     bgBitMap.x = offsetX + x;
@@ -435,13 +436,17 @@ class DigitalMan {
       digitalHumanId,
       x = 0,
       y = 0,
+      width = 100,
+      height = 100,
       postureId,
       scale: zoom = 1,
+      originScale = 1,
       currentRate,
     } = this;
-
     const positionHorizontal = x / currentRate.width;
     const positionVertical = y / currentRate.height;
+    const leftMargin = currentRate.width / 2 + (x - (width / 2) * zoom * originScale);
+    const topMargin = currentRate.height / 2 + (y - (height / 2) * zoom * originScale);
     return {
       anchorId,
       apparelId,
@@ -450,6 +455,8 @@ class DigitalMan {
       positionHorizontal,
       positionVertical,
       postureId,
+      leftMargin,
+      topMargin,
       zoom,
     };
   }

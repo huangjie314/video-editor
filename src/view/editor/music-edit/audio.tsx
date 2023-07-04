@@ -7,7 +7,7 @@ interface IAudioProps extends React.MediaHTMLAttributes<HTMLAudioElement> {
   className?: string;
 }
 
-const Audio: React.FC<IAudioProps> = forwardRef<HTMLAudioElement, IAudioProps>((props, ref) => {
+const Audio = forwardRef<HTMLAudioElement, IAudioProps>((props, ref) => {
   const [state, setState] = useState({
     currentTime: 0,
     duration: 0,

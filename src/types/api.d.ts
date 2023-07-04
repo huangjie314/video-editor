@@ -45,6 +45,8 @@ export interface IVideoSynthesisParams {
   positionVertical: number;
   postureId: string;
   previewUrl?: string; // 预览图
+  leftMargin: number;
+  topMargin: number;
   zoom: number;
 }
 
@@ -58,6 +60,7 @@ export type TSaveDraftParams = {
   draftId?: number;
   drivingInput: string;
   textAudioUrl?: string;
+  videoSpecification?: number;
   drivingMode: EDriveMode;
   enableSubtitle: ESubtitlesMode;
   pictureResourceList: Array<TPicResource>;

@@ -1,18 +1,21 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
-import { Button } from "antd";
+import { Link } from "react-router-dom";
+import { Button, Result } from "antd";
 
 const Component: React.FC = () => {
   return (
-    <div className="video-403-404">
-      <img src="/403.svg" className="video-403-404-left" />
-      <div className="video-403-404-right">
-        <div className="video-403-404-title">Orz... 403 当前页面没权限查看！！！</div>
-        <NavLink to="/">
-          <Button type="primary">回首页</Button>
-        </NavLink>
-      </div>
-    </div>
+    <Result
+      status="403"
+      title="403"
+      subTitle="Sorry, you are not authorized to access this page."
+      extra={
+        <Button type="primary">
+          <Link to="/" replace>
+            回首页
+          </Link>
+        </Button>
+      }
+    />
   );
 };
 

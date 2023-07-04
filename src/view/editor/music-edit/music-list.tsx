@@ -1,14 +1,16 @@
 import React, { useState, useRef, forwardRef, useImperativeHandle } from "react";
 import styles from "./style.module.less";
 import { classNames } from "utils/utils";
-import { Col, Row, Divider } from "antd";
+import { Col, Row, Skeleton } from "antd";
 import InfiniteScroll from "react-infinite-scroll-component";
 import AudioPlayer from "./audio";
 import { useBackgroundMusic } from "src/hooks/useMaterialMap";
 import type { IBackgroundMusic } from "src/types/materialType";
 import { useWatchDraftData } from "src/hooks/useDraft";
-import useMaterialList from "src/hooks/useMaterialList";
+import { useMaterialList } from "src/hooks/useFetchList";
 import { EContentType } from "src/types/enum";
+import { LoadingOutlined } from "@ant-design/icons";
+import { EndMessage, Loading } from "src/components/customize";
 
 export type TRef = {
   refetch: () => void;
@@ -70,8 +72,16 @@ const MusicList: React.ForwardRefRenderFunction<TRef> = (props, ref) => {
         dataLength={rows.length}
         next={next}
         hasMore={rows.length < total}
-        loader={null}
-        endMessage={<Divider plain>no more</Divider>}
+        loader={
+          total === Infinity ? (
+            <Loading />
+          ) : (
+            <Skeleton.Node active>
+              <LoadingOutlined style={{ fontSize: 40, color: "#bfbfbf" }} />
+            </Skeleton.Node>
+          )
+        }
+        endMessage={<EndMessage len={rows.length} />}
         scrollableTarget="musicListId"
         style={{ overflowX: "hidden" }}
       >

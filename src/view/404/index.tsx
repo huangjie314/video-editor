@@ -1,18 +1,21 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
-import { Button } from "antd";
+import { Link } from "react-router-dom";
+import { Button, Result } from "antd";
 
 const Component: React.FC = () => {
   return (
-    <div className="video-403-404">
-      <img src="/404.svg" className="video-403-404-left" />
-      <div className="video-403-404-right">
-        <div className="video-403-404-title">Orz... 404 页面飞了！！！</div>
-        <NavLink to="/">
-          <Button type="primary">回首页</Button>
-        </NavLink>
-      </div>
-    </div>
+    <Result
+      status="404"
+      title="404"
+      subTitle="Sorry, the page you visited does not exist."
+      extra={
+        <Button type="primary">
+          <Link to="/" replace>
+            回首页
+          </Link>
+        </Button>
+      }
+    />
   );
 };
 

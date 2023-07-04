@@ -10,7 +10,9 @@ export enum EMaterialType {
   AUDIO, // 音乐
   PICTURE, // 图片(背景、装饰)
 
-  VIDEO, // 视频暂无
+  VIDEO, // 视频
+  COLOR, // 颜色
+  NONECOLOR, // 无颜色
   TEXT, // 文字暂无
   // PREVIEWVIDEO, // 预览视频，已单独放置
 }
@@ -114,9 +116,9 @@ export interface IMaterialInstance {
   value: DigitalMan; // 后面追加 背景、装饰
 }
 
-export interface IDraftInfo{
-  draftId: number,
-  draftName: string,
-  draftCover: string,
-  loading?: boolean,
+export interface IDraftInfo {
+  draftId: number;
+  draftName: string;
+  draftCover: string;
+  loading?: boolean;
 }

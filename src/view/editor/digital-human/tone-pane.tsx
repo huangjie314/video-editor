@@ -1,27 +1,25 @@
-import { Col, Row } from "antd";
 import React, { useState } from "react";
+import { Col, Row } from "antd";
 import styles from "./style.module.less";
 import { classNames } from "utils/utils";
-import { useMount } from "ahooks";
 import { fetchDubList } from "src/api/digital-human";
-import type { TToneItem } from "src/types/api";
-import Customize from "src/components/customize";
 import { useWatchDraftData } from "src/hooks/useDraft";
 import Audio from "../music-edit/audio";
+import InfiniteScroll from "react-infinite-scroll-component";
+import { useFetchList } from "src/hooks/useFetchList";
+import { EndMessage, Loading } from "src/components/customize";
+import type { TToneItem } from "src/types/api";
 
 type TTonePane = {
-  onSelectTone?: (p: TToneItem) => void;
+  onSelectTone?: (p: Partial<TToneItem>) => void;
 };
 
 const TonePane: React.FC<TTonePane> = props => {
   const [activeKey, setActiveKey] = useState<number>();
-  const [rows, setRows] = useState<TToneItem[]>([]);
   const [timbreUrl, setTimbreUrl] = useState<TToneItem["timbreUrl"]>();
 
-  useMount(() => {
-    fetchDubList(1).then(res => {
-      setRows(res?.rows || []);
-    });
+  const { rows, total, next } = useFetchList<TToneItem>(fetchDubList, {
+    page: 1,
   });
 
   useWatchDraftData(newVal => {
@@ -38,33 +36,38 @@ const TonePane: React.FC<TTonePane> = props => {
   };
 
   return (
-    <div className={styles.tone__pane}>
-      {rows.length ? (
-        <Row gutter={8}>
-          {rows.map(item => (
-            <Col className="gutter-row" span={8} key={item.timbreId}>
-              <div
-                className={classNames([
-                  styles.tone__items,
-                  activeKey === item.timbreId ? styles.active : null,
-                ])}
-                onClick={() => onChooseTone(item)}
-              >
-                <img src={item.timbreLogoImg} />
-                <div>
-                  <div className={styles.tone__items__nickname}>{item.timbreName}</div>
-                  <span className={styles.tone__items__sex}>{item.timbreDesc}</span>
+    <div className={styles.tone__pane} id="tonePane">
+      <InfiniteScroll
+        dataLength={rows.length}
+        next={next}
+        hasMore={rows.length < total}
+        loader={<Loading />}
+        endMessage={<EndMessage len={rows.length} customize />}
+        scrollableTarget="tonePane"
+        style={{ overflow: "hidden" }}
+      >
+        {rows.length ? (
+          <Row gutter={8}>
+            {rows.map(item => (
+              <Col className="gutter-row" span={8} key={item.timbreId}>
+                <div
+                  className={classNames([
+                    styles.tone__items,
+                    activeKey === item.timbreId ? styles.active : null,
+                  ])}
+                  onClick={() => onChooseTone(item)}
+                >
+                  <img src={item.timbreLogoImg} />
+                  <div>
+                    <div className={styles.tone__items__nickname}>{item.timbreName}</div>
+                    <span className={styles.tone__items__sex}>{item.timbreDesc}</span>
+                  </div>
                 </div>
-              </div>
-            </Col>
-          ))}
-        </Row>
-      ) : (
-        <Customize
-          image={new URL("src/assets/image/no-tone.png", import.meta.url).href}
-          description="您还没有音色哦"
-        />
-      )}
+              </Col>
+            ))}
+          </Row>
+        ) : null}
+      </InfiniteScroll>
       {timbreUrl ? <Audio src={timbreUrl} autoPlay style={{ display: "none" }} /> : null}
     </div>
   );

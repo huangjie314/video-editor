@@ -5,6 +5,7 @@ import PictureGallery from "./picture-gallery";
 import styles from "./style.module.less";
 import { uploadMaterial } from "src/api/material";
 import type { UploadResponse } from "src/components/t8t-upload/api";
+import { BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { EContentType, EPicRule } from "src/types/enum";
 import type { TRef } from "./picture-gallery";
 
@@ -34,6 +35,7 @@ const EditPane: React.FC = () => {
           className={styles.upload}
           format={["jpeg", "jpg", "png", "gif"]}
           onUploadSuccess={onUploadSuccess}
+          bizId={BIZ_ID_TYPE.VIDEO}
         />
       </div>
       <Tabs
