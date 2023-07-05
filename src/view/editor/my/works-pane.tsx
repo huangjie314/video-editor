@@ -10,6 +10,7 @@ import { Loading, NoData } from "src/components/customize";
 import { download } from "src/utils/fileOp";
 import { EVideoStatus } from "src/types/enum";
 import { useCallback } from "react";
+import type { IPageParams } from "src/types/api";
 
 const RenderCover: React.FC<{ loading: boolean; src: string }> = ({ src, loading }) => (
   <>
@@ -78,9 +79,9 @@ const WorksButton: React.FC<{
 const MemoizedWorksButton = memo(WorksButton);
 
 const WorksPane: React.FC = () => {
-  const [page, setPage] = useState(1);
-  const { data } = useRequest(() => fetchVideoList(page, 7), {
-    refreshDeps: [page],
+  const [params, setParams] = useState<IPageParams>({ page: 1, size: 20 });
+  const { data } = useRequest(() => fetchVideoList(params), {
+    refreshDeps: [params.page],
     pollingInterval: 5000,
   });
   const [, setVideo] = useVideo();
@@ -93,6 +94,10 @@ const WorksPane: React.FC = () => {
     download(videoUrl, `${videoName}@${videoId}`);
   }, []);
 
+  const handleChangePage = (page: number) => {
+    setParams(prev => ({ ...prev, page }));
+  };
+
   return data ? (
     data.rows.length ? (
       <List
@@ -102,8 +107,8 @@ const WorksPane: React.FC = () => {
         rowKey="videoId"
         split={false}
         pagination={{
-          onChange: setPage,
-          pageSize: 7,
+          onChange: handleChangePage,
+          pageSize: params.size,
           total: data.total,
         }}
         renderItem={item => (

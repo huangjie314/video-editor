@@ -8,8 +8,9 @@ import { Col, Row, Skeleton } from "antd";
 import InfiniteScroll from "react-infinite-scroll-component";
 import type { EPicRule } from "src/types/enum";
 import { EContentType } from "src/types/enum";
-import { useMaterialList } from "src/hooks/useFetchList";
 import { EndMessage, Loading } from "src/components/customize";
+import { useFetchList } from "src/hooks/useFetchList";
+import { fetchMaterialList } from "src/api/material";
 
 type TPictureGalleryProps = {
   picRule: EPicRule;
@@ -26,7 +27,7 @@ const PictureGallery: React.ForwardRefRenderFunction<TRef, TPictureGalleryProps>
   const [activeKey, setActiveKey] = useState<number>();
   const [, setBackground] = useBackground();
 
-  const { rows, total, refetch, next } = useMaterialList<Record<string, any>>({
+  const { rows, total, refetch, next } = useFetchList(fetchMaterialList, {
     page: 1,
     contentType: EContentType.IMAGE,
     pictureRule: picRule,

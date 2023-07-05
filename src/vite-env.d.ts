@@ -27,6 +27,7 @@ interface Window {
   ssoclient: any;
   T8TSSO: any;
   createjs: any;
+  XMLHttpRequestResponseType: "" | "arraybuffer" | "blob" | "document" | "json" | "text";
 }
 
 interface LooseObject {

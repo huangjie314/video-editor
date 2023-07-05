@@ -1,10 +1,10 @@
-import type { IListResult } from "src/types/api";
+import type { IListResult, IPageParams } from "src/types/api";
 import http from "src/utils/http";
 
-export const fetchDigitalHumanList = async (
-  page: number,
+export const fetchDigitalHumanList = async ({
+  page,
   size = 50,
-): Promise<IListResult<Record<string, any>> | void> => {
+}: IPageParams): Promise<IListResult<Record<string, any>> | void> => {
   const res = await http.post("/vms/anchor/page", {
     page: page,
     size: size,
@@ -14,7 +14,7 @@ export const fetchDigitalHumanList = async (
   }
 };
 
-export const fetchDubList = async (page: number, size = 50) => {
+export const fetchDubList = async ({ page, size = 50 }: IPageParams) => {
   const res = await http.post("/vms/timbre/page", {
     page: page,
     size: size,

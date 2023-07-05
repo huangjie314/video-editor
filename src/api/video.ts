@@ -1,12 +1,12 @@
 import http from "src/utils/http";
 import { message } from "antd";
-import type { ISynthesis, IListResult } from "src/types/api";
+import type { ISynthesis, IListResult, IPageParams } from "src/types/api";
 import user from "src/utils/user";
 
-export const fetchVideoList = async (
-  page: number,
+export const fetchVideoList = async ({
+  page,
   size = 50,
-): Promise<IListResult<Record<string, any>> | undefined> => {
+}: IPageParams): Promise<IListResult<Record<string, any>> | undefined> => {
   const res = await http.post("/vms/user/video/page", {
     page: page,
     size: size,

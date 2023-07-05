@@ -60,7 +60,7 @@ const DraftPane: React.FC = () => {
     return () => {
       PubSub.unsubscribe("updateDraftList");
     };
-  }, []);
+  }, [reload]);
 
   const handleClick = (videoId: number) => {
     fetchDraftDetail(videoId).then(res => {

@@ -2,6 +2,7 @@ import React, { Suspense, useRef } from "react";
 import { BrowserRouter, useNavigate, useLocation } from "react-router-dom";
 import { ConfigProvider, Spin } from "antd";
 import locale from "antd/lib/locale/zh_CN";
+import { StyleProvider, legacyLogicalPropertiesTransformer } from "@ant-design/cssinjs";
 import Routes from "src/router/index";
 import { store } from "src/store/index";
 import { Provider } from "react-redux";
@@ -40,28 +41,30 @@ const WithGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const App: React.FC = () => {
   return (
     <Provider store={store}>
-      <ConfigProvider
-        locale={locale}
-        theme={{
-          token: {
-            colorPrimary: "#3A8EF0",
-            colorBgContainer: "rgba(0,0,0, 1)",
-            colorTextPlaceholder: "#5e5d5d",
-            controlOutline: "transparnt",
-            colorBorder: "rgba(217, 217, 217, 0.5)",
-            borderRadius: 4,
-            borderRadiusLG: 6,
-            colorText: "#979997",
-            colorFillSecondary: "rgba(30, 30, 30, 1)",
-          },
-        }}
-      >
-        <BrowserRouter>
-          <WithGuard>
-            <Routes />
-          </WithGuard>
-        </BrowserRouter>
-      </ConfigProvider>
+      <StyleProvider hashPriority="high" transformers={[legacyLogicalPropertiesTransformer]}>
+        <ConfigProvider
+          locale={locale}
+          theme={{
+            token: {
+              colorPrimary: "#3A8EF0",
+              colorBgContainer: "rgba(0,0,0, 1)",
+              colorTextPlaceholder: "#5e5d5d",
+              controlOutline: "transparnt",
+              colorBorder: "rgba(217, 217, 217, 0.5)",
+              borderRadius: 4,
+              borderRadiusLG: 6,
+              colorText: "#979997",
+              colorFillSecondary: "rgba(30, 30, 30, 1)",
+            },
+          }}
+        >
+          <BrowserRouter>
+            <WithGuard>
+              <Routes />
+            </WithGuard>
+          </BrowserRouter>
+        </ConfigProvider>
+      </StyleProvider>
     </Provider>
   );
 };

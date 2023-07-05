@@ -1,8 +1,10 @@
 import http from "src/utils/http";
-import type { TUploadMaterialParams, TFetchMaterialParams } from "src/types/api";
+import type { TUploadMaterialParams, TFetchMaterialParams, IListResult } from "src/types/api";
 import { message } from "antd";
 
-export const fetchMaterialList = async (params: TFetchMaterialParams) => {
+export const fetchMaterialList = async (
+  params: TFetchMaterialParams,
+): Promise<IListResult<Record<string, any>> | void> => {
   const res = await http.post("/vms/user/material/page", params);
   if (res.status === 200) {
     return res.result;

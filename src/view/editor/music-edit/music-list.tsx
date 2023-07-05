@@ -7,10 +7,11 @@ import AudioPlayer from "./audio";
 import { useBackgroundMusic } from "src/hooks/useMaterialMap";
 import type { IBackgroundMusic } from "src/types/materialType";
 import { useWatchDraftData } from "src/hooks/useDraft";
-import { useMaterialList } from "src/hooks/useFetchList";
+import { useFetchList } from "src/hooks/useFetchList";
 import { EContentType } from "src/types/enum";
 import { LoadingOutlined } from "@ant-design/icons";
 import { EndMessage, Loading } from "src/components/customize";
+import { fetchMaterialList } from "src/api/material";
 
 export type TRef = {
   refetch: () => void;
@@ -22,7 +23,7 @@ const MusicList: React.ForwardRefRenderFunction<TRef> = (props, ref) => {
   const [, setBackgroundMusic] = useBackgroundMusic();
   const curPlayingAudio = useRef<HTMLAudioElement>();
 
-  const { rows, total, refetch, next } = useMaterialList<Record<string, any>>({
+  const { rows, total, refetch, next } = useFetchList(fetchMaterialList, {
     page: 1,
     contentType: EContentType.MUSIC,
   });

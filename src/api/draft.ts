@@ -1,11 +1,11 @@
 import http from "src/utils/http";
 import { message } from "antd";
-import type { TSaveDraftParams, IListResult } from "src/types/api";
+import type { TSaveDraftParams, IListResult, IPageParams } from "src/types/api";
 
-export const fetchDraftList = async (
-  page: number,
+export const fetchDraftList = async ({
+  page,
   size = 50,
-): Promise<IListResult<Record<string, any>> | void> => {
+}: IPageParams): Promise<IListResult<Record<string, any>> | void> => {
   const res = await http.post("/vms/user/draft/page", {
     page: page,
     size: size,

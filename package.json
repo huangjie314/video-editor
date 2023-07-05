@@ -53,6 +53,8 @@
     "husky": "^8.0.3",
     "less": "^4.1.3",
     "less-loader": "^11.0.0",
+    "postcss-add-root-selector": "^1.0.5",
+    "postcss-load-config": "^4.0.1",
     "prettier": "^2.8.8",
     "rollup-plugin-external-globals": "^0.8.0",
     "typescript": "^4.6.4",

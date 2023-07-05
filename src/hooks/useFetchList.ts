@@ -1,93 +1,46 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { fetchMaterialList } from "src/api/material";
-import type { IListResult, IPageParams, TFetchMaterialParams } from "src/types/api";
+import { useState, useEffect, useCallback, useRef } from "react";
+import type { IListResult, IPageParams } from "src/types/api";
+import { useMemoizedFn } from "ahooks";
 
-export function useMaterialList<T>({
-  page,
-  size = 50,
-  contentType,
-  pictureRule,
-}: TFetchMaterialParams) {
-  const [pagenum, setPagenum] = useState<number>(page);
-  const [rowsList, setRowsList] = useState<Array<Array<T>>>([]);
-  const [total, setTotal] = useState<number>(Infinity);
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const rows = useMemo(() => {
-    const totalList = [];
-    for (let i = 0, len = rowsList.length; i < len; i++) {
-      totalList.push(...rowsList[i]);
-    }
-    return totalList;
-  }, [rowsList]);
-
-  const refetch = useCallback(() => {
-    const params: TFetchMaterialParams = {
-      contentType: contentType,
-      page: pagenum,
-      size,
-    };
-    if (pictureRule) {
-      params.pictureRule = pictureRule;
-    }
-    setLoading(true);
-    fetchMaterialList(params).then(res => {
-      if (res) {
-        setRowsList(prev => {
-          prev[pagenum - 1] = res.rows;
-          return [...prev];
-        });
-        setTotal(res.total);
-      }
-      setLoading(false);
-    });
-  }, [pagenum, size, contentType, pictureRule]);
-
-  useEffect(() => {
-    refetch();
-    return () => {};
-  }, [refetch]);
-
-  return {
-    rows,
-    total,
-    loading,
-    refetch,
-    next: () => {
-      setPagenum(prev => prev + 1);
-    },
-  };
+interface IService<T, P> {
+  (params: P): Promise<IListResult<T> | void>;
 }
 
-interface IService<T> {
-  (page: IPageParams["page"], size: IPageParams["size"]): Promise<IListResult<T> | void>;
-}
-
-export function useFetchList<T>(service: IService<T>, defaultParams: IPageParams) {
+export function useFetchList<T, P extends IPageParams = { page: 1 }>(
+  service: IService<T, P>,
+  defaultParams: P,
+) {
   const [pagenum, setPagenum] = useState<number>(defaultParams.page);
   const [rowsList, setRowsList] = useState<Array<Array<T>>>([]);
   const [rows, setRows] = useState<Array<T>>([]);
   const [total, setTotal] = useState<number>(Infinity);
   const [loading, setLoading] = useState<boolean>(false);
+  const params = useRef<P>();
+  const request = useMemoizedFn(service);
 
-  const { size = 50 } = defaultParams;
+  params.current = defaultParams;
+  const { size = 50 } = params.current;
 
   const refetch = useCallback(() => {
     setLoading(true);
-    service(pagenum, size).then(res => {
+    request({ ...params.current, size: size, page: pagenum } as P).then(res => {
       if (res) {
-        rowsList[pagenum - 1] = res.rows;
-        setRowsList([...rowsList]);
-        const totalList = [];
-        for (let i = 0, len = rowsList.length; i < len; i++) {
-          totalList.push(...rowsList[i]);
-        }
-        setRows(totalList);
+        setRowsList(prev => {
+          prev[pagenum - 1] = res.rows;
+          const totalList = [];
+          for (let i = 0, len = prev.length; i < len; i++) {
+            if (prev[i]) {
+              totalList.push(...prev[i]);
+            }
+          }
+          setRows(totalList);
+          return prev;
+        });
         setTotal(res.total);
       }
       setLoading(false);
     });
-  }, [pagenum, size]);
+  }, [pagenum, size, request]);
 
   const reload = useCallback(() => {
     setRowsList([]);
@@ -97,7 +50,7 @@ export function useFetchList<T>(service: IService<T>, defaultParams: IPageParams
     } else {
       setPagenum(1);
     }
-  }, [pagenum]);
+  }, [pagenum, refetch]);
 
   useEffect(() => {
     refetch();
@@ -108,6 +61,7 @@ export function useFetchList<T>(service: IService<T>, defaultParams: IPageParams
     rows,
     total,
     loading,
+    rowsList,
     refetch,
     next: () => {
       setPagenum(prev => prev + 1);
