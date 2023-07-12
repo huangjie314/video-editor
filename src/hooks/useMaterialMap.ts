@@ -3,8 +3,8 @@ import { RootState } from "src/store";
 import {
   playFinishedVideo,
   recoverEditer,
-  setDigitalMan,
-  setBackground,
+  // setDigitalMan,
+  // setBackground,
   setMaterialMap,
   setSelectMaterial,
   setDraftInfo,
@@ -16,10 +16,12 @@ import {
   IDigitalMan,
   IDigitalManVoice,
   IBackground,
+  IFinishVideo,
 } from "src/types/materialType";
-import { analyzeData, setDigitalManPositionInfo } from "src/view/video/playerDataUtil";
+import { analyzeData } from "src/view/video/playerDataUtil";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { EDriveMode, ESubtitlesMode } from "src/types/enum";
+import { defaultRateType, getRateInfoByEmun } from "src/config/playerInfo";
 
 export function useMaterialMapByDraft(): [
   Map<EMaterialType, TMateirals[]> | undefined,
@@ -35,15 +37,16 @@ export function useMaterialMapByDraft(): [
   const setMateiralMapDataByDraft = useCallback(
     async (draft: any) => {
       const tempMaterialMap = analyzeData(draft);
-      dispatch(setSelectMaterial());
+      const rateInfo = getRateInfoByEmun(draft.videoSpecification) || defaultRateType;
       dispatch(
         setDraftInfo({
           draftId: draft.draftId,
           draftName: draft.videoName,
           draftCover: draft.videoCover,
+          materialMap: tempMaterialMap,
+          rate: rateInfo,
         }),
       );
-      dispatch(setMaterialMap(tempMaterialMap));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mM],
@@ -54,10 +57,8 @@ export function useMaterialMapByDraft(): [
 export function useBackground(): [IBackground | undefined, (bg: IBackground) => void] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dispatch = useAppDispatch();
-  const [mM, setMM] = useState<Map<EMaterialType, TMateirals[]>>();
   const [background, setBackgroundData] = useState<IBackground>();
   useEffect(() => {
-    setMM(materialMap);
     const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
     if (!backgroundMaterial || backgroundMaterial.length <= 0) {
       return;
@@ -67,7 +68,7 @@ export function useBackground(): [IBackground | undefined, (bg: IBackground) => 
 
   const setBackgroundHook = useCallback(
     (bg: IBackground) => {
-      const materialMapData = new Map<EMaterialType, TMateirals[]>(mM);
+      const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
       materialMapData.set(EMaterialType.BACKGROUND, [bg]);
       dispatch(
         setSelectMaterial({
@@ -75,10 +76,10 @@ export function useBackground(): [IBackground | undefined, (bg: IBackground) => 
           value: bg,
         }),
       );
-      dispatch(setBackground(bg));
+      dispatch(setMaterialMap(materialMapData));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mM],
+    [materialMap],
   );
   return [background, setBackgroundHook];
 }
@@ -117,7 +118,7 @@ export function useBackgroundMusic(): [IBackgroundMusic | void, (p: IBackgroundM
   return [backgroundMusic, setBackgroundMusic];
 }
 
-export function useDigitalMan(): [IDigitalMan | undefined, (dm: IDigitalMan) => Promise<void>] {
+export function useDigitalMan(): [IDigitalMan | undefined, (dm: IDigitalMan) => void] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const dispatch = useAppDispatch();
@@ -133,19 +134,20 @@ export function useDigitalMan(): [IDigitalMan | undefined, (dm: IDigitalMan) => 
   return [
     digitalMan,
     useCallback(
-      async (dm: IDigitalMan) => {
-        const res = await setDigitalManPositionInfo(dm, currentRate);
-        setDm(res);
+      (dm: IDigitalMan) => {
+        setDm(dm);
         dispatch(
           setSelectMaterial({
             type: EMaterialType.DIGITALMAN,
-            value: res,
+            value: dm,
           }),
         );
-        dispatch(setDigitalMan(res));
+        const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
+        materialMapData.set(EMaterialType.DIGITALMAN, [dm]);
+        dispatch(setMaterialMap(materialMapData));
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [materialMap],
+      [materialMap, currentRate],
     ),
   ];
 }
@@ -171,7 +173,9 @@ export function useDigitalManVoice(
     useCallback(
       async (dm: IDigitalManVoice) => {
         const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
-        let tempDm = materialMapData.get(EMaterialType.DIGITALMANVOICE);
+        let tempDm: IDigitalManVoice[] | IDigitalManVoice = materialMapData.get(
+          EMaterialType.DIGITALMANVOICE,
+        ) as IDigitalManVoice[];
         if (tempDm && tempDm.length > 0) {
           tempDm = tempDm[0];
         }
@@ -185,7 +189,7 @@ export function useDigitalManVoice(
         dispatch(setMaterialMap(materialMapData));
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [digitalManVoice],
+      [materialMap, digitalManVoice],
     ),
   ];
 }
@@ -193,26 +197,48 @@ export function useDigitalManVoice(
 export function useIsOpenEnableSubtitle() {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const dMV = materialMap.get(EMaterialType.DIGITALMANVOICE);
-  const [digitalManVoice, setDigitalManVoiceData] = useDigitalManVoice(
-    dMV ? (dMV[0] as IDigitalManVoice) : undefined,
-  );
+  const [digitalManVoice, setDigitalManVoiceData] = useState<IDigitalManVoice | undefined>(dMV);
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    const digitalVoiceMaterial = materialMap.get(
+      EMaterialType.DIGITALMANVOICE,
+    ) as IDigitalManVoice[];
+    if (!digitalVoiceMaterial || digitalVoiceMaterial.length <= 0) {
+      return;
+    }
+    setDigitalManVoiceData(digitalVoiceMaterial[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [materialMap]);
+
   return useCallback(
     async (enableSubtitle: boolean) => {
-      if (digitalManVoice) {
-        setDigitalManVoiceData({
-          ...digitalManVoice,
-          enableSubtitle: enableSubtitle ? ESubtitlesMode.OPENTEXTD : ESubtitlesMode.NOTOPENTEXT,
-        });
-        return;
-      }
-      setDigitalManVoiceData({
+      let voiceData: IDigitalManVoice = {
         drivingMode: EDriveMode.TEXT, // 驱动模式
         drivingInput: "", // 文本驱动的文本、音频驱动的音频链接都放在drivingInput字段
+      };
+      if (digitalManVoice) {
+        voiceData = {
+          ...digitalManVoice,
+        };
+      }
+      voiceData = {
+        ...voiceData,
         enableSubtitle: enableSubtitle ? ESubtitlesMode.OPENTEXTD : ESubtitlesMode.NOTOPENTEXT,
-      });
+      };
+
+      const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
+      materialMapData.set(EMaterialType.DIGITALMANVOICE, [voiceData]);
+      dispatch(
+        setSelectMaterial({
+          type: EMaterialType.DIGITALMANVOICE,
+          value: voiceData,
+        }),
+      );
+      dispatch(setMaterialMap(materialMapData));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [digitalManVoice],
+    [materialMap, digitalManVoice],
   );
 }
 
@@ -243,15 +269,15 @@ export function useCheckSynthesis() {
   }, [materialMap]);
 }
 
-export function useVideo(): [string, (url: string | undefined) => void] {
-  const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
+export function useVideo(): [IFinishVideo, (video: IFinishVideo | undefined) => void] {
+  const finishedVideo = useAppSelector((state: RootState) => state.player.finishedVideo);
   const dispatch = useAppDispatch();
-  const setFinishedVideoUrlData = (url: string | undefined) => {
-    if (url) {
-      dispatch(playFinishedVideo(url));
+  const setFinishedVideoData = (video: IFinishVideo | undefined) => {
+    if (video?.url) {
+      dispatch(playFinishedVideo(video));
       return;
     }
     dispatch(recoverEditer());
   };
-  return [finishedVideoUrl, setFinishedVideoUrlData];
+  return [finishedVideo, setFinishedVideoData];
 }

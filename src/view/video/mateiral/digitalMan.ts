@@ -140,7 +140,9 @@ class DigitalMan {
     bitMapRender.addEventListener("click", this.bindEventFun);
   }
   handleDigitalManClick() {
-    console.log("bitMap click");
+    if (this.isDestroyed) {
+      return;
+    }
     this.dispatch(
       setSelectInstance({
         type: EMaterialType.DIGITALMAN,
@@ -155,7 +157,6 @@ class DigitalMan {
     if (this.isRenderTracker) {
       return;
     }
-    console.log("renderTrack");
     this.drawTrackFrame();
     this.drawDragArea();
     this.drawTrackTopLeft();

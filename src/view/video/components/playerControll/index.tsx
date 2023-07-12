@@ -8,13 +8,7 @@ import {
   setTotleFrame,
   setCurrentFrame,
 } from "src/store/modules/player";
-import {
-  defaultRateType,
-  defaultSpeedType,
-  defaultTotalFrame,
-  RATETYPE,
-  SPEEDTYPE,
-} from "src/config/playerInfo";
+import { defaultTotalFrame, RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
 import { RootState } from "src/store";
 import { useAppSelector, useAppDispatch } from "src/hooks/hooks";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
@@ -29,7 +23,7 @@ export default function Video() {
   const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame);
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
-  const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
+  const finishedVideo = useAppSelector((state: RootState) => state.player.finishedVideo);
 
   const dispatch = useAppDispatch();
   const [sliderValue, setSliderValue] = useState<number>(0);
@@ -88,11 +82,9 @@ export default function Video() {
   }, [materialMap]);
 
   useEffect(() => {
-    if (finishedVideoUrl) {
-      dispatch(setRate(defaultRateType));
-      dispatch(setSpeed(defaultSpeedType));
+    if (finishedVideo.url) {
       setdisableRateAndSpeed(true);
-      getVideoInfo(finishedVideoUrl).then(({ duration }) => {
+      getVideoInfo(finishedVideo.url).then(({ duration }) => {
         const tempFrame = Math.floor(duration * 30);
         dispatch(setCurrentFrame(0));
         currentTimeTemp.current = 0;
@@ -104,7 +96,7 @@ export default function Video() {
       setdisableRateAndSpeed(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finishedVideoUrl]);
+  }, [finishedVideo]);
 
   const playAndPause = () => {
     if (!isPause && !timer) {

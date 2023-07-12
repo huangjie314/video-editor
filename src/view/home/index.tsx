@@ -6,6 +6,7 @@ import { Modal } from "antd";
 import { fetchAuxiliaryData } from "src/api/video";
 import { useMount } from "ahooks";
 import { CloseCircleOutlined } from "@ant-design/icons";
+import Customize from "src/components/customize";
 
 const Home: React.FC = () => {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
@@ -32,11 +33,11 @@ const Home: React.FC = () => {
           </header>
           <section className={styles.section}>
             <img className={styles.section__txt} src="/home-txt.png" />
-            <Link to="/login">
+            <Customize>
               <button className={styles.use__btn}>
-                <span>开始使用</span>
+                <span>立即咨询</span>
               </button>
-            </Link>
+            </Customize>
             <img className={styles.section__bottom} src="/home-bottom.png" />
             <div className={styles.play__icon} onClick={() => setModalOpen(true)}></div>
           </section>
@@ -61,7 +62,7 @@ const Home: React.FC = () => {
           preload="metadata"
           controls
           style={{ objectFit: "cover" }}
-        ></video>
+        />
       </Modal>
     </>
   );

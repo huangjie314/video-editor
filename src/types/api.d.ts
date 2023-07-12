@@ -1,4 +1,5 @@
 import type { EDriveMode, EContentType, EPicRule, ESubtitlesMode } from "./enum";
+import { EMaterialType } from "./materialType";
 
 export interface IPageParams {
   page: number;
@@ -26,7 +27,8 @@ type TPicResource = {
   resourceId: number;
   resourceMetadata: { positionX: string; positionY: string; scaling: string };
   resourceUrl: string;
-  type: "BACKGROUND" | "LOGO";
+  colorValue: string;
+  type: EMaterialType;
 };
 
 interface TSpeechSynthesisParams {
@@ -72,6 +74,7 @@ export type TSaveDraftParams = {
 };
 
 export type TUploadMaterialParams = {
+  contentDuration?: number;
   contentName?: string;
   contentType: EContentType;
   contentUrl: string;

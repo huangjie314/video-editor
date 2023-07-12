@@ -10,11 +10,7 @@ import { synthesisData } from "src/view/video/playerDataUtil";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import PubSub from "pubsub-js";
 
-export function useSaveDraft(): [
-  IDraftInfo,
-  () => Promise<string | undefined>,
-  (name: string) => void,
-] {
+export function useSaveDraft(): [IDraftInfo, () => Promise<string | undefined>] {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const instanceMap = useAppSelector((state: RootState) => state.player.instanceMap);
   const draftInfo = useAppSelector((state: RootState) => state.player.draftInfo);
@@ -41,7 +37,15 @@ export function useSaveDraft(): [
       })) as any;
       result &&
         result.draftId &&
-        dispatch(setDraftInfo({ ...draftInfo, draftId: result.draftId, draftCover: url }));
+        dispatch(
+          setDraftInfo({
+            ...draftInfo,
+            materialMap,
+            rate: currentRate,
+            draftId: result.draftId,
+            draftCover: url,
+          }),
+        );
 
       // 通知update draft's list
       PubSub.publish("updateDraftList");
@@ -50,12 +54,5 @@ export function useSaveDraft(): [
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [materialMap, instanceMap, draftInfo]);
 
-  const fixDraftName = useCallback(
-    (name: string) => {
-      dispatch(setDraftInfo({ ...draftInfo, draftName: name }));
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    },
-    [draftInfo],
-  );
-  return [draftInfo, setSaveDraft, fixDraftName];
+  return [draftInfo, setSaveDraft];
 }

@@ -67,7 +67,7 @@ export function useFetchList<T, P extends IPageParams = { page: 1 }>(
       setPagenum(prev => prev + 1);
     },
     setRows: (rows: Array<T>, deleteCount: number) => {
-      setRows(rows);
+      setRows(rows.slice());
       setTotal(prev => prev - deleteCount);
     },
     reload,

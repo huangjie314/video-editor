@@ -1,19 +1,18 @@
 import Background from "src/view/video/mateiral/background";
 import DigitalMan from "src/view/video/mateiral/digitalMan";
 import { EDriveMode, ESubtitlesMode } from "./enum";
+import { IRateType } from "./playerInfo";
 
 export enum EMaterialType {
-  BACKGROUND, // 背景类型
   BACKGROUNDMUSIC, // 背景声音
   DIGITALMAN, // 数字人
   DIGITALMANVOICE, // 数字人声音 数字人音色
   AUDIO, // 音乐
-  PICTURE, // 图片(背景、装饰)
-
-  VIDEO, // 视频
-  COLOR, // 颜色
-  NONECOLOR, // 无颜色
   TEXT, // 文字暂无
+  BACKGROUND = "BACKGROUND", // 背景类型
+  PICTURE = "PICTURE", // 图片(背景、装饰)
+  VIDEO = "VIDEO", // 视频
+  COLOR = "COLOR", // 颜色
   // PREVIEWVIDEO, // 预览视频，已单独放置
 }
 
@@ -50,10 +49,6 @@ export interface IDigitalMan extends IControlBase {
   // positionVertical?: number; // 形象人垂直位置 固定值 0 0.1 0.2
   postureId: string; //  姿态id stand
   // zoom?: number; // 形象人缩放大小 固定值 1 0.8 0.6
-  render?(): void;
-  renderTrack?(): void;
-  init?(): void;
-  remove?(): void;
 }
 export interface IVideo extends IControlBase {
   url: string;
@@ -74,7 +69,7 @@ export interface IText extends IControlBase {
 }
 export interface IBackground extends IControlBase {
   type: EMaterialType;
-  url: string; // resourceUrl
+  url?: string; // resourceUrl
   color?: string;
 }
 // 数字人声音和音色
@@ -116,9 +111,15 @@ export interface IMaterialInstance {
   value: DigitalMan; // 后面追加 背景、装饰
 }
 
+export interface IFinishVideo {
+  url: string;
+  rate: number;
+}
+
 export interface IDraftInfo {
   draftId: number;
   draftName: string;
   draftCover: string;
-  loading?: boolean;
+  materialMap: any;
+  rate: IRateType;
 }

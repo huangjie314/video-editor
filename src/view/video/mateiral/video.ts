@@ -1,3 +1,5 @@
+import { getRateInfoByEmun, RATETYPE } from "src/config/playerInfo";
+import { IFinishVideo } from "src/types/materialType";
 import { IRateType } from "src/types/playerInfo";
 import { getVideoInfo } from "src/utils/utils";
 
@@ -10,11 +12,12 @@ class VideoMaterial {
   currentRate: IRateType;
   isDestroy = false;
   instance: any;
-  constructor(url: string, container: any, videodiv: any, currentRate: IRateType) {
-    this.url = url;
+  constructor(video: IFinishVideo, container: any, videodiv: any) {
+    this.url = video.url;
     this.container = container;
     this.videodiv = videodiv;
-    this.currentRate = currentRate;
+    const tempRate = getRateInfoByEmun(video.rate) || RATETYPE[0];
+    this.currentRate = tempRate;
   }
   async init() {
     const { height, width } = await getVideoInfo(this.url);
@@ -25,7 +28,8 @@ class VideoMaterial {
     if (this.isDestroy) {
       return;
     }
-    const { videodiv, height, width, currentRate, container } = this;
+    const { videodiv, height, width, currentRate, container, url } = this;
+    videodiv.current.src = url;
     const videoBitMap = new window.createjs.Bitmap(videodiv.current);
     const scale = currentRate.height / height;
     const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;

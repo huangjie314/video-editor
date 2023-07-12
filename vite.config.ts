@@ -51,6 +51,7 @@ export default defineConfig(({ mode }) => {
 			'import.meta.env.BOSS_ENV': JSON.stringify(process.env.BOSS_ENV || 'dev')
 		},
 		build: {
+			cssTarget: 'chrome58',
 			rollupOptions: {
 				external: ['react', 'react-dom'],
 				plugins: [

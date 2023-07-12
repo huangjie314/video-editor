@@ -7,6 +7,8 @@ export enum EContentType {
   MUSIC,
   /** 音频 */
   AUDIO,
+  /** 颜色 */
+  COLOR,
 }
 
 export enum EPlatform {

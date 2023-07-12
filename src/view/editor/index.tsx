@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { memo, useCallback, useEffect, useMemo } from "react";
 import styles from "./style.module.less";
 import { Layout } from "antd";
 import Header from "./header/index";
@@ -38,7 +38,6 @@ const Component: React.FC = () => {
   const [, setMaterialMapByDraft] = useMaterialMapByDraft();
   const selectInstance = useAppSelector((state: RootState) => state.player.selectInstance);
   const [isAttributeVidible, setAtrributeVidible] = useState(false);
-
   useMount(() => {
     fetchDefaultconfig().then(res => {
       if (res) {
@@ -64,6 +63,8 @@ const Component: React.FC = () => {
     setIsSynthesisPopShow(isShow);
   };
 
+  const SynthesisPopMemo = memo(SynthesisPop);
+
   return (
     <>
       <Layout style={{ height: "100vh", background: "#191919" }}>
@@ -87,10 +88,15 @@ const Component: React.FC = () => {
           </Layout.Content>
         </Layout>
       </Layout>
-      <SynthesisPop
-        isShowSynthesisPop={isSynthesisPopShow}
-        onShowSynthesisPop={handleSynthesisClick}
-      ></SynthesisPop>
+      <SynthesisPopMemo
+        attribute={useMemo(
+          () => ({
+            isShowSynthesisPop: isSynthesisPopShow,
+          }),
+          [isSynthesisPopShow],
+        )}
+        onShowSynthesisPop={useCallback(handleSynthesisClick, [])}
+      ></SynthesisPopMemo>
     </>
   );
 };

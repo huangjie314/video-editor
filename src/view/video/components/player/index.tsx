@@ -1,5 +1,5 @@
 import "./index.less";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
 import {
@@ -8,16 +8,17 @@ import {
   IBackgroundMusic,
   IDigitalMan,
   IDigitalManVoice,
-  IText,
+  IFinishVideo,
   TMaterialInstance,
 } from "src/types/materialType";
-import { useHotkeys } from "react-hotkeys-hook";
 import { EDriveMode } from "src/types/enum";
-import { playFinishedVideo, setInstanceMap, setSelectInstance } from "src/store/modules/player";
+import { recoverEditer, setInstanceMap, setSelectInstance } from "src/store/modules/player";
 import DigitalMan from "../../mateiral/digitalMan";
-import { useSaveDraft } from "src/hooks/useSaveDraft";
 import Background from "../../mateiral/background";
 import VideoMaterial from "src/view/video/mateiral/video";
+import useWatch from "src/hooks/useWatch";
+import { Button } from "antd";
+import { deepEqual } from "src/utils/utils";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
@@ -26,47 +27,46 @@ const videoStyle: React.CSSProperties = {
   right: "-1000px",
 };
 export default function Player() {
-  const videodiv = useRef() as any;
-  const backgroundRef = useRef() as any;
-  const digitalManRef = useRef() as any;
-  const backgroundAudio = useRef() as any;
-  const digitalManAudio = useRef() as any;
-  const canvas = useRef<HTMLCanvasElement | null>(null);
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const currentSpeed = useAppSelector((state: RootState) => state.player.speed);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
-  const instanceMap = useAppSelector((state: RootState) => state.player.instanceMap);
-  const finishedVideoUrl = useAppSelector((state: RootState) => state.player.finishedVideoUrl);
+  const finishedVideo = useAppSelector((state: RootState) => state.player.finishedVideo);
   const isPause = useAppSelector((state: RootState) => state.player.isPause);
   const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame);
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const selectMaterial = useAppSelector((state: RootState) => state.player.selectMaterial);
   const selectInstance = useAppSelector((state: RootState) => state.player.selectInstance);
-  const [videoUrl, setVideoUrl] = useState("");
+  const dispatch = useAppDispatch();
+
   const [bgAudioUrl, setBgAudioUrl] = useState("");
   const [digitalAudioUrl, setDigitalAudioUrl] = useState("");
-  const digitalMans = useRef<DigitalMan[]>();
-  const bgs = useRef<Background[]>();
+  const [bgLoad, setBgLoad] = useState(false);
+  const [digitalManLoad, setDigitalManLoad] = useState(false);
+
+  const [bgData, setBgData] = useState<IBackground[]>();
+  const [digitalManData, setDigitalManData] = useState<IDigitalMan[]>();
+  const [bgMusicData, setBgMusicData] = useState<IBackgroundMusic[]>();
+  const [digitalManVoiceData, setDigitalManVoiceData] = useState<IDigitalManVoice[]>();
+
+  const videoRef = useRef() as any;
+  const backgroundRef = useRef() as any;
+  const digitalManRef = useRef() as any;
+  const backgroundAudio = useRef() as any;
+  const digitalManAudio = useRef() as any;
+  const canvas = useRef<HTMLCanvasElement | null>(null);
+  const digitalManInstances = useRef<DigitalMan[]>();
+  const bgInstances = useRef<Background[]>();
   const maskInstance = useRef<any>();
-
   const videoInstance = useRef<VideoMaterial>();
-  const dispatch = useAppDispatch();
   const currentRateRef = useRef(currentRate);
-  const [, savaDraft] = useSaveDraft();
-  useHotkeys("ctrl+s", e => cutImageByCanvas(e));
-  const cutImageByCanvas = async (event: Event) => {
-    event.stopPropagation();
-    event.preventDefault();
-    savaDraft();
-  };
-
   const stage: any = new window.createjs.Stage(canvas.current);
   // stage.enableMouseOver();
-  const previewContain = new window.createjs.Container();
+  const previewContain = useRef(new window.createjs.Container());
   const digitalManContain = useRef(new window.createjs.Container());
   const videoContain = useRef(new window.createjs.Container());
   const trackerContainer = useRef(new window.createjs.Container());
-  stage.addChild(previewContain);
+
+  stage.addChild(previewContain.current);
   stage.addChild(digitalManContain.current);
   stage.addChild(videoContain.current);
   stage.addChild(trackerContainer.current);
@@ -75,11 +75,10 @@ export default function Player() {
   window.createjs.Ticker.addEventListener("tick", () => {
     stage.update();
   });
-
   window.createjs.Sound.registerPlugins([window.createjs.HTMLAudioPlugin]);
 
   useEffect(() => {
-    videodiv.current.playbackRate = currentSpeed.value;
+    videoRef.current.playbackRate = currentSpeed.value;
   }, [currentSpeed]);
 
   useEffect(() => {
@@ -91,46 +90,115 @@ export default function Player() {
     if (!previewContain) {
       return;
     }
-    if (finishedVideoUrl) {
-      clearPreviewContainer(previewContain);
-      dispatch(setSelectInstance());
-      setVideoUrl(finishedVideoUrl);
-      drawVideo(finishedVideoUrl);
+    if (finishedVideo.url) {
+      clearPreviewContainer();
+      drawVideo(finishedVideo);
     } else {
       if (videoInstance.current) {
-        setVideoUrl("");
-        clearPreviewContainer(previewContain);
-        addVoice();
-        addPic();
+        videoRef.current.src = "";
+        clearPreviewContainer();
+        resetAllMaterial();
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finishedVideoUrl]);
+  }, [finishedVideo]);
 
-  // TODO:这里设计还有点问题，只需要在初始化的时候遍历map，生成一个实例的map，后面添加素材创建实例追加进去就好了
-  // 删除也只需要删除画布上的实例
   useEffect(() => {
-    if (materialMap.size === 0 || finishedVideoUrl) {
+    if (materialMap.size === 0 || finishedVideo.url) {
       return;
     }
-    previewContain.removeChild(maskInstance.current);
-    renderMaterials();
+    previewContain.current.removeChild(maskInstance.current);
+    splitMaterialMap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [materialMap]);
 
-  useEffect(() => {
-    if (currentRateRef.current.value === currentRate.value) {
-      return;
-    }
-    currentRateRef.current = { ...currentRate };
-    clearPreviewContainer(previewContain);
-    renderMaterials();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentRate]);
+  useWatch(
+    bgData,
+    (newVal, oldVal) => {
+      if (
+        newVal &&
+        oldVal &&
+        newVal.length > 0 &&
+        oldVal.length > 0 &&
+        newVal[0].url === oldVal[0].url
+      ) {
+        return;
+      }
+      drawBg();
+    },
+    { immediate: true },
+  );
+
+  useWatch(
+    digitalManData,
+    (newVal, oldVal) => {
+      if (
+        newVal &&
+        oldVal &&
+        newVal.length > 0 &&
+        oldVal.length > 0 &&
+        deepEqual(newVal[0], oldVal[0])
+      ) {
+        return;
+      }
+      drawDigitalMans();
+    },
+    { immediate: true },
+  );
+  useWatch(
+    bgMusicData,
+    (newVal, oldVal) => {
+      if (
+        newVal &&
+        oldVal &&
+        newVal.length > 0 &&
+        oldVal.length > 0 &&
+        newVal[0].url === oldVal[0].url
+      ) {
+        return;
+      }
+      addBackgroungdMusicToStage();
+    },
+    { immediate: true },
+  );
+  useWatch(
+    digitalManVoiceData,
+    (newVal, oldVal) => {
+      if (
+        newVal &&
+        oldVal &&
+        newVal.length > 0 &&
+        oldVal.length > 0 &&
+        newVal[0].textAudioUrl === oldVal[0].textAudioUrl &&
+        newVal[0].drivingInput === oldVal[0].drivingInput
+      ) {
+        return;
+      }
+      addDigitalManVoiceToStage();
+    },
+    { immediate: true },
+  );
+
+  useWatch(
+    currentRate,
+    (newVal, oldVal) => {
+      if (newVal && oldVal && newVal.value === oldVal.value) {
+        return;
+      }
+      if (finishedVideo.url) {
+        return;
+      }
+      currentRateRef.current = { ...currentRate };
+      clearPreviewContainer();
+      resetAllMaterial();
+    },
+    { immediate: true },
+  );
+
   useEffect(() => {
     if (!selectMaterial || selectMaterial.type !== EMaterialType.DIGITALMAN) {
       dispatch(setSelectInstance());
-      dispatch(playFinishedVideo(""));
+      dispatch(recoverEditer());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectMaterial]);
@@ -145,92 +213,89 @@ export default function Player() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectInstance]);
 
-  const clearPreviewContainer = (container: any) => {
-    container.removeChild(maskInstance.current);
+  const resetAllMaterial = () => {
+    if (finishedVideo.url) {
+      return;
+    }
+    addBackgroungdMusicToStage();
+    addDigitalManVoiceToStage();
+    drawBg();
+    drawDigitalMans();
+  };
+
+  const splitMaterialMap = () => {
+    const bgs = materialMap.get(EMaterialType.BACKGROUND) || [];
+    setBgData(bgs);
+    const digitalMans = materialMap.get(EMaterialType.DIGITALMAN) || [];
+    setDigitalManData(digitalMans);
+    const audios = materialMap.get(EMaterialType.BACKGROUNDMUSIC) || [];
+    setBgMusicData(audios);
+    const voices = materialMap.get(EMaterialType.DIGITALMANVOICE) || [];
+    setDigitalManVoiceData(voices);
+  };
+
+  const clearPreviewContainer = () => {
+    previewContain.current.removeChild(maskInstance.current);
+    removeVideo();
     removeBgs();
     removeDigitalMans();
     const square = new window.createjs.Shape();
     square.graphics.beginFill("#000").drawRect(0, 0, currentRate.width, currentRate.height);
-    container.addChild(square);
+    previewContain.current.addChild(square);
     maskInstance.current = square;
-  };
-  const addVoice = () => {
-    addBackgroungdMusicToStage();
-    addDigitalManVoiceToStage();
-  };
-  const addPic = async () => {
-    drawBg();
-    drawDigitalMans();
-    drawPreviewText(previewContain);
-    setDispatchInstanceMap();
-  };
-  const renderMaterials = async () => {
-    if (!previewContain) {
-      return;
-    }
-    addVoice();
-    if (!checkReDraw(selectMaterial?.type)) {
-      return;
-    }
-    addPic();
-  };
-  const checkReDraw = (type: EMaterialType | undefined) => {
-    if (!type) {
-      return true;
-    }
-    if (type === EMaterialType.BACKGROUNDMUSIC || type === EMaterialType.DIGITALMANVOICE) {
-      return false;
-    }
-    return true;
   };
 
   const removeBgs = () => {
-    if (!bgs || !bgs.current) {
+    if (!bgInstances || !bgInstances.current) {
       return;
     }
-    for (let i = 0; i < bgs.current.length; i++) {
-      bgs.current[i].destroy();
+    for (let i = 0; i < bgInstances.current.length; i++) {
+      bgInstances.current[i].destroy();
     }
-    bgs.current = [];
+    bgInstances.current = [];
   };
 
-  const drawBg = () => {
+  const drawBg = useCallback(() => {
     removeBgs();
-    const backgroundMaterial = materialMap.get(EMaterialType.BACKGROUND) as IBackground[];
-    if (!backgroundMaterial || backgroundMaterial.length <= 0) {
+    if (!bgData || bgData.length <= 0) {
       return;
     }
+    setBgLoad(false);
     const tempBg = new Background(
-      backgroundMaterial[0],
+      bgData[0],
       dispatch,
       currentRate,
-      previewContain,
+      previewContain.current,
       backgroundRef,
+      videoRef,
     );
     tempBg.init().then(() => {
       tempBg.render();
+      setBgLoad(true);
     });
-    bgs.current = [tempBg];
-  };
+    bgInstances.current = [tempBg];
+    setInstanceMapData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bgData, currentRate]);
 
   const removeDigitalMans = () => {
-    if (!digitalMans || !digitalMans.current) {
+    if (!digitalManInstances || !digitalManInstances.current) {
       return;
     }
-    for (let i = 0; i < digitalMans.current.length; i++) {
-      digitalMans.current[i].destroy();
+    for (let i = 0; i < digitalManInstances.current.length; i++) {
+      digitalManInstances.current[i].destroy();
     }
-    digitalMans.current = [];
+    digitalManInstances.current = [];
   };
 
-  const drawDigitalMans = async () => {
+  const drawDigitalMans = useCallback(() => {
     removeDigitalMans();
-    const digitalManMaterial = materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
-    if (!digitalManMaterial || digitalManMaterial.length <= 0) {
+    if (!digitalManData || digitalManData.length <= 0) {
       return;
     }
+    setDigitalManLoad(false);
     const tempDigitalMan = new DigitalMan(
-      digitalManMaterial[0],
+      digitalManData[0],
       dispatch,
       currentRate,
       digitalManContain.current,
@@ -240,6 +305,7 @@ export default function Player() {
     );
     tempDigitalMan.init().then(() => {
       tempDigitalMan.render();
+      setDigitalManLoad(true);
       if (selectMaterial?.type === EMaterialType.DIGITALMAN) {
         dispatch(
           setSelectInstance({
@@ -249,67 +315,57 @@ export default function Player() {
         );
       }
     });
-    digitalMans.current = [tempDigitalMan];
+    digitalManInstances.current = [tempDigitalMan];
+    setInstanceMapData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [digitalManData, currentRate, selectMaterial]);
+
+  const setInstanceMapData = () => {
+    const tempInstanceMap = new Map<EMaterialType, Array<TMaterialInstance>>();
+    digitalManInstances.current &&
+      tempInstanceMap.set(EMaterialType.DIGITALMAN, digitalManInstances.current);
+    bgInstances.current && tempInstanceMap.set(EMaterialType.BACKGROUND, bgInstances.current);
+    dispatch(setInstanceMap(tempInstanceMap));
   };
 
   const removeVideo = () => {
-    videoInstance.current && videoInstance.current.destroy();
+    if (videoInstance.current) {
+      videoInstance.current.destroy();
+      videoInstance.current = undefined;
+    }
   };
 
-  const drawVideo = (url: string) => {
+  const drawVideo = (finishVideo: IFinishVideo) => {
     removeVideo();
-    const video = new VideoMaterial(url, videoContain.current, videodiv, currentRate);
+    setBgLoad(false);
+    const video = new VideoMaterial(finishVideo, videoContain.current, videoRef);
     video.init().then(() => {
       video.render();
+      setBgLoad(true);
     });
     videoInstance.current = video;
   };
 
-  const setDispatchInstanceMap = () => {
-    if (digitalMans.current && bgs.current) {
-      const tempInstanceMap = new Map<EMaterialType, Array<TMaterialInstance>>(instanceMap);
-      tempInstanceMap.set(EMaterialType.DIGITALMAN, digitalMans.current);
-      tempInstanceMap.set(EMaterialType.BACKGROUND, bgs.current);
-      dispatch(setInstanceMap(tempInstanceMap));
-    }
-  };
-
-  const addBackgroungdMusicToStage = () => {
-    // 目前只添加一段音频
-    const audioMaterial = materialMap.get(EMaterialType.BACKGROUNDMUSIC) as IBackgroundMusic[];
-    if (!audioMaterial || audioMaterial.length <= 0) {
+  const addBackgroungdMusicToStage = useCallback(() => {
+    if (!bgMusicData || bgMusicData.length <= 0) {
       return;
     }
-    setBgAudioUrl(audioMaterial[0].url);
-  };
+    setBgAudioUrl(bgMusicData[0].url);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bgMusicData]);
 
-  const addDigitalManVoiceToStage = () => {
-    // 目前只添加一段音频
-    const audioMaterial = materialMap.get(EMaterialType.DIGITALMANVOICE) as IDigitalManVoice[];
-    if (!audioMaterial || audioMaterial.length <= 0) {
+  const addDigitalManVoiceToStage = useCallback(() => {
+    if (!digitalManVoiceData || digitalManVoiceData.length <= 0) {
       return;
     }
-    const { drivingMode, textAudioUrl, drivingInput } = audioMaterial[0];
+    const { drivingMode, textAudioUrl, drivingInput } = digitalManVoiceData[0];
     const url = drivingMode === EDriveMode.TEXT ? textAudioUrl : drivingInput;
     if (!url) {
       return;
     }
     setDigitalAudioUrl(url);
-  };
-
-  const drawPreviewText = (container: any) => {
-    const textMaterial = materialMap.get(EMaterialType.TEXT) as IText[];
-    if (!textMaterial || textMaterial.length <= 0) {
-      return;
-    }
-    textMaterial.forEach(item => {
-      // 文字绘制
-      const text = new window.createjs.Text(item.content, "20px Arial", item.color);
-      // bounds = text1.getBounds();
-      // text.x = canvasOffset;
-      container.addChild(text);
-    });
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [digitalManVoiceData]);
 
   const videoPlayPause = () => {
     if (!isPause) {
@@ -319,10 +375,10 @@ export default function Player() {
       } else {
         tempCurrentFrame = currentFrame;
       }
-      if (videoUrl) {
-        videodiv.current.currentTime = tempCurrentFrame / 30;
-        videodiv.current.muted = false;
-        videodiv.current.play(); // 播放
+      if (videoRef.current.src) {
+        videoRef.current.currentTime = tempCurrentFrame / 30;
+        videoRef.current.muted = false;
+        videoRef.current.play(); // 播放
       } else {
         if (bgAudioUrl) {
           backgroundAudio.current.playbackRate = currentSpeed.value;
@@ -334,9 +390,9 @@ export default function Player() {
         }
       }
     } else {
-      if (videoUrl) {
-        videodiv.current.muted = true;
-        videodiv.current.pause();
+      if (videoRef.current.src) {
+        videoRef.current.muted = true;
+        videoRef.current.pause();
       } else {
         bgAudioUrl && backgroundAudio.current.pause();
         digitalAudioUrl && digitalManAudio.current.pause();
@@ -354,8 +410,7 @@ export default function Player() {
         <video
           style={videoStyle}
           width="250"
-          ref={videodiv}
-          src={videoUrl}
+          ref={videoRef}
           autoPlay={true}
           crossOrigin="anonymous"
           muted
@@ -366,6 +421,9 @@ export default function Player() {
           width={currentRate.width}
           height={currentRate.height}
         ></canvas>
+        {(!bgLoad || !digitalManLoad) && (
+          <Button className="video-player-loading" loading={!bgLoad || !digitalManLoad}></Button>
+        )}
       </div>
     </>
   );

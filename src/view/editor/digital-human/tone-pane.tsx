@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Col, Row } from "antd";
 import styles from "./style.module.less";
 import { classNames } from "utils/utils";
-import { fetchDubList } from "src/api/digital-human";
+import { fetchDubList } from "src/api/digitalHuman";
 import { useWatchDraftData } from "src/hooks/useDraft";
 import Audio from "../music-edit/audio";
 import InfiniteScroll from "react-infinite-scroll-component";

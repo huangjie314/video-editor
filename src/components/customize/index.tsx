@@ -9,6 +9,7 @@ type TCustomize = {
   style?: React.CSSProperties;
   image?: string;
   description?: React.ReactNode;
+  children?: React.ReactNode;
 };
 
 export const Loading: React.FC = () => {
@@ -37,10 +38,17 @@ export const NoData: React.FC<TCustomize> = ({
   image = new URL("src/assets/image/no-data.png", import.meta.url).href,
   description = "暂无数据",
 }) => {
-  return <Empty imageStyle={{ marginTop: "100px" }} image={image} description={description} />;
+  return (
+    <Empty style={{ marginBottom: 32, marginTop: 100 }} image={image} description={description} />
+  );
 };
 
-const Customize: React.FC<TCustomize> = ({ style, image, description = "您还没有数字人哦" }) => {
+const Customize: React.FC<TCustomize> = ({
+  style,
+  image,
+  description = "您还没有数字人哦",
+  children,
+}) => {
   const [state, { toggle }] = useToggle();
   const [qrcode, setQrcode] = useState<string>();
 
@@ -52,14 +60,18 @@ const Customize: React.FC<TCustomize> = ({ style, image, description = "您还�
 
   return (
     <div style={style}>
-      <NoData
-        image={image}
-        description={
-          <span className={styles.empty__desc}>
-            {description} <span onClick={toggle}>立即定制</span>
-          </span>
-        }
-      />
+      {children ? (
+        <div onClick={toggle}>{children}</div>
+      ) : (
+        <NoData
+          image={image}
+          description={
+            <span className={styles.empty__desc}>
+              {description} <span onClick={toggle}>立即定制</span>
+            </span>
+          }
+        />
+      )}
       <Modal
         width={700}
         centered

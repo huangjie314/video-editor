@@ -1,6 +1,6 @@
 import "./index.less";
 import { Button, Form, Input, Modal, Select } from "antd";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { fetchSynthesis } from "src/api/video";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
@@ -14,7 +14,9 @@ import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 const { useForm } = Form;
 
 interface ISynthesisPopProp {
-  isShowSynthesisPop: boolean;
+  attribute: {
+    isShowSynthesisPop: boolean;
+  };
   onShowSynthesisPop: (isShow: boolean) => void;
 }
 export interface ISynthsisFormData {
@@ -23,10 +25,7 @@ export interface ISynthsisFormData {
   resolution: string;
 }
 
-export default function SynthesisPop({
-  isShowSynthesisPop,
-  onShowSynthesisPop,
-}: ISynthesisPopProp) {
+export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthesisPopProp) {
   const [form] = useForm<ISynthsisFormData>();
   const [isShowExpendTip, setIsShowExpendTip] = useState<boolean>(false);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
@@ -62,7 +61,7 @@ export default function SynthesisPop({
 
   const onFinishFailed = () => {};
 
-  const handleExpendTipOk = async () => {
+  const handleExpendTipOk = useCallback(async () => {
     if (loading) {
       return;
     }
@@ -87,7 +86,8 @@ export default function SynthesisPop({
         setIsShowExpendTip(false);
       });
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [materialMap, instanceMap, currentRate, totleFrame, frameCount]);
   const handleExpendTipHide = () => {
     setIsShowExpendTip(false);
   };
@@ -97,7 +97,7 @@ export default function SynthesisPop({
         className="header-synthesis-pop"
         width={426}
         title="合成设置"
-        open={isShowSynthesisPop}
+        open={attribute.isShowSynthesisPop}
         footer={null}
       >
         <div className="header-line"></div>

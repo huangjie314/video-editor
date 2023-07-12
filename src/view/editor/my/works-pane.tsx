@@ -86,8 +86,11 @@ const WorksPane: React.FC = () => {
   });
   const [, setVideo] = useVideo();
 
-  const handleClickItem = (videoUrl: string) => {
-    setVideo(videoUrl);
+  const handleClickItem = (video: Record<string, any>) => {
+    setVideo({
+      url: video.videoUrl,
+      rate: video.videoSpecification,
+    });
   };
 
   const handleDownload = useCallback(({ videoName, videoUrl, videoId }: Record<string, any>) => {
@@ -115,7 +118,7 @@ const WorksPane: React.FC = () => {
           <List.Item className={styles.works__item}>
             <div
               onClick={() => {
-                handleClickItem(item.videoUrl);
+                handleClickItem(item);
               }}
             >
               <div className={styles.cover}>

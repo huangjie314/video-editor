@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Input, Select, Checkbox, Button, message } from "antd";
 import styles from "./style.module.less";
 import type { CheckboxChangeEvent } from "antd/es/checkbox";
-import { generateAudio, fetchAudioResult } from "src/api/digital-human";
+import { generateAudio, fetchAudioResult } from "src/api/digitalHuman";
 import { useDigitalManVoice } from "src/hooks/useMaterialMap";
 import { EDriveMode, ESubtitlesMode } from "src/types/enum";
 import T8tUplod from "src/components/t8t-upload";
@@ -114,10 +114,10 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     });
   };
 
-  const onUploadSuccess = (result: UploadResponse["result"], filename: string) => {
+  const onUploadSuccess = (result: UploadResponse["result"], rawFile: File) => {
     setAudioDriveData({
       hasAudioDriveFile: true,
-      filename,
+      filename: rawFile.name,
     });
 
     setDigitalManVoice({

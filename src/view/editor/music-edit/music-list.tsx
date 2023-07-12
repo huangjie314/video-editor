@@ -1,4 +1,4 @@
-import React, { useState, useRef, forwardRef, useImperativeHandle } from "react";
+import { useState, useRef, forwardRef, useImperativeHandle } from "react";
 import styles from "./style.module.less";
 import { classNames } from "utils/utils";
 import { Col, Row, Skeleton } from "antd";
@@ -11,19 +11,19 @@ import { useFetchList } from "src/hooks/useFetchList";
 import { EContentType } from "src/types/enum";
 import { LoadingOutlined } from "@ant-design/icons";
 import { EndMessage, Loading } from "src/components/customize";
-import { fetchMaterialList } from "src/api/material";
+import { fetchUserMaterialList } from "src/api/material";
 
 export type TRef = {
   refetch: () => void;
 };
 
-const MusicList: React.ForwardRefRenderFunction<TRef> = (props, ref) => {
+const MusicList = forwardRef<TRef | undefined>((props, ref) => {
   const audioRefList = useRef<HTMLAudioElement[]>([]);
   const [activeKey, setActiveKey] = useState<number>();
   const [, setBackgroundMusic] = useBackgroundMusic();
   const curPlayingAudio = useRef<HTMLAudioElement>();
 
-  const { rows, total, refetch, next } = useFetchList(fetchMaterialList, {
+  const { rows, total, refetch, next } = useFetchList(fetchUserMaterialList, {
     page: 1,
     contentType: EContentType.MUSIC,
   });
@@ -68,7 +68,7 @@ const MusicList: React.ForwardRefRenderFunction<TRef> = (props, ref) => {
   };
 
   return (
-    <div className={styles.music__list} id="musicListId">
+    <div className={styles.music__list} id="musicListContainer">
       <InfiniteScroll
         dataLength={rows.length}
         next={next}
@@ -83,8 +83,8 @@ const MusicList: React.ForwardRefRenderFunction<TRef> = (props, ref) => {
           )
         }
         endMessage={<EndMessage len={rows.length} />}
-        scrollableTarget="musicListId"
-        style={{ overflowX: "hidden" }}
+        scrollableTarget="musicListContainer"
+        style={{ overflow: "hidden" }}
       >
         <Row gutter={16}>
           {rows.map((item, index) => (
@@ -111,6 +111,6 @@ const MusicList: React.ForwardRefRenderFunction<TRef> = (props, ref) => {
       </InfiniteScroll>
     </div>
   );
-};
+});
 
-export default forwardRef(MusicList);
+export default MusicList;

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { classNames } from "utils/utils";
 import styles from "./style.module.less";
 import { Col, Row } from "antd";
-import { fetchDigitalHumanList } from "src/api/digital-human";
+import { fetchDigitalHumanList } from "src/api/digitalHuman";
 import { useDigitalMan } from "src/hooks/useMaterialMap";
 import { useWatchDraftData } from "src/hooks/useDraft";
 import { EndMessage, Loading } from "src/components/customize";

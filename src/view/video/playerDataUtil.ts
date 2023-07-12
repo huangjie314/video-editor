@@ -1,4 +1,4 @@
-import { RATETYPE } from "src/config/playerInfo";
+import { defaultRateType, getRateInfoByEmun } from "src/config/playerInfo";
 import {
   IBackgroundMusicParam,
   ISynthesis,
@@ -24,14 +24,13 @@ import DigitalMan from "./mateiral/digitalMan";
 export const synthesisData = (
   materialMap: Map<EMaterialType, TMateirals[]>,
   instanceMap: Map<EMaterialType, TMaterialInstance[]>,
-  rate: IRateType = RATETYPE[0],
+  rate: IRateType = defaultRateType,
   { videoName = "" }: any = {},
   audioDuration = 0,
 ): ISynthesis => {
   // 背景图片
   let pictureResourceList: Array<TPicResource> = [];
   const backgroundMaterial = instanceMap.get(EMaterialType.BACKGROUND) as Background[];
-  console.log("sendData backgroundMaterial:", backgroundMaterial);
 
   if (backgroundMaterial && backgroundMaterial.length > 0) {
     pictureResourceList = [backgroundMaterial[0].sendData() as TPicResource];
@@ -116,9 +115,12 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
     // speechSynthesisParam,
     // videoCover = "",
     // videoName,
+    videoSpecification = 1,
     videoSynthesisParam,
     backgroundMusicParam,
   } = draft;
+
+  const rateInfo = getRateInfoByEmun(videoSpecification) || defaultRateType;
 
   // 背景图片
   const backgroundMaterial = [] as IBackground[];
@@ -127,11 +129,14 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
       const {
         resourceId,
         resourceUrl,
+        type,
+        colorValue,
         // resourceMetadata: { positionX: x, positionY: y, scaling: scale },
       } = item;
       backgroundMaterial.push({
         id: resourceId,
-        type: EMaterialType.PICTURE,
+        type: type === EMaterialType.BACKGROUND ? EMaterialType.PICTURE : type,
+        color: colorValue,
         url: resourceUrl, // resourceUrl
         x: 0,
         y: 0,
@@ -161,11 +166,11 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
       apparelId,
       colorId,
       digitalHumanId,
-      positionHorizontal,
-      positionVertical,
+      positionHorizontal = 0,
+      positionVertical = 0,
       postureId,
       previewUrl: url = "",
-      zoom,
+      zoom = 1,
     } = videoSynthesisParam;
     digitalMan = [
       {
@@ -174,8 +179,8 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
         apparelId, // 服装id red_suit
         colorId, // 颜色id #c03d35
         digitalHumanId, // 形象人id yidan
-        x: positionHorizontal, // 形象人水平位置 固定值 -0.25 0 0.25
-        y: positionVertical, // 形象人垂直位置 固定值 0 0.1 0.2
+        x: positionHorizontal * rateInfo?.width, // 形象人水平位置 固定值 -0.25 0 0.25
+        y: positionVertical * rateInfo?.height, // 形象人垂直位置 固定值 0 0.1 0.2
         postureId, // 姿态id stand
         scale: zoom, // 形象人缩放大小 固定值 1 0.8 0.6
       },

@@ -49,7 +49,12 @@ export const SPEEDTYPE: Array<ISpeedType> = [
   { value: 3.0, label: "3.0" },
 ];
 
+export const getRateInfoByEmun = (value: number) => {
+  return RATETYPE.find(item => item.value === value);
+};
+
 export const frameCount = 30;
 export const defaultTotalFrame = 90;
-export const defaultRateType = RATETYPE[0];
+export const defaultRateType = RATETYPE[5];
 export const defaultSpeedType = SPEEDTYPE[2];
+export const defaultColor = "#000";

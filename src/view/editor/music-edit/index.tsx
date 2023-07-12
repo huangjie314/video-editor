@@ -12,9 +12,9 @@ import { TRef } from "./music-list";
 const EidtPane: React.FC = () => {
   const musicListRef = useRef<TRef>();
 
-  const onUploadSuccess = (result: UploadResponse["result"], filename: string) => {
+  const onUploadSuccess = (result: UploadResponse["result"], rawFile: File) => {
     uploadMaterial({
-      contentName: filename,
+      contentName: rawFile.name,
       contentUrl: result.url,
       contentType: EContentType.MUSIC,
     }).then(() => {
