@@ -120,7 +120,7 @@ export default function Player() {
         oldVal &&
         newVal.length > 0 &&
         oldVal.length > 0 &&
-        newVal[0].url === oldVal[0].url
+        newVal[0].id === oldVal[0].id
       ) {
         return;
       }

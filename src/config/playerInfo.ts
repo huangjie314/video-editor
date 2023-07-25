@@ -28,13 +28,13 @@ export const RATETYPE: Array<IRateType> = [
     value: 5,
     label: "3:4",
     width: 720,
-    height: 1280,
+    height: 960,
   },
   {
     value: 6,
     label: "9:16",
-    width: 480,
-    height: 853,
+    width: 720,
+    height: 1280,
   },
 ];
 
