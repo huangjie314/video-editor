@@ -7,7 +7,7 @@
     right: 0;
     bottom: 0;
     left: 0;
-    background-color: #000000;
+    background-color: #3399FE;
     background-image: url('/home-bg.png');
     background-repeat: no-repeat;
     background-size: 1920px auto;
@@ -22,15 +22,21 @@
   }
 }
 .header { 
-  width: 100%;
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: absolute;
+  position: fixed;
   z-index: 2;
-  left: 0;
   top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0,0,0,0.10);
+  .header__wrapper {
+    max-width: 1200px;
+    width: 100%;
+    height: 80px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
   .logo__img {
     width: 180px;
     height: 50px;
@@ -39,16 +45,18 @@
     width: 96px;
     height: 40px;
     border-radius: 6px;
-    border-width: 2px;
-    border-style: solid;
-    border-color: #3A8EF0 #6CC1F9 #6CC1F9 #3A8EF0;
-    background-color: transparent;
     cursor: pointer;
-    span {
-      font-family: PingFangSC-Semibold;
-        font-size: 14px;
-        color: #FFFFFF;
-        font-weight: 600;
+    background:linear-gradient(to right bottom, #6CC1F9, #FFFFFF);
+    padding: 2px;
+    > div {
+      height: 100%;
+      text-align: center;
+      border-radius: 6px;
+      background-color: #4686e5;
+      font-size: 14px;
+      line-height: 36px;
+      color: #FFFFFF;
+      font-weight: 600;
     }
   }
 }
@@ -67,18 +75,15 @@
     position: absolute;
     left: 0;
     top: 417px;
-    width: 250px;
+    width: 376px;
     height: 60px;    
-    background-image: linear-gradient(270deg, #6CC1F9 0%, #3A8EF0 100%);
+    background: #FFFFFF;
     border-radius: 6px;
-    border: none;
     cursor: pointer;
-    span {
-      font-family: MiSans-Regular;
-      font-size: 16px;
-      color: #FFFFFF;
-      font-weight: 400;
-    }
+    font-size: 16px;
+    line-height: 60px;
+    color: #3A8EF0;
+    text-align: center;
   }
   .section__bottom {
     position: absolute;
@@ -88,11 +93,11 @@
     width: 1200px;
     height: 192px;
   }
-  .play__icon {
-    width: 500px;
-    height: 500px;
+  .person {
+    width: 598px;
+    height: 701px;
     position: absolute;
-    top: 180px;
+    top: 42px;
     right: 50px;
   }
 }

@@ -208,7 +208,6 @@ export function useIsOpenEnableSubtitle() {
       return;
     }
     setDigitalManVoiceData(digitalVoiceMaterial[0]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [materialMap]);
 
   return useCallback(

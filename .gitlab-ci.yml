@@ -1,12 +1,12 @@
 # config|en: https://docs.gitlab.com/ee/ci/yaml/index.html
 stages:
   - install
-  # - lint
+  - lint
   - deploy
 
 .trigger: &trigger
   tags:
-    - runner-3
+    - runner-1
   only:
     - test
 
@@ -34,20 +34,20 @@ install:
       yarn --production=false;
       fi
 
-# lint:
-#   <<: *trigger
-#   stage: lint
-#   allow_failure: true
-#   cache:
-#     key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
-#     paths:
-#       - node_modules/
-#     policy: pull
-#   script:
-#     - nvm list && nvm use 16.17.0
-#     - node -v
+lint:
+  <<: *trigger
+  stage: lint
+  allow_failure: true
+  cache:
+    key: $CI_COMMIT_REF_SLUG-$CI_PROJECT_DIR
+    paths:
+      - node_modules/
+    policy: pull
+  script:
+    - nvm list && nvm use 16.17.0
+    - node -v
 
-#     - yarn lint
+    - yarn lint
 
 deploy:
   <<: *trigger

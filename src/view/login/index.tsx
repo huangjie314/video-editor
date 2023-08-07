@@ -3,7 +3,7 @@ import styles from "./style.module.less";
 import { Tabs } from "antd";
 import type { TabsProps } from "antd";
 // import PwdLogin from "./pwd-login";
-import MsgLogin from "./msg-login";
+import SmsLogin from "./sms-login";
 
 const items = [
   // {
@@ -12,24 +12,26 @@ const items = [
   //   children: <PwdLogin />,
   // },
   {
-    key: "msgLogin",
+    key: "smsLogin",
     label: `短信登录`,
-    children: <MsgLogin />,
+    children: <SmsLogin />,
   },
 ];
 
 const Login: React.FC<TabsProps> = () => (
-  <div className={styles.login}>
-    <div className={styles.login__bg}></div>
-    <img className={styles.login__txt} src="/login-txt.png" />
-    <Tabs
-      centered
-      tabBarGutter={180}
-      size="large"
-      className={styles.login__tabs}
-      defaultActiveKey="msgLogin"
-      items={items}
-    />
+  <div className={styles.page}>
+    <div className={styles.page__bg}></div>
+    <section className={styles.login__section}>
+      <div className={styles.left}></div>
+      <Tabs
+        centered
+        tabBarGutter={180}
+        size="large"
+        className={styles.login__tabs}
+        defaultActiveKey="smsLogin"
+        items={items}
+      />
+    </section>
   </div>
 );
 

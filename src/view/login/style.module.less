@@ -1,71 +1,73 @@
-.login {
+.page {
   width: 100%;
   height: 100vh;
   position: relative;
-  .login__bg {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    background-color: #000000;
-    background-image: url('/login-bg.png');
-    background-repeat: no-repeat;
-    background-repeat: no-repeat;
-    background-size: 1920px auto;
-    background-position: center top;
-  }
-  .login__txt {
-    width: 279px;
-    height: 162px;
-    position: absolute;
-    top: 32%;
-    right: 60%;
+}
+.page__bg {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: #3399FE;
+  .background('/home-bg.png', 1920px auto);
+  background-position: center top;
+}
+.login__section {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #FFFFFF;
+  box-shadow: 0px 5px 10px 0px rgba(0,0,0,0.05);
+  border-radius: 8px;
+  width: 960px;
+  height: 580px;
+  .left {
+    width: 400px;
+    height: 100%;
+    .background('/login-left.png');
+    float: left;
   }
 }
 .login__tabs {
-  background: rgba(26,28,26,0.90);
-  border-radius: 8px;
-  width: 620px;
-  max-width: 40%;
-  height: 477px;
+  height: 100%;
   color: #FFFFFF;
-  position: absolute;
-  top: 28%;
-  right: 18%;
+  padding-top: 45px;
   :global {
     .ant-tabs-nav {
       .ant-tabs-tab {
         font-size: 20px;
         color: #979997;
         padding: 30px 0;
-        letter-spacing: 1.5px;
+        letter-spacing: 2px;
       }
       &::before {
         content: '';
-        border-color: rgba(0,0,0,0.5);
+        border-color: rgba(236,238,236, 0.7);
       }
       .ant-tabs-tab-active {
         .ant-tabs-tab-btn {
-          color: #FFFFFF;
+          color: #3A8EF0;
           font-weight: 600;
         }
       }
     }
     .ant-tabs-ink-bar {
-      background: rgba(255,255,255,1);
+      background: rgba(58,142,240, 0.7);
     }
     .ant-tabs-content-holder {
-      padding: 0 100px;
+      padding: 0 70px;
     }
     .input-item {
       height: 48px;
       border: none;
       box-shadow: none !important;
-      color: #FFFFFF;
       font-size: 14px;
+      background: #ECEEEC;
+      border-radius: 4px;
       input {
-        color: #FFFFFF;
+        background-color: transparent;
       }
       img {
         cursor: pointer;

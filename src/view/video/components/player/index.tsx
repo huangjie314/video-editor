@@ -210,7 +210,6 @@ export default function Player() {
       return;
     }
     trackerContainer.current.visible = false;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectInstance]);
 
   const resetAllMaterial = () => {
@@ -351,7 +350,6 @@ export default function Player() {
       return;
     }
     setBgAudioUrl(bgMusicData[0].url);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bgMusicData]);
 
   const addDigitalManVoiceToStage = useCallback(() => {
@@ -364,7 +362,6 @@ export default function Player() {
       return;
     }
     setDigitalAudioUrl(url);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [digitalManVoiceData]);
 
   const videoPlayPause = () => {

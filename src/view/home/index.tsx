@@ -22,24 +22,24 @@ const Home: React.FC = () => {
     <>
       <div className={styles.home}>
         <div className={styles.home__bg}></div>
-        <div className={styles.home__stage}>
-          <header className={styles.header}>
+        <header className={styles.header}>
+          <div className={styles.header__wrapper}>
             <img className={styles.logo__img} src="/logo_50.png" />
             <Link to="/login">
-              <button className={styles.login__btn}>
-                <span>登录</span>
-              </button>
+              <div className={styles.login__btn}>
+                <div>登录</div>
+              </div>
             </Link>
-          </header>
+          </div>
+        </header>
+        <div className={styles.home__stage}>
           <section className={styles.section}>
             <img className={styles.section__txt} src="/home-txt.png" />
             <Customize>
-              <button className={styles.use__btn}>
-                <span>立即咨询</span>
-              </button>
+              <div className={styles.use__btn}>立即咨询</div>
             </Customize>
+            <img className={styles.person} src="/person.png" onClick={() => setModalOpen(true)} />
             <img className={styles.section__bottom} src="/home-bottom.png" />
-            <div className={styles.play__icon} onClick={() => setModalOpen(true)}></div>
           </section>
         </div>
       </div>
