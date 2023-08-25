@@ -4,6 +4,7 @@ import {
   defaultRateType,
   defaultSpeedType,
   getRateInfoByEmun,
+  getSpeedInfoByValue,
   RATETYPE,
 } from "src/config/playerInfo";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
@@ -48,6 +49,7 @@ const initialState: PlayerState = {
     draftCover: "",
     materialMap: undefined,
     rate: defaultRateType,
+    speed: defaultSpeedType,
   },
   isEdit: true,
   currentFrame: 0,
@@ -59,6 +61,7 @@ const initialState: PlayerState = {
   finishedVideo: {
     url: "",
     rate: 0,
+    speed: defaultSpeedType.value,
   },
   selectMaterial: undefined,
   selectInstance: undefined,
@@ -90,9 +93,11 @@ export const slice = createSlice({
       state.draftInfo = action.payload;
       state.materialMap = action.payload.materialMap;
       state.rate = action.payload.rate;
+      state.speed = action.payload.speed;
       state.finishedVideo = {
         url: "",
         rate: 0,
+        speed: defaultSpeedType.value,
       };
 
       const digitalMans = action.payload.materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
@@ -148,6 +153,7 @@ export const slice = createSlice({
       state.finishedVideo = {
         url: "",
         rate: 0,
+        speed: defaultSpeedType.value,
       };
       state.materialMap = reSetMaterial(state, action.payload);
     },
@@ -158,17 +164,19 @@ export const slice = createSlice({
       state.instanceMap = action.payload;
     },
     playFinishedVideo: (state, action: PayloadAction<IFinishVideo>) => {
-      const tempRate = getRateInfoByEmun(action.payload.rate) || RATETYPE[0];
+      const { rate, speed } = action.payload;
+      const tempRate = getRateInfoByEmun(rate) || RATETYPE[0];
       state.rate = tempRate;
-      state.speed = defaultSpeedType;
+      state.speed = getSpeedInfoByValue(speed) || defaultSpeedType;
       state.selectInstance = undefined;
-      const videoInfo = { ...action.payload, rate: action.payload.rate ? action.payload.rate : 0 };
+      const videoInfo = { ...action.payload, rate: rate };
       state.finishedVideo = videoInfo;
     },
     recoverEditer: state => {
       state.finishedVideo = {
         url: "",
         rate: 0,
+        speed: defaultSpeedType.value,
       };
     },
   },

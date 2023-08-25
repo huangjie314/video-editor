@@ -39,22 +39,25 @@ export const RATETYPE: Array<IRateType> = [
 ];
 
 export const SPEEDTYPE: Array<ISpeedType> = [
-  { value: 0.5, label: "0.5" },
-  { value: 0.75, label: "0.75" },
+  { value: 0.7, label: "0.7" },
+  { value: 0.8, label: "0.8" },
+  { value: 0.9, label: "0.9" },
   { value: 1.0, label: "1.0" },
-  { value: 1.25, label: "1.25" },
-  { value: 1.5, label: "1.5" },
-  { value: 1.75, label: "1.75" },
-  { value: 2.0, label: "2.0" },
-  { value: 3.0, label: "3.0" },
+  { value: 1.1, label: "1.1" },
+  { value: 1.2, label: "1.2" },
+  { value: 1.3, label: "1.3" },
 ];
 
 export const getRateInfoByEmun = (value: number) => {
   return RATETYPE.find(item => item.value === value);
 };
 
+export const getSpeedInfoByValue = (value: number) => {
+  return SPEEDTYPE.find(item => item.value === value);
+};
+
 export const frameCount = 30;
 export const defaultTotalFrame = 90;
 export const defaultRateType = RATETYPE[5];
-export const defaultSpeedType = SPEEDTYPE[2];
+export const defaultSpeedType = SPEEDTYPE[3];
 export const defaultColor = "#000";

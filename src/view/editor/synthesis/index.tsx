@@ -31,6 +31,7 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const instanceMap = useAppSelector((state: RootState) => state.player.instanceMap);
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
+  const currentSpeedObj = useAppSelector((state: RootState) => state.player.speed);
   const [remainingStr, setRemainingStr] = useState("");
   const [consumeTimeStr, setConsumeTimeStr] = useState("");
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
@@ -78,7 +79,14 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
     });
     if (uploadRes && uploadRes.status === 200) {
       const url = uploadRes.result.url;
-      const sendData = synthesisData(materialMap, instanceMap, currentRate, fieldValues, second);
+      const sendData = synthesisData(
+        materialMap,
+        instanceMap,
+        currentRate,
+        currentSpeedObj.value,
+        fieldValues,
+        second,
+      );
       fetchSynthesis({ ...sendData, videoCover: url }).then(() => {
         setLoading(false);
         form.resetFields();
@@ -87,7 +95,7 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [materialMap, instanceMap, currentRate, totleFrame, frameCount]);
+  }, [materialMap, instanceMap, currentRate, currentSpeedObj.value, totleFrame, frameCount]);
   const handleExpendTipHide = () => {
     setIsShowExpendTip(false);
   };

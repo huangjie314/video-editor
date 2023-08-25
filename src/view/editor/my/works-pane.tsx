@@ -90,6 +90,7 @@ const WorksPane: React.FC = () => {
     setVideo({
       url: video.videoUrl,
       rate: video.videoSpecification,
+      speed: video.speed,
     });
   };
 

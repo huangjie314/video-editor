@@ -12,6 +12,8 @@ import type { TToneItem } from "src/types/api";
 import { useIsOpenEnableSubtitle } from "src/hooks/useMaterialMap";
 import { useWatchDraftData } from "src/hooks/useDraft";
 import { useRequest } from "ahooks";
+import { useAppSelector } from "src/hooks/hooks";
+import { RootState } from "src/store";
 
 const { TextArea } = Input;
 
@@ -25,6 +27,7 @@ type TContentPane = {
 };
 
 const ContentPane: React.FC<TContentPane> = ({ tone }) => {
+  const currentSpeedObj = useAppSelector((state: RootState) => state.player.speed);
   const [audioDriveData, setAudioDriveData] = useState({
     hasAudioDriveFile: false,
     filename: "",
@@ -109,7 +112,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     updateContentData({
       genLoading: true,
     });
-    generateAudio(textContent, tone.timbreId).then(res => {
+    generateAudio(textContent, tone.timbreId, currentSpeedObj.value).then(res => {
       res && run(res.userMaterialId);
     });
   };

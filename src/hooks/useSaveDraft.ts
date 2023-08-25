@@ -15,7 +15,7 @@ export function useSaveDraft(): [IDraftInfo, () => Promise<string | undefined>] 
   const instanceMap = useAppSelector((state: RootState) => state.player.instanceMap);
   const draftInfo = useAppSelector((state: RootState) => state.player.draftInfo);
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
-
+  const currentSpeedObj = useAppSelector((state: RootState) => state.player.speed);
   const dispatch = useAppDispatch();
 
   const setSaveDraft = useCallback(async () => {
@@ -29,7 +29,7 @@ export function useSaveDraft(): [IDraftInfo, () => Promise<string | undefined>] 
     });
     if (uploadRes && uploadRes.status === 200) {
       const url = uploadRes.result.url;
-      const sendData = synthesisData(materialMap, instanceMap, currentRate);
+      const sendData = synthesisData(materialMap, instanceMap, currentRate, currentSpeedObj.value);
       const { result } = (await saveDraft({
         ...sendData,
         videoCover: url,
@@ -52,7 +52,7 @@ export function useSaveDraft(): [IDraftInfo, () => Promise<string | undefined>] 
       return url;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [materialMap, instanceMap, draftInfo]);
+  }, [materialMap, instanceMap, draftInfo, currentSpeedObj.value]);
 
   return [draftInfo, setSaveDraft];
 }

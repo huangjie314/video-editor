@@ -21,7 +21,12 @@ import {
 import { analyzeData } from "src/view/video/playerDataUtil";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { EDriveMode, ESubtitlesMode } from "src/types/enum";
-import { defaultRateType, getRateInfoByEmun } from "src/config/playerInfo";
+import {
+  defaultRateType,
+  defaultSpeedType,
+  getRateInfoByEmun,
+  getSpeedInfoByValue,
+} from "src/config/playerInfo";
 
 export function useMaterialMapByDraft(): [
   Map<EMaterialType, TMateirals[]> | undefined,
@@ -38,6 +43,7 @@ export function useMaterialMapByDraft(): [
     async (draft: any) => {
       const tempMaterialMap = analyzeData(draft);
       const rateInfo = getRateInfoByEmun(draft.videoSpecification) || defaultRateType;
+      const speedInfo = getSpeedInfoByValue(draft.speed) || defaultSpeedType;
       dispatch(
         setDraftInfo({
           draftId: draft.draftId,
@@ -45,6 +51,7 @@ export function useMaterialMapByDraft(): [
           draftCover: draft.videoCover,
           materialMap: tempMaterialMap,
           rate: rateInfo,
+          speed: speedInfo,
         }),
       );
     },
@@ -271,7 +278,7 @@ export function useCheckSynthesis() {
 export function useVideo(): [IFinishVideo, (video: IFinishVideo | undefined) => void] {
   const finishedVideo = useAppSelector((state: RootState) => state.player.finishedVideo);
   const dispatch = useAppDispatch();
-  const setFinishedVideoData = (video: IFinishVideo | undefined) => {
+  const setFinishedVideoData = (video?: IFinishVideo) => {
     if (video?.url) {
       dispatch(playFinishedVideo(video));
       return;

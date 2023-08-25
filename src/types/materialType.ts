@@ -1,7 +1,7 @@
 import Background from "src/view/video/mateiral/background";
 import DigitalMan from "src/view/video/mateiral/digitalMan";
 import { EDriveMode, ESubtitlesMode } from "./enum";
-import { IRateType } from "./playerInfo";
+import { IRateType, ISpeedType } from "./playerInfo";
 
 export enum EMaterialType {
   BACKGROUNDMUSIC, // 背景声音
@@ -114,6 +114,7 @@ export interface IMaterialInstance {
 export interface IFinishVideo {
   url: string;
   rate: number;
+  speed: number;
 }
 
 export interface IDraftInfo {
@@ -122,4 +123,5 @@ export interface IDraftInfo {
   draftCover: string;
   materialMap: any;
   rate: IRateType;
+  speed: ISpeedType;
 }

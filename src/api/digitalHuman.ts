@@ -1,4 +1,5 @@
 import type { IListResult, IPageParams } from "src/types/api";
+import { ISpeedType } from "src/types/playerInfo";
 import http from "src/utils/http";
 
 export const fetchDigitalHumanList = async ({
@@ -27,12 +28,14 @@ export const fetchDubList = async ({ page, size = 50 }: IPageParams) => {
 export const generateAudio = async (
   textContent: string,
   timbreId: number,
+  speed: ISpeedType["value"],
 ): Promise<{
   userMaterialId: number;
 } | void> => {
   const res = await http.post("/vms/user/synthetic/audio", {
     textContent,
     timbreId,
+    speed,
   });
   if (res.status === 200) {
     return res.result;

@@ -20,11 +20,13 @@ import { IRateType } from "src/types/playerInfo";
 import { getImageSize } from "src/utils/utils";
 import Background from "./mateiral/background";
 import DigitalMan from "./mateiral/digitalMan";
+import { ISpeedType } from "src/types/playerInfo";
 
 export const synthesisData = (
   materialMap: Map<EMaterialType, TMateirals[]>,
   instanceMap: Map<EMaterialType, TMaterialInstance[]>,
   rate: IRateType = defaultRateType,
+  speed: ISpeedType["value"],
   { videoName = "" }: any = {},
   audioDuration = 0,
 ): ISynthesis => {
@@ -95,6 +97,7 @@ export const synthesisData = (
     drivingMode,
     enableSubtitle,
     videoSpecification: rate.value,
+    speed: speed,
     textAudioUrl,
     pictureResourceList,
     speechSynthesisParam,

@@ -63,6 +63,7 @@ export type TSaveDraftParams = {
   drivingInput: string;
   textAudioUrl?: string;
   videoSpecification?: number;
+  speed: number;
   drivingMode: EDriveMode;
   enableSubtitle: ESubtitlesMode;
   pictureResourceList: Array<TPicResource>;
