@@ -1,6 +1,6 @@
-import { useState, useRef, forwardRef, useImperativeHandle } from "react";
+import { useState, forwardRef, useImperativeHandle } from "react";
 import styles from "./style.module.less";
-import { classNames } from "utils/utils";
+import { classNames, secondToTime } from "utils/utils";
 import { Col, Row, Skeleton } from "antd";
 import InfiniteScroll from "react-infinite-scroll-component";
 import AudioPlayer from "./audio";
@@ -18,10 +18,9 @@ export type TRef = {
 };
 
 const MusicList = forwardRef<TRef | undefined>((props, ref) => {
-  const audioRefList = useRef<HTMLAudioElement[]>([]);
   const [activeKey, setActiveKey] = useState<number>();
+  const [musicUrl, setMusicUrl] = useState<string>();
   const [, setBackgroundMusic] = useBackgroundMusic();
-  const curPlayingAudio = useRef<HTMLAudioElement>();
 
   const { rows, total, refetch, next } = useFetchList(fetchUserMaterialList, {
     page: 1,
@@ -40,30 +39,23 @@ const MusicList = forwardRef<TRef | undefined>((props, ref) => {
     };
   });
 
-  const bindAudioRef = (index: number) => (r: HTMLAudioElement) => {
-    audioRefList.current[index] = r;
-  };
-
-  const onClick = (item: any, index: number) => {
-    const clickedAudio = audioRefList.current[index];
+  const handleClick = (item: any) => {
     let payload: IBackgroundMusic;
     if (activeKey === item.id) {
       setActiveKey(undefined);
-      clickedAudio.pause();
+      setMusicUrl("");
       payload = {
         id: 0,
         url: "",
       };
     } else {
+      setMusicUrl(item.contentUrl);
       setActiveKey(item.id);
-      curPlayingAudio.current?.pause();
-      clickedAudio.play();
       payload = {
         id: item.id,
         url: item.contentUrl,
       };
     }
-    curPlayingAudio.current = clickedAudio;
     setBackgroundMusic(payload);
   };
 
@@ -87,9 +79,9 @@ const MusicList = forwardRef<TRef | undefined>((props, ref) => {
         style={{ overflow: "hidden" }}
       >
         <Row gutter={16}>
-          {rows.map((item, index) => (
+          {rows.map(item => (
             <Col className="gutter-row" span={8} key={item.id}>
-              <div className={styles.music__item} onClick={() => onClick(item, index)}>
+              <div className={styles.music__item} onClick={() => handleClick(item)}>
                 <div
                   className={classNames([
                     styles.music__cover,
@@ -97,11 +89,12 @@ const MusicList = forwardRef<TRef | undefined>((props, ref) => {
                   ])}
                 >
                   <div className={styles.disc__img}></div>
-                  <AudioPlayer
-                    ref={bindAudioRef(index)}
-                    className={styles.audio}
-                    src={item.contentUrl}
-                  />
+                  {item.contentDuration ? (
+                    <div className={styles.duration}>{secondToTime(item.contentDuration)}</div>
+                  ) : (
+                    // 兼容老方案显示时长
+                    <AudioPlayer className={styles.audio} src={item.contentUrl} />
+                  )}
                 </div>
                 <p className={styles.music__title}>{item.contentName}</p>
               </div>
@@ -109,6 +102,7 @@ const MusicList = forwardRef<TRef | undefined>((props, ref) => {
           ))}
         </Row>
       </InfiniteScroll>
+      {musicUrl ? <AudioPlayer src={musicUrl} autoPlay style={{ display: "none" }} /> : null}
     </div>
   );
 });

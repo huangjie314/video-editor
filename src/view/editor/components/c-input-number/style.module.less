@@ -1,0 +1,37 @@
+.input__number {
+  width: 60px;
+  background-color: @input-bgcolor;
+  border-color: rgba(76,78,76,1) !important;
+  :global {
+    .ant-input-number-prefix {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      top: 0;
+      z-index: 1;
+      font-size: 12px;
+      color: #4C4E4C;
+      margin-right: 8px;
+    }
+    .ant-input-number-input {
+      height: 28px;
+      font-size: 12px;
+      color: #979997;
+    }
+    .ant-input-number-handler-wrap {
+      width: 16px;
+      background-color: @block-hover-bgcolor;
+      padding-left: 1px;
+      .ant-input-number-handler {
+        border: none;
+        height: 50%;
+      }
+      .ant-input-number-handler-up {
+        border-bottom: 1px solid @input-bgcolor;
+      }
+      .ant-input-number-handler-up-inner, .ant-input-number-handler-down-inner {
+        color: #b4b4b4;
+      }
+    }
+  }
+}

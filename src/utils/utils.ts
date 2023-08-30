@@ -103,30 +103,61 @@ export const timeToFrame = (time: string): number => {
   return parseInt(timer[2]) + parseInt(timer[1]) * 30 + parseInt(timer[0]) * 30 * 60;
 };
 
-export const classNames = (classNameList: Array<string | null>): string => {
-  return classNameList.join(" ");
+export const timeToMS = (frame: number): number => {
+  const second = Math.floor(frame / 30) * 1000;
+  const ms = ((frame % 30) * 1000) / 30;
+  return second + ms;
+};
+
+export const classNames = (
+  ...args: Array<string | Record<string, boolean> | Array<string | null | undefined>>
+): string => {
+  const classess = [];
+  for (let i = 0, len = args.length; i < len; i++) {
+    const value = args[i];
+    if (!value) continue;
+    if (typeof value === "string") {
+      classess.push(value);
+    } else if (Array.isArray(value)) {
+      value.forEach(str => {
+        if (str) {
+          classess.push(str);
+        }
+      });
+    } else if (typeof value === "object") {
+      for (const key in value) {
+        if (value[key]) {
+          classess.push(key);
+        }
+      }
+    }
+  }
+  return classess.join(" ");
+};
+
+export const cloneObj = <T extends Record<string, any>>(source: T, target?: T): T => {
+  if (!target) return source;
+  const result: any = {};
+  Object.keys(source).forEach((key: keyof T) => {
+    result[key] = (target as T)[key];
+  });
+  return result;
 };
 
 // 获取图片的宽高
 export const getImageSize = async (url: string): Promise<{ width: number; height: number }> => {
-  return new Promise((resolve, reject) => {
-    try {
-      let image: HTMLImageElement | null = new Image();
-      image.onload = function () {
-        const width = image?.width || 0;
-        const height = image?.height || 0;
-        resolve({ width, height });
-        image?.removeAttribute("src");
-        image = null;
-      };
-      image.onerror = error => {
-        reject(error);
-        image = null;
-      };
-      image.src = url;
-    } catch (error) {
-      reject(error);
-    }
+  return new Promise(resolve => {
+    const image: HTMLImageElement = new Image();
+    image.onload = function () {
+      const width = image.width;
+      const height = image.height;
+      resolve({ width, height });
+    };
+    image.onerror = err => {
+      resolve({ width: 0, height: 0 });
+      console.error("getImageSize", err);
+    };
+    image.src = url;
   });
 };
 
@@ -254,4 +285,29 @@ export const deepEqual = (obj1: any, obj2: any): boolean => {
   }
 
   return true;
+};
+
+/**
+ * 生成指定长度的唯一ID
+ * @param {*} len
+ * @param {*} radix
+ */
+export const uuid = (len: number, radix: number) => {
+  const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".split("");
+  const uuid = [];
+  radix = radix || chars.length;
+  if (len) {
+    for (let i = 0; i < len; i++) uuid[i] = chars[0 | (Math.random() * radix)];
+  } else {
+    let r;
+    uuid[8] = uuid[13] = uuid[18] = uuid[23] = "-";
+    uuid[14] = "4";
+    for (let i = 0; i < 36; i++) {
+      if (!uuid[i]) {
+        r = 0 | (Math.random() * 16);
+        uuid[i] = chars[i == 19 ? (r & 0x3) | 0x8 : r];
+      }
+    }
+  }
+  return uuid.join("").toLocaleLowerCase();
 };

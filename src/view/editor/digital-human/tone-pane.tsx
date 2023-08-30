@@ -4,7 +4,7 @@ import styles from "./style.module.less";
 import { classNames } from "utils/utils";
 import { fetchDubList } from "src/api/digitalHuman";
 import { useWatchDraftData } from "src/hooks/useDraft";
-import Audio from "../music-edit/audio";
+import AudioPlayer from "../music-edit/audio";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useFetchList } from "src/hooks/useFetchList";
 import { EndMessage, Loading } from "src/components/customize";
@@ -68,7 +68,7 @@ const TonePane: React.FC<TTonePane> = props => {
           </Row>
         ) : null}
       </InfiniteScroll>
-      {timbreUrl ? <Audio src={timbreUrl} autoPlay style={{ display: "none" }} /> : null}
+      {timbreUrl ? <AudioPlayer src={timbreUrl} autoPlay style={{ display: "none" }} /> : null}
     </div>
   );
 };

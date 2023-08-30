@@ -1,7 +1,17 @@
 import Background from "src/view/video/mateiral/background";
 import DigitalMan from "src/view/video/mateiral/digitalMan";
-import { EDriveMode, ESubtitlesMode } from "./enum";
+import Text from "src/view/video/mateiral/text";
+import Mask from "src/view/video/mateiral/mask";
+import Picture from "src/view/video/mateiral/picture";
+import {
+  EDriveMode,
+  ESubtitlesMode,
+  ETextAlign,
+  ETextEnterAnimationType,
+  ETextOutAnimationType,
+} from "./enum";
 import { IRateType, ISpeedType } from "./playerInfo";
+import { ITextTween } from "./api";
 
 export enum EMaterialType {
   BACKGROUNDMUSIC, // 背景声音
@@ -28,12 +38,9 @@ interface IControlBase {
   offsetX?: number;
   offsetY?: number;
   originScale?: number;
+  uuid?: string;
+  alpha?: number;
   // 时间轴
-}
-export interface IPositionAndScale {
-  x?: number;
-  y?: number;
-  scale?: number;
 }
 // 数字人形象图片
 export interface IDigitalMan extends IControlBase {
@@ -49,6 +56,7 @@ export interface IDigitalMan extends IControlBase {
   // positionVertical?: number; // 形象人垂直位置 固定值 0 0.1 0.2
   postureId: string; //  姿态id stand
   // zoom?: number; // 形象人缩放大小 固定值 1 0.8 0.6
+  background?: IBackground;
 }
 export interface IVideo extends IControlBase {
   url: string;
@@ -59,15 +67,32 @@ export interface IAudio extends IControlBase {
   volume?: number;
 }
 export interface IPicture extends IControlBase {
+  id: number;
   url: string;
   contrast?: number; // 对比度
   luminance?: number; // 亮度
+  uuid: string;
 }
 export interface IText extends IControlBase {
-  content: string;
-  color: string;
+  id: number;
+  textContent?: string;
+  color?: string;
+  customFontId?: number;
+  fontName?: string;
+  lineSpacing: number;
+  fontSize: number;
+  textAlign?: ETextAlign;
+  uuid: string;
+  isBold?: boolean;
+  isItalics?: boolean;
+  letterSpacing?: number;
+  lineHeight?: number;
+  alpha?: number;
+  fontEffectStyleList?: ITextTween[];
 }
+export type IMask = IControlBase;
 export interface IBackground extends IControlBase {
+  id: number;
   type: EMaterialType;
   url?: string; // resourceUrl
   color?: string;
@@ -97,10 +122,10 @@ export type TMateirals =
   | IVideo
   | IAudio
   | IPicture
-  | IText
-  | DigitalMan;
+  | IText;
 
-export type TMaterialInstance = DigitalMan | Background;
+export type TViewMaterial = IBackground | IDigitalMan | IPicture | IText | IMask;
+export type TMaterialInstance = DigitalMan | Background | Picture | Text | Mask;
 export interface IMaterialKeyValue {
   type: EMaterialType;
   value: TMateirals;
@@ -108,7 +133,7 @@ export interface IMaterialKeyValue {
 
 export interface IMaterialInstance {
   type: EMaterialType;
-  value: DigitalMan; // 后面追加 背景、装饰
+  value: TMaterialInstance; // 后面追加 背景、装饰
 }
 
 export interface IFinishVideo {
@@ -124,4 +149,20 @@ export interface IDraftInfo {
   materialMap: any;
   rate: IRateType;
   speed: ISpeedType;
+}
+
+export interface IEnterAnimationInfo {
+  type: ETextEnterAnimationType | null;
+  beginTime: number;
+  duration: number;
+  isPlayed?: boolean;
+  cb?: () => void;
+}
+
+export interface IOutAnimationInfo {
+  type: ETextOutAnimationType | null;
+  beginTime: number;
+  duration: number;
+  isPlayed?: boolean;
+  cb?: () => void;
 }

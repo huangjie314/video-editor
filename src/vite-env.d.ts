@@ -23,10 +23,13 @@ declare module "@to8to/signature" {
   }
 }
 
+declare let createjs: any;
+
 interface Window {
   ssoclient: any;
   T8TSSO: any;
   createjs: any;
+  stage: unknown;
 }
 
 interface LooseObject {

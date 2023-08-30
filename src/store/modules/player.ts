@@ -16,18 +16,23 @@ import {
   IFinishVideo,
   IMaterialInstance,
   IMaterialKeyValue,
-  IPositionAndScale,
   TMateirals,
   TMaterialInstance,
 } from "src/types/materialType";
-// import { RootState } from ".."
 import { enableMapSet } from "immer";
+import { EEditState } from "src/types/enum";
+import Picture from "src/view/video/mateiral/picture";
+import Text from "src/view/video/mateiral/text";
+import { ITemplateInfo } from "src/types/api";
 enableMapSet();
 
 // Define a type for the slice state
 interface PlayerState {
+  draftId: number | null;
+  templateId: number | null;
   draftInfo: IDraftInfo;
-  isEdit: boolean;
+  templateInfo: ITemplateInfo;
+  editState: EEditState;
   currentFrame: number;
   totleFrame: number;
   rate: IRateType;
@@ -38,11 +43,12 @@ interface PlayerState {
   selectMaterial: IMaterialKeyValue | undefined;
   selectInstance: IMaterialInstance | undefined;
   instanceMap: any;
-  digitalManPositionAndScale: IPositionAndScale | undefined;
 }
 
 // Define the initial state using that type
 const initialState: PlayerState = {
+  draftId: null,
+  templateId: null,
   draftInfo: {
     draftId: 0,
     draftName: "未命名草稿",
@@ -51,7 +57,13 @@ const initialState: PlayerState = {
     rate: defaultRateType,
     speed: defaultSpeedType,
   },
-  isEdit: true,
+  templateInfo: {
+    coverUrl: "",
+    templateId: 0,
+    templateName: "",
+    templateType: 2, // 分辨率
+  },
+  editState: EEditState.EDIT,
   currentFrame: 0,
   totleFrame: 90,
   rate: defaultRateType,
@@ -66,32 +78,101 @@ const initialState: PlayerState = {
   selectMaterial: undefined,
   selectInstance: undefined,
   instanceMap: new Map(),
-  digitalManPositionAndScale: undefined,
 };
 
 const reSetMaterial = (state: any, materialMap: any) => {
   const digitalMans = materialMap.get(EMaterialType.DIGITALMAN);
+  const digitalManInstances = state.instanceMap.get(EMaterialType.DIGITALMAN);
+  let tempDigitalMan;
   if (digitalMans && digitalMans.length > 0) {
-    const tempDigitalMan = {
+    tempDigitalMan = {
       ...digitalMans[0],
-      ...state.digitalManPositionAndScale,
     };
-    const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
-    materialMapData.set(EMaterialType.DIGITALMAN, [tempDigitalMan]);
-    return materialMapData;
+    if (digitalManInstances && digitalManInstances.length > 0) {
+      const { x, y, scale, background } = digitalManInstances[0];
+      tempDigitalMan = {
+        ...tempDigitalMan,
+        x,
+        y,
+        scale,
+        background,
+      };
+    }
   }
-  return materialMap;
+  const pictures = materialMap.get(EMaterialType.PICTURE);
+  const pictureInstances = state.instanceMap.get(EMaterialType.PICTURE);
+  let tempPictures;
+  if (pictures && pictures.length > 0 && pictureInstances && pictureInstances.length > 0) {
+    tempPictures = [...pictures];
+    for (let i = 0; i < tempPictures.length; i++) {
+      const item = tempPictures[i];
+      const tempPictureInstance = pictureInstances.find(
+        (instance: Picture) => instance.uuid === item.uuid,
+      );
+      if (!tempPictureInstance) {
+        continue;
+      }
+      const { x, y, scale, alpha } = tempPictureInstance;
+      tempPictures[i] = {
+        ...item,
+        alpha,
+        x,
+        y,
+        scale,
+      };
+    }
+  }
+
+  const texts = materialMap.get(EMaterialType.TEXT);
+  const textInstances = state.instanceMap.get(EMaterialType.TEXT);
+  let tempTexts;
+  if (texts && texts.length > 0 && textInstances && textInstances.length > 0) {
+    tempTexts = [...texts];
+    for (let i = 0; i < tempTexts.length; i++) {
+      const item = tempTexts[i];
+      const tempTextInstance = textInstances.find((instance: Text) => instance.uuid === item.uuid);
+      if (!tempTextInstance) {
+        continue;
+      }
+      const { x, y, scale, fontName, fontSize, content, color } = tempTextInstance;
+      tempTexts[i] = {
+        ...item,
+        x,
+        y,
+        scale,
+        fontName,
+        fontSize,
+        content,
+        color,
+      };
+    }
+  }
+
+  const materialMapData = new Map<EMaterialType, TMateirals[]>(materialMap);
+  tempDigitalMan && materialMapData.set(EMaterialType.DIGITALMAN, [tempDigitalMan]);
+  tempPictures && materialMapData.set(EMaterialType.PICTURE, tempPictures);
+  tempTexts && materialMapData.set(EMaterialType.TEXT, tempTexts);
+  return materialMapData;
 };
 
 export const slice = createSlice({
   name: "player",
   initialState,
   reducers: {
+    setDraftId(state, action) {
+      state.draftId = action.payload;
+    },
+    setTemplateId(state, action) {
+      state.templateId = action.payload;
+    },
     setDraftInfo: (state, action: PayloadAction<IDraftInfo>) => {
       state.selectMaterial = undefined;
       state.selectInstance = undefined;
       state.draftInfo = action.payload;
+      // 同步draftId
+      state.draftId = action.payload.draftId;
       state.materialMap = action.payload.materialMap;
+      state.instanceMap = new Map();
       state.rate = action.payload.rate;
       state.speed = action.payload.speed;
       state.finishedVideo = {
@@ -99,18 +180,24 @@ export const slice = createSlice({
         rate: 0,
         speed: defaultSpeedType.value,
       };
-
-      const digitalMans = action.payload.materialMap.get(EMaterialType.DIGITALMAN) as IDigitalMan[];
-      if (digitalMans && digitalMans.length > 0) {
-        state.digitalManPositionAndScale = {
-          x: digitalMans[0].x,
-          y: digitalMans[0].y,
-          scale: digitalMans[0].scale,
-        };
-      }
     },
-    setIsEdit: (state, action: PayloadAction<boolean>) => {
-      state.isEdit = action.payload;
+    setTemplateInfo: (state, action: PayloadAction<any>) => {
+      state.selectMaterial = undefined;
+      state.selectInstance = undefined;
+      state.templateInfo = action.payload;
+      // 同步templateId
+      state.templateId = action.payload.templateId;
+      state.materialMap = action.payload.materialMap;
+      state.instanceMap = new Map();
+      state.rate = action.payload.templateType;
+      state.finishedVideo = {
+        url: "",
+        rate: 0,
+        speed: defaultSpeedType.value,
+      };
+    },
+    setEditState: (state, action: PayloadAction<EEditState>) => {
+      state.editState = action.payload;
     },
     setCurrentFrame: (state, action: PayloadAction<number>) => {
       state.currentFrame = action.payload;
@@ -140,9 +227,6 @@ export const slice = createSlice({
       materialMapData.set(EMaterialType.DIGITALMAN, [action.payload]);
       state.materialMap = reSetMaterial(state, materialMapData);
     },
-    setDigitalManPositionAndScale: (state, action: PayloadAction<IPositionAndScale>) => {
-      state.digitalManPositionAndScale = action.payload;
-    },
     setSelectMaterial: (state, action: PayloadAction<IMaterialKeyValue | undefined>) => {
       state.selectMaterial = action.payload;
     },
@@ -165,12 +249,10 @@ export const slice = createSlice({
     },
     playFinishedVideo: (state, action: PayloadAction<IFinishVideo>) => {
       const { rate, speed } = action.payload;
-      const tempRate = getRateInfoByEmun(rate) || RATETYPE[0];
-      state.rate = tempRate;
+      state.rate = getRateInfoByEmun(rate) || RATETYPE[0];
       state.speed = getSpeedInfoByValue(speed) || defaultSpeedType;
       state.selectInstance = undefined;
-      const videoInfo = { ...action.payload, rate: rate };
-      state.finishedVideo = videoInfo;
+      state.finishedVideo = { ...action.payload };
     },
     recoverEditer: state => {
       state.finishedVideo = {
@@ -183,8 +265,11 @@ export const slice = createSlice({
 });
 
 export const {
+  setDraftId,
+  setTemplateId,
   setDraftInfo,
-  setIsEdit,
+  setTemplateInfo,
+  setEditState,
   setCurrentFrame,
   setRate,
   setSpeed,
@@ -192,7 +277,6 @@ export const {
   setTotleFrame,
   setBackground,
   setDigitalMan,
-  setDigitalManPositionAndScale,
   setSelectMaterial,
   setSelectInstance,
   setMaterialMap,

@@ -8,14 +8,14 @@ class VideoMaterial {
   width = 100;
   height = 100;
   container: any;
-  videodiv: any;
+  videoEle: HTMLVideoElement;
   currentRate: IRateType;
   isDestroy = false;
   instance: any;
-  constructor(video: IFinishVideo, container: any, videodiv: any) {
+  constructor(video: IFinishVideo, container: any, videoEle: HTMLVideoElement) {
     this.url = video.url;
     this.container = container;
-    this.videodiv = videodiv;
+    this.videoEle = videoEle;
     const tempRate = getRateInfoByEmun(video.rate) || RATETYPE[0];
     this.currentRate = tempRate;
   }
@@ -28,9 +28,10 @@ class VideoMaterial {
     if (this.isDestroy) {
       return;
     }
-    const { videodiv, height, width, currentRate, container, url } = this;
-    videodiv.current.src = url;
-    const videoBitMap = new window.createjs.Bitmap(videodiv.current);
+    const { videoEle, height, width, currentRate, container, url } = this;
+    videoEle.src = url;
+    const myBuffer = new createjs.VideoBuffer(videoEle);
+    const videoBitMap = new createjs.Bitmap(myBuffer);
     const scale = currentRate.height / height;
     const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
     videoBitMap.x = tempCanvasOffsetLeft;
@@ -40,6 +41,7 @@ class VideoMaterial {
   }
   destroy() {
     this.isDestroy = true;
+    this.videoEle.src = "";
     this.container.removeChild(this.instance);
   }
 }

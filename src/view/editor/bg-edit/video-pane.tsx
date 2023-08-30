@@ -63,6 +63,7 @@ const VideoPane: React.FC = () => {
             <T8tUplod
               className={styles.upload}
               format={["mp4"]}
+              accept="video/*"
               onUploadSuccess={handleUploadSuccess}
               bizId={BIZ_ID_TYPE.VIDEO}
             />

@@ -63,6 +63,7 @@ const ImagePane: React.FC = () => {
             <T8tUplod
               className={styles.upload}
               format={["jpeg", "jpg", "png", "gif"]}
+              accept="image/*"
               onUploadSuccess={handleUploadSuccess}
               bizId={BIZ_ID_TYPE.VIDEO}
             />

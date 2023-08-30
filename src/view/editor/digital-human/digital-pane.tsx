@@ -22,7 +22,7 @@ const DigitalPane: React.FC = () => {
     }
   });
 
-  const onChooseDigital = (item: any) => {
+  const handleChooseDigital = (item: any) => {
     setActiveKey(item.digitalHumanId);
     setDigitalMan({
       ...item,
@@ -46,11 +46,10 @@ const DigitalPane: React.FC = () => {
             {rows.map(item => (
               <Col className="gutter-row" span={6} key={item.digitalHumanId}>
                 <div
-                  className={classNames([
-                    styles.digital__items,
-                    activeKey === item.digitalHumanId ? styles.active : null,
-                  ])}
-                  onClick={() => onChooseDigital(item)}
+                  className={classNames(styles.digital__items, {
+                    [styles.active]: activeKey === item.digitalHumanId,
+                  })}
+                  onClick={() => handleChooseDigital(item)}
                 >
                   <img src={item.anchorHeadImg} />
                   <span className={styles.digital__items__nickname}>{item.anchorName}</span>

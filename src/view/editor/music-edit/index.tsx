@@ -1,5 +1,5 @@
-import React, { useRef } from "react";
-import { Tabs } from "antd";
+import type React from "react";
+import { useRef } from "react";
 import T8tUplod from "src/components/t8t-upload";
 import styles from "./style.module.less";
 import MusicList from "./music-list";
@@ -8,15 +8,21 @@ import type { UploadResponse } from "src/components/t8t-upload/api";
 import { EContentType } from "src/types/enum";
 import { BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { TRef } from "./music-list";
+import { getAudioDuration } from "src/utils/utils";
+import CMaterialPanel from "../components/c-material-panel";
 
-const EidtPane: React.FC = () => {
+const EditPane: React.FC = () => {
   const musicListRef = useRef<TRef>();
 
-  const onUploadSuccess = (result: UploadResponse["result"], rawFile: File) => {
+  const handleUploadSuccess = async (result: UploadResponse["result"], rawFile: File) => {
+    const tempUrl = URL.createObjectURL(rawFile);
+    const audioInfo = await getAudioDuration(tempUrl);
+    URL.revokeObjectURL(tempUrl);
     uploadMaterial({
       contentName: rawFile.name,
       contentUrl: result.url,
       contentType: EContentType.MUSIC,
+      contentDuration: audioInfo?.duration,
     }).then(() => {
       musicListRef.current?.refetch();
     });
@@ -28,7 +34,8 @@ const EidtPane: React.FC = () => {
         <T8tUplod
           className={styles.upload}
           format={["mp3"]}
-          onUploadSuccess={onUploadSuccess}
+          accept="audio/*"
+          onUploadSuccess={handleUploadSuccess}
           bizId={BIZ_ID_TYPE.VIDEO}
         />
       </div>
@@ -38,15 +45,13 @@ const EidtPane: React.FC = () => {
 };
 
 const BgEdit: React.FC = () => (
-  <Tabs
+  <CMaterialPanel
     defaultActiveKey="editpane"
-    tabBarGutter={0}
-    className={styles.music__edit__tabs}
     items={[
       {
         key: "editpane",
         label: `编辑`,
-        children: <EidtPane />,
+        children: <EditPane />,
       },
     ]}
   />

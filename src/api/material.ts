@@ -1,5 +1,10 @@
 import http from "src/utils/http";
-import type { TUploadMaterialParams, TFetchMaterialParams, IListResult } from "src/types/api";
+import type {
+  TUploadMaterialParams,
+  TFetchMaterialParams,
+  IListResult,
+  TFetchTemplateParams,
+} from "src/types/api";
 import { message } from "antd";
 
 export const fetchUserMaterialList = async (
@@ -37,4 +42,13 @@ export const deleteMaterial = async (id: number) => {
     return true;
   }
   message.error(res.message || "删除失败");
+};
+
+export const fetchTemplateList = async (
+  params: TFetchTemplateParams,
+): Promise<IListResult<Record<string, any>> | void> => {
+  const res = await http.post("/vms/template/page", params);
+  if (res.status === 200) {
+    return res.result;
+  }
 };

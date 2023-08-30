@@ -1,0 +1,25 @@
+.material__tabs {
+  :global {
+    height: 100%;
+    .ant-tabs-nav{
+      background: #1E1E1E;
+      &::before {
+        content: none;
+      }
+      .ant-tabs-tab {
+        padding: 10px 20px;
+        font-size: 12px;
+        color: #979997;
+      }
+      .ant-tabs-tab-active {
+        background: @panel-color;
+        .ant-tabs-tab-btn {
+          color: #FFFFFF;
+        }
+      }
+    }
+    .ant-tabs-ink-bar {
+      display: none;
+    }
+  }
+}

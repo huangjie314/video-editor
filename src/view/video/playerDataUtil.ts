@@ -1,27 +1,37 @@
-import { defaultRateType, getRateInfoByEmun } from "src/config/playerInfo";
+import { defaultRateType } from "src/config/playerInfo";
 import {
+  IAnchorMask,
   IBackgroundMusicParam,
+  ICoreParams,
+  IFontEffect,
+  IStickerList,
   ISynthesis,
   IVideoSynthesisParams,
   TPicResource,
   TSpeechSynthesisParams,
+  TTemplateParams,
 } from "src/types/api";
-import { EDriveMode, ESubtitlesMode } from "src/types/enum";
+import { EDriveMode, ERequestNeedMaterialType, ESubtitlesMode } from "src/types/enum";
 import {
   EMaterialType,
   IBackground,
   IBackgroundMusic,
   IDigitalMan,
   IDigitalManVoice,
+  IPicture,
+  IText,
   TMateirals,
   TMaterialInstance,
 } from "src/types/materialType";
 import { IRateType } from "src/types/playerInfo";
-import { getImageSize } from "src/utils/utils";
+import { getImageSize, uuid } from "src/utils/utils";
 import Background from "./mateiral/background";
 import DigitalMan from "./mateiral/digitalMan";
 import { ISpeedType } from "src/types/playerInfo";
+import Picture from "./mateiral/picture";
+import Text from "./mateiral/text";
 
+// 视频合成和模板保存
 export const synthesisData = (
   materialMap: Map<EMaterialType, TMateirals[]>,
   instanceMap: Map<EMaterialType, TMaterialInstance[]>,
@@ -30,14 +40,65 @@ export const synthesisData = (
   { videoName = "" }: any = {},
   audioDuration = 0,
 ): ISynthesis => {
+  // 数字人声音音色
+  let drivingInput = "";
+  let drivingMode = EDriveMode.TEXT;
+  let enableSubtitle = 1;
+  let textAudioUrl = "";
+  const digitalManVoiceMaterial = materialMap.get(
+    EMaterialType.DIGITALMANVOICE,
+  ) as IDigitalManVoice[];
+  if (digitalManVoiceMaterial && digitalManVoiceMaterial.length > 0) {
+    const {
+      drivingInput: drivingInputTemp = "",
+      drivingMode: drivingModeTemp = EDriveMode.TEXT,
+      enableSubtitle: enableSubtitleTemp = ESubtitlesMode.NOTOPENTEXT,
+      textAudioUrl: textAudioUrlTemp = "",
+    } = digitalManVoiceMaterial[0];
+    drivingInput = drivingInputTemp;
+    drivingMode = drivingModeTemp;
+    enableSubtitle = enableSubtitleTemp;
+    textAudioUrl = textAudioUrlTemp;
+  }
+  return {
+    audioDuration,
+    drivingInput,
+    drivingMode,
+    enableSubtitle,
+    videoSpecification: rate.value,
+    speed: speed,
+    textAudioUrl,
+    videoCover: "",
+    videoName,
+    ...coreData(materialMap, instanceMap),
+  };
+};
+
+// 保存模板
+export const templateData = (
+  materialMap: Map<EMaterialType, TMateirals[]>,
+  instanceMap: Map<EMaterialType, TMaterialInstance[]>,
+): ICoreParams => {
+  return {
+    // coverUrl: string;
+    // templateId?: number;
+    // templateName: string;
+    // templateType: number;
+    ...coreData(materialMap, instanceMap),
+  };
+};
+
+// 素材核心数据
+export const coreData = (
+  materialMap: Map<EMaterialType, TMateirals[]>,
+  instanceMap: Map<EMaterialType, TMaterialInstance[]>,
+): ICoreParams => {
   // 背景图片
   let pictureResourceList: Array<TPicResource> = [];
   const backgroundMaterial = instanceMap.get(EMaterialType.BACKGROUND) as Background[];
-
   if (backgroundMaterial && backgroundMaterial.length > 0) {
     pictureResourceList = [backgroundMaterial[0].sendData() as TPicResource];
   }
-
   // 背景音乐
   let backgroundMusicParam = {} as IBackgroundMusicParam;
   const backgroundMusicMaterial = materialMap.get(
@@ -50,21 +111,16 @@ export const synthesisData = (
       resourceUrl,
     };
   }
-
   // 数字人数据
   let videoSynthesisParam = {} as IVideoSynthesisParams;
   const digitalManMaterial = instanceMap.get(EMaterialType.DIGITALMAN) as DigitalMan[];
+  let anchorMask: IAnchorMask | null = null;
   if (digitalManMaterial && digitalManMaterial.length > 0) {
     videoSynthesisParam = digitalManMaterial[0].sendData() as IVideoSynthesisParams;
+    anchorMask = digitalManMaterial[0].sendDataForMask();
   }
-
   // 数字人声音音色
   let speechSynthesisParam = {} as TSpeechSynthesisParams;
-  let drivingInput = "";
-  let drivingMode = EDriveMode.TEXT;
-  let enableSubtitle = 1;
-  let textAudioUrl = "";
-
   const digitalManVoiceMaterial = materialMap.get(
     EMaterialType.DIGITALMANVOICE,
   ) as IDigitalManVoice[];
@@ -74,15 +130,7 @@ export const synthesisData = (
       styleType = "1",
       timbreId = 1,
       toneId = "yaxin-female",
-      drivingInput: drivingInputTemp = "",
-      drivingMode: drivingModeTemp = EDriveMode.TEXT,
-      enableSubtitle: enableSubtitleTemp = ESubtitlesMode.NOTOPENTEXT,
-      textAudioUrl: textAudioUrlTemp = "",
     } = digitalManVoiceMaterial[0];
-    drivingInput = drivingInputTemp;
-    drivingMode = drivingModeTemp;
-    enableSubtitle = enableSubtitleTemp;
-    textAudioUrl = textAudioUrlTemp;
     speechSynthesisParam = {
       styleId,
       styleType,
@@ -90,25 +138,41 @@ export const synthesisData = (
       toneId,
     };
   }
-
+  // 贴图
+  const pictures: IStickerList[] = [];
+  const pictureMaterial = instanceMap.get(EMaterialType.PICTURE) as Picture[];
+  if (pictureMaterial && pictureMaterial.length > 0) {
+    pictureMaterial.forEach(item => {
+      pictures.push(item.sendData());
+    });
+  }
+  // 文字
+  const texts: IFontEffect[] = [];
+  const textMaterial = instanceMap.get(EMaterialType.TEXT) as Text[];
+  if (textMaterial && textMaterial.length > 0) {
+    textMaterial.forEach(item => {
+      texts.push(item.sendData());
+    });
+  }
+  const material = {
+    anchorMask,
+    // TODO 暂时粗暴处理贴纸与花字的层级关系
+    materialList: [...pictures, ...texts],
+  };
   return {
-    audioDuration,
-    drivingInput,
-    drivingMode,
-    enableSubtitle,
-    videoSpecification: rate.value,
-    speed: speed,
-    textAudioUrl,
     pictureResourceList,
     speechSynthesisParam,
-    videoCover: "",
-    videoName,
+    material,
     videoSynthesisParam,
     backgroundMusicParam,
   };
 };
 
-export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]> => {
+// 解析数据
+export const analyzeData = (
+  draft: ISynthesis | TTemplateParams,
+  rateInfo: IRateType = defaultRateType,
+): Map<EMaterialType, TMateirals[]> => {
   const materialMap = new Map<EMaterialType, TMateirals[]>();
   const {
     // drivingInput = "你好我是数字人大哥，别打我",
@@ -118,16 +182,15 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
     // speechSynthesisParam,
     // videoCover = "",
     // videoName,
-    videoSpecification = 1,
+    material,
+    // videoSpecification = 1,
     videoSynthesisParam,
     backgroundMusicParam,
   } = draft;
-
-  const rateInfo = getRateInfoByEmun(videoSpecification) || defaultRateType;
-
+  const { anchorMask, materialList = [] } = material || {};
   // 背景图片
-  const backgroundMaterial = [] as IBackground[];
   if (pictureResourceList) {
+    const backgroundMaterial = [] as IBackground[];
     pictureResourceList.forEach(item => {
       const {
         resourceId,
@@ -148,7 +211,6 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
     });
     materialMap.set(EMaterialType.BACKGROUND, backgroundMaterial);
   }
-
   // 背景音乐
   if (backgroundMusicParam) {
     let backgroundMusicMaterial = {} as IBackgroundMusic[];
@@ -161,6 +223,7 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
     ];
     materialMap.set(EMaterialType.BACKGROUNDMUSIC, backgroundMusicMaterial);
   }
+  // 数字人
   if (videoSynthesisParam) {
     // 数字人
     let digitalMan = [] as IDigitalMan[];
@@ -188,9 +251,75 @@ export const analyzeData = (draft: ISynthesis): Map<EMaterialType, TMateirals[]>
         scale: zoom, // 形象人缩放大小 固定值 1 0.8 0.6
       },
     ];
+    if (anchorMask) {
+      digitalMan[0].background = {
+        type: EMaterialType.BACKGROUND,
+        id: anchorMask.maskBackgroundId!,
+        url: anchorMask.maskBackgroundUrl,
+      };
+    }
     materialMap.set(EMaterialType.DIGITALMAN, digitalMan);
   }
-
+  // @小控件（贴纸、花字等等）
+  const pictureData = [] as IPicture[];
+  const textData = [] as IText[];
+  for (let i = 0, len = materialList.length; i < len; i++) {
+    const widget = materialList[i];
+    if (widget.materialType === ERequestNeedMaterialType.STICKER) {
+      const { opacity, scale, stickerUrl: url, x, y, stickerId: id } = widget as IStickerList;
+      pictureData.push({
+        alpha: opacity,
+        scale,
+        url,
+        x,
+        y,
+        id,
+        uuid: uuid(8, 16),
+      });
+    } else if (widget.materialType === ERequestNeedMaterialType.TEXT) {
+      const {
+        color,
+        fontEffectStyleList,
+        customFontId,
+        fontName,
+        fontSize,
+        fontStyleId, //花字id
+        bold,
+        italics,
+        letterSpacing, //字距
+        lineHeight, // 行高
+        lineSpacing, // 行距
+        textAlign,
+        opacity,
+        scale,
+        textContent,
+        x,
+        y,
+      } = widget as IFontEffect;
+      textData.push({
+        color,
+        customFontId,
+        fontName,
+        fontSize: fontSize,
+        id: fontStyleId,
+        isBold: bold === 1 ? true : false,
+        isItalics: italics === 1 ? true : false,
+        letterSpacing,
+        lineHeight,
+        lineSpacing,
+        textAlign,
+        alpha: opacity,
+        scale,
+        textContent,
+        x,
+        y,
+        uuid: uuid(8, 16),
+        fontEffectStyleList,
+      });
+    }
+  }
+  materialMap.set(EMaterialType.PICTURE, pictureData);
+  materialMap.set(EMaterialType.TEXT, textData);
   return materialMap;
 };
 

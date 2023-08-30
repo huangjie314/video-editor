@@ -12,6 +12,8 @@
 
 @background-color: #191919;
 @panel-color: #333533;
+@input-bgcolor: #1A1C1A;
+@block-hover-bgcolor: #4C4E4C;
 
 // mix-in
 .background(@url, @size: 100%) {
@@ -28,5 +30,27 @@
   border: 2px solid transparent;
   &.active {
     border-color: rgba(58,142,240,1);
+  }
+}
+.material-area-second-tabs() {
+  :global {
+    height: 100%;
+    overflow: hidden;
+    .ant-tabs-nav {
+      background: transparent !important;
+      .ant-tabs-nav-wrap {
+        margin-left: 18px;
+        margin-bottom: 16px;
+      }
+      &::before {
+        content: '' !important;
+        border-color: #4C4E4C !important;
+      }
+      .ant-tabs-tab {
+        padding: 6px 24px !important;
+        background: #1A1C1A !important;
+        border-radius: 4px;
+      }
+    }
   }
 }

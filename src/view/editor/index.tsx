@@ -2,8 +2,9 @@ import React, { memo, useCallback, useEffect, useMemo } from "react";
 import styles from "./style.module.less";
 import { Layout } from "antd";
 import Header from "./header/index";
-import Slider from "./slider/index";
-import type { TMenuItem } from "./slider";
+import SiderBar from "./siderbar/index";
+import { defaultMenuItem } from "./siderbar/config";
+import type { TMenuItem } from "./siderbar/config";
 import { useState } from "react";
 import Video from "../video";
 import SynthesisPop from "./synthesis";
@@ -15,7 +16,8 @@ import { fetchDefaultconfig } from "src/api/draft";
 import { useMaterialMapByDraft } from "src/hooks/useMaterialMap";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
-import { AliveScope } from "react-activation";
+import KeepAlive, { AliveScope } from "react-activation";
+import { EMaterialType } from "src/types/materialType";
 
 const headerStyle: React.CSSProperties = {
   position: "relative",
@@ -32,7 +34,7 @@ const siderStyle: React.CSSProperties = {
 };
 
 const Component: React.FC = () => {
-  const [tabElement, setTabElement] = useState<React.ReactNode>(null);
+  const [menuItem, setMenuItem] = useState<TMenuItem>(defaultMenuItem);
   const [isSynthesisPopShow, setIsSynthesisPopShow] = useState(false);
   const [draftData, setDraftData] = useState<TDraftData | any>({});
   const [, setMaterialMapByDraft] = useMaterialMapByDraft();
@@ -48,15 +50,15 @@ const Component: React.FC = () => {
   });
 
   useEffect(() => {
-    if (selectInstance) {
+    if (selectInstance && selectInstance.type === EMaterialType.DIGITALMAN) {
       setAtrributeVidible(true);
     } else {
       setAtrributeVidible(false);
     }
   }, [selectInstance]);
 
-  const onClickSliderItem = (payload: TMenuItem) => {
-    setTabElement(payload.element);
+  const handleClickItem = (payload: TMenuItem) => {
+    setMenuItem(payload);
   };
 
   const handleSynthesisClick = (isShow: boolean) => {
@@ -73,12 +75,18 @@ const Component: React.FC = () => {
         </Layout.Header>
         <Layout hasSider style={{ height: "100%", background: "transparent" }}>
           <Layout.Sider style={siderStyle} width={108}>
-            <Slider onClickSliderItem={onClickSliderItem} />
+            <SiderBar onClickItem={handleClickItem} />
           </Layout.Sider>
           <Layout.Content className={styles.content__layout}>
             <DraftContext.Provider value={{ draftData, setDraftData }}>
               <div className={styles.material__area}>
-                <AliveScope>{tabElement}</AliveScope>
+                <AliveScope>
+                  {menuItem?.cache ? (
+                    <KeepAlive id={menuItem.key}>{menuItem.element}</KeepAlive>
+                  ) : (
+                    menuItem?.element
+                  )}
+                </AliveScope>
               </div>
             </DraftContext.Provider>
             <div className={styles.preview__area}>

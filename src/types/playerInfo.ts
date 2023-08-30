@@ -10,17 +10,28 @@ export interface ISpeedType {
   label: string;
 }
 
+export enum EDirection {
+  TOPIN,
+  BOTTOMIN,
+  LEFTIN,
+  RIGHTIN,
+  TOPOUT,
+  BOTTOMOUT,
+  LEFTOUT,
+  RIGHTOUT,
+}
+
 export enum ECanvasOffesetDirection {
   x,
   y,
 }
 
 export enum ETrackDirection {
-  CENTER,
-  TOPLEFT,
-  TOPRIGHT,
-  BOTTOMLEFT,
-  BOTTOMRIGHT,
+  CENTER = "center",
+  TOPLEFT = "top left",
+  TOPRIGHT = "top right",
+  BOTTOMLEFT = "bottom left",
+  BOTTOMRIGHT = "bottom right",
 }
 
 export interface ITrackerInstance {

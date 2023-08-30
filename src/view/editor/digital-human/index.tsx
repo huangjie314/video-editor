@@ -1,24 +1,27 @@
 import React, { useState } from "react";
-import { Tabs } from "antd";
-import styles from "./style.module.less";
 import DigitalPane from "./digital-pane";
 import TonePane from "./tone-pane";
 import ContentPane from "./content-pane";
+import DigitalBgPane from "./digital-bg-pane";
 import type { TToneItem } from "src/types/api";
+import CMaterialPanel from "../components/c-material-panel";
 
 const DigitalHuman: React.FC = () => {
   const [tone, setTone] = useState<Partial<TToneItem>>();
 
   return (
-    <Tabs
+    <CMaterialPanel
       defaultActiveKey="1"
-      tabBarGutter={0}
-      className={styles.digital_human_tabs}
       items={[
         {
           key: "digitalHumanPane",
           label: `数字人`,
           children: <DigitalPane />,
+        },
+        {
+          key: "digitalHumanBgPane",
+          label: `画面`,
+          children: <DigitalBgPane />,
         },
         {
           key: "tonePane",

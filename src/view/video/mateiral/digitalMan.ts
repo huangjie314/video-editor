@@ -1,83 +1,65 @@
-import { setDigitalManPositionAndScale, setSelectInstance } from "src/store/modules/player";
-import { setScale, setX, setY } from "src/store/modules/attribute";
-import { EMaterialType, IDigitalMan } from "src/types/materialType";
-import { ETrackDirection, IRateType, ITrackerInstance } from "src/types/playerInfo";
-import { getImageSize, urlSymbol } from "src/utils/utils";
-import { IVideoSynthesisParams } from "src/types/api";
+import { setSelectInstance } from "src/store/modules/player";
+import { EMaterialType, IBackground, IDigitalMan } from "src/types/materialType";
+import { IRateType } from "src/types/playerInfo";
+import { getImageSize } from "src/utils/utils";
+import { IAnchorMask, IVideoSynthesisParams } from "src/types/api";
+import MaterialBase from "./materialBase";
+import Mask from "./mask";
+import { createImage } from "src/utils/url";
 
-class DigitalMan {
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  scale?: number;
-  rotate?: number;
-  isControl?: boolean; // 是否允许拖拽
-  id?: number;
-  offsetX?: number;
-  offsetY?: number;
-  originScale?: number;
-  container: any;
-  trackerContainer: any;
-  stage: any;
-  instance?: any;
-  trackerInstance: ITrackerInstance = {
-    topLeft: null,
-    topRight: null,
-    center: null,
-    bottomLeft: null,
-    bottomRight: null,
-    frame: null,
-  };
+class DigitalMan extends MaterialBase {
   currentRate: IRateType;
-  digitalManRef: any;
-  dispatch: any;
   url: string;
   anchorId?: number = 0; // 主播表id
-  apparelId = "red_suit"; // 服装id
-  colorId = "#c03d35"; // 颜色id
-  digitalHumanId = "yidan"; // 形象人id
-  postureId = "stand"; //  姿态id stand: string;
-  isRenderTracker = false;
+  apparelId; // 服装id
+  colorId; // 颜色id
+  digitalHumanId; // 形象人id
+  postureId; //  姿态id stand: string;
   bindEventFun: any;
-  isDestroyed = false;
+
+  bgInstance: any;
+  maskInstance: any;
+  bgAttribute = {
+    width: 100,
+    height: 100,
+  };
+  maskMaterial: Mask | undefined;
+  background: IBackground | undefined;
   constructor(
     digitalMan: IDigitalMan,
     dispatch: any,
     currentRate: IRateType,
     container: any,
     trackerContainer: any,
-    digitalManRef: any,
     stage: any,
   ) {
-    this.container = container;
-    this.trackerContainer = trackerContainer;
+    const tempDigitalMan: IDigitalMan = {
+      ...digitalMan,
+      isControl: true,
+    };
+    super(tempDigitalMan, dispatch, container, trackerContainer, stage);
     this.currentRate = currentRate;
-    this.dispatch = dispatch;
-    this.digitalManRef = digitalManRef;
-    this.stage = stage;
     const {
       url = "",
-      x = 0,
-      y = 0,
-      scale = 1,
       anchorId,
       digitalHumanId = "yidan",
       apparelId = "red_suit",
       colorId = "#c03d35",
       postureId = "stand",
+      background,
     } = digitalMan;
     this.url = url;
-    this.x = x;
-    this.y = y;
-    this.scale = scale;
     this.anchorId = anchorId;
     this.digitalHumanId = digitalHumanId;
     this.apparelId = apparelId;
     this.colorId = colorId;
     this.postureId = postureId;
+    this.background = background;
+    this.setType("digitailman");
+    this.setName("数字人");
   }
   async init() {
+    super.init();
     const { width, height } = await getImageSize(this.url);
     this.width = width;
     this.height = height;
@@ -86,58 +68,119 @@ class DigitalMan {
     this.offsetY = 0;
     this.isControl = true;
   }
-
-  setInstance(instance: any) {
-    this.instance = instance;
-  }
-  getInstance() {
-    return this.instance;
-  }
   render() {
     if (this.isDestroyed) {
       return;
     }
-    this.renderMaterial();
-    // this.renderTrack()
-  }
-  setScale(value: number) {
-    this.scale = value;
-    this.reRender();
-    this.setPositionAndScale();
-  }
-  setX(value: number) {
-    this.x = value;
-    this.reRender();
-    this.setPositionAndScale();
-  }
-  setY(value: number) {
-    this.y = value;
-    this.reRender();
-    this.setPositionAndScale();
-  }
-  setPositionAndScale() {
-    this.dispatch(
-      setDigitalManPositionAndScale({
-        x: this.x,
-        y: this.y,
-        scale: this.scale,
-      }),
-    );
-  }
-  async renderMaterial() {
+    super.render();
     const { x = 0, y = 0, url, offsetX = 0, originScale = 1 } = this;
-    const symbol = urlSymbol(url);
-    this.digitalManRef.current.src = url + symbol + "tamp=" + new Date().valueOf();
-    const bgBitMap = new window.createjs.Bitmap(this.digitalManRef.current);
-    bgBitMap.scale = originScale;
-    bgBitMap.x = offsetX + x;
-    bgBitMap.y = y;
-    this.setInstance(bgBitMap);
-    const bitMapRender = this.container.addChild(bgBitMap);
-    this.reRenderMaterial();
-    // 需要在卸载的时候，removeEvent
+    const digitalManImg = createImage(url, true);
+    const digitalManBitMap = new createjs.Bitmap(digitalManImg);
+    digitalManBitMap.scale = originScale;
+    digitalManBitMap.x = offsetX + x;
+    digitalManBitMap.y = y;
+    digitalManBitMap.mask = this.setMask(digitalManImg);
+    this.setInstance(digitalManBitMap);
+    this.drawBackground();
+    this.container.addChild(digitalManBitMap);
+    this.renderUINode();
     this.bindEventFun = this.handleDigitalManClick.bind(this);
-    bitMapRender.addEventListener("click", this.bindEventFun);
+    digitalManBitMap.addEventListener("click", this.bindEventFun);
+  }
+  setMask(digitalManImg: HTMLImageElement) {
+    const { materialData, dispatch, container, trackerContainer, stage } = this;
+    this.maskMaterial = new Mask(
+      materialData,
+      dispatch,
+      container,
+      trackerContainer,
+      digitalManImg,
+      this,
+      stage,
+    );
+    this.maskMaterial.init();
+    this.maskMaterial.render();
+    this.maskInstance = this.maskMaterial.getInstance();
+    return this.maskInstance;
+  }
+  attributeChange() {
+    // ?? 拖拽后mouseup，数字人会出现抖动，所以注释掉
+    // this.dispatch(
+    //   setSelectInstance({
+    //     type: EMaterialType.DIGITALMAN,
+    //     value: this,
+    //   }),
+    // );
+  }
+  setBackground(background: IBackground | undefined) {
+    this.container.removeChild(this.bgInstance);
+    this.background = background;
+    this.drawBackground();
+  }
+  reRender() {
+    super.reRender();
+    this.reRenderBg();
+    this.maskMaterial?.reRender();
+  }
+  reRenderBg() {
+    if (!this.background?.id) {
+      return;
+    }
+    const { width: bgWidth, height: bgHeight } = this.bgAttribute;
+    const { width, height, originScale, scale, x, y } = this;
+    const realWidth = width * originScale * scale;
+    const realHeight = height * originScale * scale;
+
+    if (realWidth / realHeight < bgWidth / bgHeight) {
+      const bgScale = realHeight / bgHeight;
+      const tempCanvasOffsetLeft = x + (this.currentRate.width - bgWidth * bgScale) / 2;
+      const tempCanvasOffsetTop = y + (this.currentRate.height - bgHeight * bgScale) / 2;
+      this.bgInstance.scale = bgScale;
+      this.bgInstance.x = tempCanvasOffsetLeft;
+      this.bgInstance.y = tempCanvasOffsetTop;
+    } else {
+      const bgScale = realWidth / bgWidth;
+      const tempCanvasOffsetLeft = x + (this.currentRate.width - bgWidth * bgScale) / 2;
+      const tempCanvasOffsetTop = y + (this.currentRate.height - bgHeight * bgScale) / 2;
+      this.bgInstance.scale = bgScale;
+      this.bgInstance.y = tempCanvasOffsetTop;
+      this.bgInstance.x = tempCanvasOffsetLeft;
+    }
+  }
+  async drawBackground() {
+    if (!this.background?.id) {
+      return;
+    }
+    const { width, height, originScale, scale, maskInstance } = this;
+    const bgImg = createImage(this.background.url!, true);
+    const bgBitMap = new window.createjs.Bitmap(bgImg);
+    this.bgInstance = bgBitMap;
+    bgBitMap.mask = maskInstance;
+    const { width: bgWidth, height: bgHeight } = await getImageSize(this.background.url!);
+    const realWidth = width * originScale * scale;
+    const realHeight = height * originScale * scale;
+    this.bgAttribute = {
+      width: bgWidth,
+      height: bgHeight,
+    };
+    if (realWidth / realHeight < bgWidth / bgHeight) {
+      const bgScale = realHeight / bgHeight;
+      const tempCanvasOffsetLeft = this.x + (this.currentRate.width - bgWidth * bgScale) / 2;
+      const tempCanvasOffsetTop = this.y + (this.currentRate.height - bgHeight * bgScale) / 2;
+      bgBitMap.scale = bgScale;
+      bgBitMap.x = tempCanvasOffsetLeft;
+      bgBitMap.y = tempCanvasOffsetTop;
+    } else {
+      const bgScale = realWidth / bgWidth;
+      const tempCanvasOffsetLeft = this.x + (this.currentRate.width - bgWidth * bgScale) / 2;
+      const tempCanvasOffsetTop = this.y + (this.currentRate.height - bgHeight * bgScale) / 2;
+      bgBitMap.scale = bgScale;
+      bgBitMap.y = tempCanvasOffsetTop;
+      bgBitMap.x = tempCanvasOffsetLeft;
+    }
+    bgBitMap.type = "digitalman-bg";
+    bgBitMap.name = "数字人背景";
+    this.container.addChildAt(bgBitMap, 0);
   }
   handleDigitalManClick() {
     if (this.isDestroyed) {
@@ -149,285 +192,6 @@ class DigitalMan {
         value: this,
       }),
     );
-  }
-  renderTrack() {
-    if (this.isDestroyed) {
-      return;
-    }
-    if (this.isRenderTracker) {
-      return;
-    }
-    this.drawTrackFrame();
-    this.drawDragArea();
-    this.drawTrackTopLeft();
-    this.drawTrackTopRight();
-    this.drawTrackBottomRight();
-    this.drawTrackBottomLeft();
-    this.reRenderTracker();
-    this.isRenderTracker = true;
-  }
-  reRender() {
-    this.reRenderMaterial();
-    this.reRenderTracker();
-  }
-  reRenderMaterial() {
-    const {
-      instance,
-      originScale = 1,
-      scale = 1,
-      x = 0,
-      y = 0,
-      offsetX = 0,
-      offsetY = 0,
-      width = 100,
-      height = 100,
-    } = this;
-    instance.scale = originScale * scale;
-    const scaleOffsetX = width * originScale - width * originScale * scale;
-    const scaleOffsetY = height * originScale - height * originScale * scale;
-    instance.x = x + offsetX + scaleOffsetX / 2;
-    instance.y = y + offsetY + scaleOffsetY / 2;
-  }
-  reRenderTracker() {
-    const {
-      originScale = 1,
-      scale = 1,
-      x = 0,
-      y = 0,
-      width = 100,
-      height = 100,
-      offsetX = 0,
-    } = this;
-    const scaleOffsetX = width * originScale - width * originScale * scale;
-    const scaleOffsetY = height * originScale - height * originScale * scale;
-    // 改变物体缩放之后，x位置有一些偏移，可能跟初始的offsetX有关系
-    this.trackerInstance.center.x = x + scaleOffsetX / 2 + offsetX * (1 - scale);
-    this.trackerInstance.center.y = y + scaleOffsetY / 2;
-    this.trackerInstance.center.scale = scale;
-    this.trackerInstance.topLeft.x = x + scaleOffsetX / 2;
-    this.trackerInstance.topLeft.y = y + scaleOffsetY / 2;
-    this.trackerInstance.topRight.x = x - scaleOffsetX / 2;
-    this.trackerInstance.topRight.y = y + scaleOffsetY / 2;
-    this.trackerInstance.bottomLeft.x = x + scaleOffsetX / 2;
-    this.trackerInstance.bottomLeft.y = y - scaleOffsetY / 2;
-    this.trackerInstance.bottomRight.x = x - scaleOffsetX / 2;
-    this.trackerInstance.bottomRight.y = y - scaleOffsetY / 2;
-    // this.trackerContainer.removeChild(this.trackerInstance.frame)
-  }
-  drawDragArea() {
-    const {
-      x = 0,
-      y = 0,
-      height = 100,
-      width = 100,
-      scale = 1,
-      offsetX = 0,
-      originScale = 1,
-    } = this;
-    const shape = new window.createjs.Shape();
-    const graphics = shape.graphics;
-    shape.alpha = 0.1;
-    graphics.beginFill("translate");
-    // 这里太坑了，一定要先在0,0点画然后再移动到x,y坐标，就不会有偏差
-    graphics.drawRect(0 + offsetX, 0, width * originScale, height * originScale);
-    this.trackerContainer.addChild(shape);
-    this.trackerInstance.center = shape;
-
-    const scaleOffsetX = width * originScale - width * originScale * scale;
-    const scaleOffsetY = height * originScale - height * originScale * scale;
-    this.trackerInstance.center.x = x + scaleOffsetX / 2 + offsetX * (1 - scale);
-    this.trackerInstance.center.y = y + scaleOffsetY / 2;
-    this.trackerInstance.center.scale = scale;
-    this.trackEvent(shape, ETrackDirection.CENTER);
-  }
-
-  drawTrackFrame() {
-    return;
-    // const { x = 0, y = 0, height = 100, width = 100, scale = 1, offsetX = 0, originScale = 1 } = this;
-    // const shape = new window.createjs.Shape();
-    // const graphics = shape.graphics;
-    // graphics.beginStroke("#838788");
-    // graphics.setStrokeStyle(2);
-    // graphics.moveTo(offsetX + x, y);
-    // graphics.lineTo(x + offsetX + width * originScale * scale, y);
-    // graphics.lineTo(x + offsetX + width * originScale * scale, height * originScale * scale);
-    // graphics.lineTo(x + offsetX, height * originScale * scale);
-    // graphics.lineTo(x + offsetX, y);
-    // this.trackerInstance.frame = shape
-    // this.trackerContainer.addChild(shape);
-  }
-
-  drawTrackTopLeft() {
-    const {
-      x = 0,
-      y = 0,
-      height = 100,
-      width = 100,
-      scale = 1,
-      offsetX = 0,
-      originScale = 1,
-    } = this;
-    const shapeTopLeft = new window.createjs.Shape();
-    const graphicsTopLeft = shapeTopLeft.graphics;
-    graphicsTopLeft.beginFill("#ffffff").rect(0 + offsetX, 0, 10, 10);
-    this.trackEvent(shapeTopLeft, ETrackDirection.TOPLEFT);
-    this.trackerInstance.topLeft = shapeTopLeft;
-    this.trackerContainer.addChild(shapeTopLeft);
-
-    const scaleOffsetX = width * originScale - width * originScale * scale;
-    const scaleOffsetY = height * originScale - height * originScale * scale;
-    this.trackerInstance.topLeft.x = x + scaleOffsetX / 2;
-    this.trackerInstance.topLeft.y = y + scaleOffsetY / 2;
-  }
-
-  drawTrackTopRight() {
-    const {
-      x = 0,
-      y = 0,
-      height = 100,
-      width = 100,
-      scale = 1,
-      offsetX = 0,
-      originScale = 1,
-    } = this;
-    const shapeTopRight = new window.createjs.Shape();
-    const graphicsTopRight = shapeTopRight.graphics;
-    graphicsTopRight.beginFill("#ffffff").rect(0 + offsetX + width * originScale - 10, 0, 10, 10);
-    this.trackEvent(shapeTopRight, ETrackDirection.TOPRIGHT);
-    this.trackerInstance.topRight = shapeTopRight;
-    this.trackerContainer.addChild(shapeTopRight);
-
-    const scaleOffsetX = width * originScale - width * originScale * scale;
-    const scaleOffsetY = height * originScale - height * originScale * scale;
-    this.trackerInstance.topRight.x = x - scaleOffsetX / 2;
-    this.trackerInstance.topRight.y = y + scaleOffsetY / 2;
-  }
-
-  drawTrackBottomRight() {
-    const {
-      x = 0,
-      y = 0,
-      height = 100,
-      width = 100,
-      scale = 1,
-      offsetX = 0,
-      originScale = 1,
-    } = this;
-    const shapeBottomRight = new window.createjs.Shape();
-    const graphicsBottomRight = shapeBottomRight.graphics;
-    graphicsBottomRight
-      .beginFill("#ffffff")
-      .rect(0 + offsetX + width * originScale - 10, height * originScale - 10, 10, 10);
-    this.trackEvent(shapeBottomRight, ETrackDirection.BOTTOMRIGHT);
-    this.trackerInstance.bottomRight = shapeBottomRight;
-    this.trackerContainer.addChild(shapeBottomRight);
-
-    const scaleOffsetX = width * originScale - width * originScale * scale;
-    const scaleOffsetY = height * originScale - height * originScale * scale;
-    this.trackerInstance.bottomRight.x = x - scaleOffsetX / 2;
-    this.trackerInstance.bottomRight.y = y - scaleOffsetY / 2;
-  }
-
-  drawTrackBottomLeft() {
-    const {
-      x = 0,
-      y = 0,
-      height = 100,
-      width = 100,
-      scale = 1,
-      offsetX = 0,
-      originScale = 1,
-    } = this;
-    const shapeBottomLeft = new window.createjs.Shape();
-    const graphicsBottomLeft = shapeBottomLeft.graphics;
-    graphicsBottomLeft.beginFill("#ffffff").rect(0 + offsetX, height * originScale - 10, 10, 10);
-    this.trackEvent(shapeBottomLeft, ETrackDirection.BOTTOMLEFT);
-    this.trackerInstance.bottomLeft = shapeBottomLeft;
-    this.trackerContainer.addChild(shapeBottomLeft);
-    const scaleOffsetX = width * originScale - width * originScale * scale;
-    const scaleOffsetY = height * originScale - height * originScale * scale;
-    this.trackerInstance.bottomLeft.x = x + scaleOffsetX / 2;
-    this.trackerInstance.bottomLeft.y = y - scaleOffsetY / 2;
-  }
-
-  trackEvent(shape: any, direction: ETrackDirection) {
-    let screenOffsetX = 0;
-    let screenOffsetY = 0;
-    let mouseDownX = 0;
-    let mouseDownY = 0;
-    let originDistance = 0;
-    let rate = this.scale || 1;
-    let tempRate = rate;
-    const mouseDown = () => {
-      const { x = 0, y = 0 } = this;
-      screenOffsetX = this.stage.mouseX - shape.graphics.command.x - x;
-      screenOffsetY = this.stage.mouseY - shape.graphics.command.y - y;
-      mouseDownX = this.stage.mouseX;
-      mouseDownY = this.stage.mouseY;
-      rate = this.scale || 1;
-      tempRate = rate;
-      document.addEventListener("mousemove", mouseMove);
-      document.addEventListener("mouseup", mouseUp);
-      const { width = 100, height = 100, originScale = 1 } = this;
-      originDistance = Math.sqrt(
-        Math.pow((width * originScale) / 2, 2) + Math.pow((height * originScale) / 2, 2),
-      );
-    };
-
-    const mouseMove = () => {
-      if (
-        direction === ETrackDirection.TOPLEFT ||
-        direction === ETrackDirection.TOPRIGHT ||
-        direction === ETrackDirection.BOTTOMLEFT ||
-        direction === ETrackDirection.BOTTOMRIGHT
-      ) {
-        let currentMouseDownX = 0;
-        let currentMouseDownY = 0;
-        let dirGrow;
-        if (direction === ETrackDirection.TOPLEFT || direction === ETrackDirection.BOTTOMLEFT) {
-          currentMouseDownX = this.stage.mouseX - mouseDownX;
-          currentMouseDownY = this.stage.mouseY - mouseDownY;
-          dirGrow = currentMouseDownX > 0 ? 1 : -1;
-        } else {
-          currentMouseDownX = this.stage.mouseX - mouseDownX;
-          currentMouseDownY = Math.abs(this.stage.mouseY - mouseDownY);
-          dirGrow = currentMouseDownX > 0 ? -1 : 1;
-        }
-        const distance = Math.sqrt(
-          currentMouseDownX * currentMouseDownX + currentMouseDownY * currentMouseDownY,
-        );
-        rate = tempRate - (distance / originDistance) * dirGrow;
-        if (rate > 1) {
-          rate = 1;
-        } else if (rate < 0.1) {
-          rate = 0.1;
-        }
-        // 重绘当前stage， 发消息给其他图层
-      } else if (direction === ETrackDirection.CENTER) {
-        const { offsetX = 0, offsetY = 0 } = this;
-        this.x = this.stage.mouseX - screenOffsetX - offsetX;
-        this.y = this.stage.mouseY - screenOffsetY - offsetY;
-      }
-      this.scale = rate;
-      this.reRender();
-    };
-    const mouseUp = () => {
-      this.x && this.dispatch(setX(this.x));
-      this.y && this.dispatch(setY(this.y));
-      this.scale && this.dispatch(setScale(this.scale));
-      if (this.x || this.y || this.scale) {
-        this.dispatch(
-          setDigitalManPositionAndScale({
-            x: this.x,
-            y: this.y,
-            scale: this.scale,
-          }),
-        );
-      }
-      document.removeEventListener("mousemove", mouseMove);
-      document.removeEventListener("mouseup", mouseUp);
-    };
-    shape.addEventListener("mousedown", mouseDown);
   }
   sendData(): IVideoSynthesisParams {
     const {
@@ -461,15 +225,22 @@ class DigitalMan {
       zoom,
     };
   }
+
+  sendDataForMask(): IAnchorMask | null {
+    if (this.background?.id) {
+      const { id, url } = this.background;
+      return {
+        maskBackgroundId: id, // 背景id
+        maskBackgroundUrl: url, // url
+      };
+    }
+    return null;
+  }
   destroy() {
-    this.isDestroyed = true;
+    super.destroy();
+    this.maskMaterial?.destroy();
+    this.container.removeChild(this.bgInstance);
     this.bindEventFun && this.instance.removeEventListener("click", this.bindEventFun);
-    this.container.removeChild(this.instance);
-    this.trackerContainer.removeChild(this.trackerInstance.center);
-    this.trackerContainer.removeChild(this.trackerInstance.topLeft);
-    this.trackerContainer.removeChild(this.trackerInstance.topRight);
-    this.trackerContainer.removeChild(this.trackerInstance.bottomLeft);
-    this.trackerContainer.removeChild(this.trackerInstance.bottomRight);
   }
 }
 

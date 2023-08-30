@@ -14,7 +14,8 @@ import { useAppSelector, useAppDispatch } from "src/hooks/hooks";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
 import { frameToTime, getAudioDuration, getVideoInfo, throttle } from "src/utils/utils";
 import { EMaterialType, IDigitalManVoice } from "src/types/materialType";
-import { EDriveMode } from "src/types/enum";
+import { EDriveMode, EEditState } from "src/types/enum";
+import { useEditState } from "src/hooks/useEditState";
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
@@ -24,21 +25,29 @@ export default function Video() {
   const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const finishedVideo = useAppSelector((state: RootState) => state.player.finishedVideo);
+  const [editState] = useEditState();
 
   const dispatch = useAppDispatch();
   const [sliderValue, setSliderValue] = useState<number>(0);
   const [currentTimeStr, setCurrentTimeStr] = useState<string>("00:00:00");
   const [endTimeStr, setEndTimeStr] = useState<string>(frameToTime(totleFrame));
   const currentTimeTemp = useRef(currentFrame);
-  const [timer, setTimer] = useState<any>();
   const [disableRateAndSpeed, setdisableRateAndSpeed] = useState<boolean>(false);
   const voiceUrl = useRef("");
-
+  const timer = useRef<number>();
   useEffect(() => {
     setEndTimeStr(frameToTime(totleFrame));
     dispatch(setIsPause(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totleFrame]);
+
+  useEffect(() => {
+    if (finishedVideo.url || editState === EEditState.TEMPLATE) {
+      setdisableRateAndSpeed(true);
+    } else {
+      setdisableRateAndSpeed(false);
+    }
+  }, [editState, finishedVideo]);
 
   useEffect(() => {
     // 帧换成时间
@@ -83,7 +92,6 @@ export default function Video() {
 
   useEffect(() => {
     if (finishedVideo.url) {
-      setdisableRateAndSpeed(true);
       getVideoInfo(finishedVideo.url).then(({ duration }) => {
         const tempFrame = Math.floor(duration * 30);
         dispatch(setCurrentFrame(0));
@@ -93,13 +101,29 @@ export default function Video() {
     } else {
       dispatch(setCurrentFrame(0));
       dispatch(setTotleFrame(defaultTotalFrame));
-      setdisableRateAndSpeed(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finishedVideo]);
 
+  const checkFrame = throttle(
+    () => {
+      if (currentTimeTemp.current <= totleFrame) {
+        dispatch(setCurrentFrame(currentTimeTemp.current));
+        return;
+      }
+      if (timer.current) {
+        cancelAnimationFrame(timer.current);
+        timer.current = 0;
+      }
+      dispatch(setCurrentFrame(totleFrame));
+      dispatch(setIsPause(true));
+    },
+    100,
+    true,
+  );
+
   const playAndPause = () => {
-    if (!isPause && !timer) {
+    if (!isPause && !timer.current) {
       if (currentTimeTemp.current >= totleFrame || currentFrame >= totleFrame) {
         dispatch(setCurrentFrame(0));
         currentTimeTemp.current = 0;
@@ -107,29 +131,27 @@ export default function Video() {
         // currentTimeTemp.current = currentFrame;
         dispatch(setCurrentFrame(currentTimeTemp.current));
       }
-      const checkFrame = throttle(
-        () => {
-          if (currentTimeTemp.current <= totleFrame) {
-            dispatch(setCurrentFrame(currentTimeTemp.current));
-          } else {
-            clearInterval(timer);
-            setTimer(null);
-            dispatch(setCurrentFrame(totleFrame));
-            dispatch(setIsPause(true));
-          }
-        },
-        100,
-        true,
-      );
-      const tempTimer = setInterval(() => {
-        // 帧数+1
-        currentTimeTemp.current += 1 * currentSpeed.value;
-        checkFrame();
-      }, 33.33);
-      setTimer(tempTimer);
-    } else if (timer) {
-      clearInterval(timer);
-      setTimer(null);
+
+      let lastTimestamp = 0;
+      const timeFrame = (timestamp: number) => {
+        !lastTimestamp && (lastTimestamp = timestamp);
+        const deltaTime = timestamp - lastTimestamp;
+        if (deltaTime >= 33) {
+          // 每秒更新30次
+          // 在这里执行更新逻辑
+          lastTimestamp = timestamp;
+          currentTimeTemp.current += 1 * currentSpeed.value;
+          checkFrame();
+        }
+        timer.current = requestAnimationFrame(timeFrame);
+      };
+      timer.current = requestAnimationFrame(timeFrame);
+      return;
+    }
+
+    if (timer.current) {
+      cancelAnimationFrame(timer.current);
+      timer.current = 0;
     }
   };
   const handleRateChange = (rate: number) => {

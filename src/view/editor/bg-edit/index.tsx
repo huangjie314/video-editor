@@ -4,6 +4,7 @@ import styles from "./style.module.less";
 import ColorPane from "./color-pane";
 import ImagePane from "./image-pane";
 import VideoPane from "./video-pane";
+import CMaterialPanel from "../components/c-material-panel";
 
 const EditPane: React.FC = () => {
   return (
@@ -35,10 +36,8 @@ const EditPane: React.FC = () => {
 };
 
 const BgEdit: React.FC = () => (
-  <Tabs
+  <CMaterialPanel
     defaultActiveKey="editpane"
-    tabBarGutter={0}
-    className={styles.bg__edit__tabs}
     items={[
       {
         key: "editpane",

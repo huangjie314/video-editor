@@ -1,12 +1,24 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RootState } from "src/store";
-import { useAppSelector } from "./hooks";
+import { setEditState } from "src/store/modules/player";
+import { EEditState } from "src/types/enum";
+import { useAppDispatch, useAppSelector } from "./hooks";
+export function useEditState(): [EEditState, (state: EEditState) => void] {
+  const editStateData = useAppSelector((state: RootState) => state.player.editState);
+  const [editState, setEditStateTemp] = useState<EEditState>(editStateData);
+  const dispatch = useAppDispatch();
 
-export function useEditState() {
-  const isEdit = useAppSelector((state: RootState) => state.player.isEdit);
-  const [editState, setEditState] = useState<boolean>();
   useEffect(() => {
-    setEditState(isEdit);
-  }, [isEdit]);
-  return [editState, setEditState];
+    setEditStateTemp(editStateData);
+  }, [editStateData]);
+
+  return [
+    editState,
+    useCallback(
+      (state: EEditState) => {
+        dispatch(setEditState(state));
+      },
+      [dispatch],
+    ),
+  ];
 }

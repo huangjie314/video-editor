@@ -1,52 +1,36 @@
 import { EMaterialType, IBackground } from "src/types/materialType";
 import { ECanvasOffesetDirection, IRateType } from "src/types/playerInfo";
-import { getImageSize, getVideoInfo, urlSymbol } from "src/utils/utils";
+import { getImageSize, getVideoInfo } from "src/utils/utils";
 import { TPicResource } from "src/types/api";
 import { defaultColor } from "src/config/playerInfo";
+import MaterialBase from "./materialBase";
+import { createImage, urlWithoutCache } from "src/utils/url";
 
-class Background {
+class Background extends MaterialBase {
   type: EMaterialType = EMaterialType.PICTURE;
   url: string; // resourceUrl
   color?: string;
   isDestroyed = false;
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  scale?: number;
-  rotate?: number;
-  isControl?: boolean; // 是否允许拖拽
   id?: number;
-  offsetX?: number;
-  offsetY?: number;
   canvasOffset = 0;
-  originScale?: number;
   dispatch: any;
   currentRate: IRateType;
-  container: any;
   offsetDir?: ECanvasOffesetDirection = ECanvasOffesetDirection.x;
-  backgroundRef: any;
   videoRef?: any;
-  instance: any;
   constructor(
     bg: IBackground,
     dispatch: any,
     currentRate: IRateType,
     container: any,
-    backgroundRef?: any,
     videoRef?: any,
   ) {
-    this.container = container;
+    super(bg, dispatch, container);
     this.currentRate = currentRate;
     this.dispatch = dispatch;
-    const { type = EMaterialType.PICTURE, id = 0, url = "", x = 0, y = 0, scale = 1, color } = bg;
+    const { type = EMaterialType.PICTURE, id = 0, url = "", color } = bg;
     this.type = type;
     this.id = id;
     this.url = url;
-    this.x = x;
-    this.y = y;
-    this.scale = scale;
-    this.backgroundRef = backgroundRef;
     this.videoRef = videoRef;
     this.color = color;
   }
@@ -95,7 +79,6 @@ class Background {
       return;
     }
     this.drawPreviewBg();
-    // this.renderTrack()
   }
 
   drawPreviewBg() {
@@ -104,7 +87,6 @@ class Background {
       height = 0,
       currentRate,
       type,
-      backgroundRef,
       videoRef,
       color,
       url,
@@ -113,13 +95,12 @@ class Background {
       offsetDir,
     } = this;
     if (type === EMaterialType.PICTURE || type === EMaterialType.VIDEO) {
-      const symbol = urlSymbol(url);
       let picOrVideoBitMap;
       if (type === EMaterialType.PICTURE) {
-        backgroundRef.current.src = url + symbol + "tamp=" + new Date().valueOf();
-        picOrVideoBitMap = new window.createjs.Bitmap(backgroundRef.current);
+        const backgroundImg = createImage(url, true);
+        picOrVideoBitMap = new window.createjs.Bitmap(backgroundImg);
       } else {
-        videoRef.current.src = url + symbol + "tamp=" + new Date().valueOf();
+        videoRef.current.src = urlWithoutCache(url);
         picOrVideoBitMap = new window.createjs.Bitmap(videoRef.current);
       }
       let scale;
@@ -163,10 +144,6 @@ class Background {
         scaling: scale.toString(),
       },
     };
-  }
-  destroy() {
-    this.isDestroyed = true;
-    this.container.removeChild(this.instance);
   }
 }
 

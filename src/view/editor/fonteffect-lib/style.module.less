@@ -1,0 +1,210 @@
+.fonteffect__list {
+  padding: 0 18px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-left: -3px;
+  margin-right: -3px;
+  .item {
+    padding-left: 3px;
+    padding-right: 3px;
+    margin-bottom: 18px;
+    .thumb {
+      width: 88px;
+      height: 88px;
+      border-radius: 4px;
+      cursor: pointer;
+      .select-mixin();
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      img {
+        max-width: 100%;
+        max-height: 100%;
+      }
+      .icon__add {
+        display: none;
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background-color: #000000;
+        cursor: pointer;
+        .background('/src/assets/image/icon-plus.png');
+      }
+      &:hover {
+        background-color: @block-hover-bgcolor;
+        .icon__add {
+          display: block;
+        }
+      }
+    }
+    .name {
+      width: 88px;
+      font-size: 12px;
+      color: #979997;
+      text-align: center;
+      margin-top: 6px;
+      .one-text-ellipsis();
+    }
+  }
+}
+
+.edit__item {
+  display: flex;
+  align-items: center;
+  color: #979997;
+  margin-bottom: 13px;
+  .label {
+    flex-shrink: 0;
+    display: block;
+    width: 50px;
+    margin-right: 9px;
+  }
+}
+
+.textarea {
+  height: 154px !important;
+  :global {
+    .ant-input {
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 400;
+    } 
+    .ant-input-data-count {
+      font-size: 12px;
+      color: #4C4E4C;
+      line-height: 18px;
+      bottom: 12px;
+      right: 15px;
+    }
+  }
+}
+
+.select {
+  :global {
+    .ant-select-selector {
+      font-size: 12px;
+      background-color: @input-bgcolor !important;
+      border-color: rgba(76,78,76,1) !important;
+    }
+    .ant-select-arrow {
+      color: #b4b4b4;
+    }
+  }
+}
+.select__popup {
+  background: @input-bgcolor;
+  :global {
+    .ant-select-item {
+      font-size: 12px;
+      color: #979997;
+      background-color: transparent !important;
+    }
+    .ant-select-item-option-active {
+      background-color: transparent !important;
+      color: #3A8EF0 !important;
+    }
+  }
+}
+
+.color__picker {
+  width: 100%;
+  height: 30px;
+  border: none;
+  :global {
+    .ant-color-picker-color-block {
+      width: 100%;
+      height: 100%;
+      .ant-color-picker-color-block-inner {
+        border: none;
+      }
+    }
+  }
+}
+
+.font__attr {
+  .select {
+    margin-bottom: 12px;
+  }
+  .label {
+    font-size: 12px;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .font__style__list {
+    display: flex;
+    .icon__item {
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      background: @input-bgcolor;
+      text-align: center;
+      line-height: 28px;
+      font-weight: bold;
+      color: #FFFFFF;
+      margin-left: 16px;
+      margin-top: 12px;
+      &:first-child {
+        margin-left: 0;
+      }
+      &:nth-child(3) {
+        margin-left: auto;
+      }
+    }
+  }
+}
+
+.animation__edit {
+  padding-left: 18px;
+  padding-right: 18px;
+  .animation__stage {
+    margin-bottom: 30px;
+  }
+  .stage__name {
+    display: inline-block;
+    height: 28px;
+    padding: 0 24px;
+    margin-bottom: 16px;
+    background: #1A1C1A;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 28px;
+    color: #ECEEEC;
+    text-align: center;
+  }
+  .animation__list {
+    display: flex;
+    flex-flow: row wrap;
+    margin-left: -3px;
+    margin-right: -3px;
+    .animation__item {
+      margin: 0 3px 15px;
+      width: 88px;
+      text-align: center;
+      .thumb {
+        width: 88px;
+        height: 88px;
+        background: #4C4E4C;
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        .select-mixin();
+        img {
+          max-width: 100%;
+          max-height: 100%;
+        }
+      }
+      .animation__name {
+        display: block;
+        margin-top: 6px;
+      }
+    }
+  }
+}
+

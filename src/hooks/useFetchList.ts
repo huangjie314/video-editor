@@ -6,9 +6,18 @@ interface IService<T, P> {
   (params: P): Promise<IListResult<T> | void>;
 }
 
+// type ValueOf<T> = T[keyof T];
+
+interface IOptions {
+  refetchDeps: any[];
+}
+
 export function useFetchList<T, P extends IPageParams = { page: 1 }>(
   service: IService<T, P>,
   defaultParams: P,
+  options: IOptions = {
+    refetchDeps: [],
+  },
 ) {
   const [pagenum, setPagenum] = useState<number>(defaultParams.page);
   const [rowsList, setRowsList] = useState<Array<Array<T>>>([]);
@@ -23,10 +32,15 @@ export function useFetchList<T, P extends IPageParams = { page: 1 }>(
 
   const refetch = useCallback(() => {
     setLoading(true);
-    request({ ...params.current, size: size, page: pagenum } as P).then(res => {
+    const requestParams = {
+      ...params.current,
+      size: size,
+      page: pagenum,
+    };
+    request(requestParams as P).then(res => {
       if (res) {
         setRowsList(prev => {
-          prev[pagenum - 1] = res.rows;
+          prev[requestParams.page - 1] = res.rows;
           const totalList = [];
           for (let i = 0, len = prev.length; i < len; i++) {
             if (prev[i]) {
@@ -40,7 +54,8 @@ export function useFetchList<T, P extends IPageParams = { page: 1 }>(
       }
       setLoading(false);
     });
-  }, [pagenum, size, request]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pagenum, size, request, ...options.refetchDeps]);
 
   const reload = useCallback(() => {
     setRowsList([]);

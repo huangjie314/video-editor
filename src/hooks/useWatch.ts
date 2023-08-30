@@ -21,9 +21,8 @@ export default function useWatch<T>(
   useEffect(() => {
     if (firstCalled.current || immediate) {
       callback(observer, oldValue.current);
-    } else {
-      firstCalled.current = true;
     }
+    firstCalled.current = true;
     oldValue.current = observer;
   }, [observer, immediate, callback]);
 }

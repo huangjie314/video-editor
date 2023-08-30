@@ -47,7 +47,7 @@ const App: React.FC = () => {
           theme={{
             token: {
               colorPrimary: "#3A8EF0",
-              colorBgContainer: "rgba(0,0,0, 1)",
+              colorBgContainer: "rgba(0,0,0,1)",
               colorTextPlaceholder: "#5e5d5d",
               controlOutline: "transparnt",
               colorBorder: "rgba(217, 217, 217, 0.5)",

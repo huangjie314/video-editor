@@ -4,6 +4,9 @@ module.exports = {
 		'browser': true,
 		'es2021': true
 	},
+	globals: {
+		createjs: true
+	},
 	extends: [
 		'eslint:recommended',
 		'plugin:react/recommended',

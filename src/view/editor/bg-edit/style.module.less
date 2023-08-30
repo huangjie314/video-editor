@@ -1,52 +1,11 @@
 .bg__edit__tabs {
-  height: 100%;
-  :global {
-    .ant-tabs-nav{
-      background: #1E1E1E;
-      &::before {
-        content: none;
-      }
-      .ant-tabs-tab {
-        padding: 10px 20px;
-        font-size: 12px;
-        color: #979997;
-      }
-      .ant-tabs-tab-active {
-        background: @panel-color;
-        .ant-tabs-tab-btn {
-          color: #FFFFFF;
-        }
-      }
-    }
-    .ant-tabs-ink-bar {
-      display: none;
-    }
-  } 
 }
 .editpane {
   height: 100%;
   display: flex;
   flex-direction: column;
   .second__tabs {
-    height: 100%;
-    :global {
-      .ant-tabs-nav {
-        background: transparent;
-        .ant-tabs-nav-wrap {
-          margin-left: 18px;
-          margin-bottom: 16px;
-        }
-        &::before {
-          content: '';
-          border-color: #4C4E4C;
-        }
-        .ant-tabs-tab {
-          padding: 6px 24px;
-          background: #1A1C1A;
-          border-radius: 4px;
-        }
-      }
-    }
+    .material-area-second-tabs();
   }
   .upload__list {
     padding: 0px 18px 16px;

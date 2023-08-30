@@ -2,7 +2,7 @@ import "./index.less";
 import { Button, Form, Input, Modal, Select } from "antd";
 import { useCallback, useState } from "react";
 import { fetchSynthesis } from "src/api/video";
-import { useAppSelector } from "src/hooks/hooks";
+import { useAppDispatch, useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
 import { synthesisData } from "src/view/video/playerDataUtil";
 import { fetchUserDetail } from "src/api/user";
@@ -10,6 +10,7 @@ import { dataURLtoFile, secondToTimeStr } from "src/utils/utils";
 import { frameCount } from "src/config/playerInfo";
 import { postObject } from "src/components/t8t-upload/api";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
+import { setSelectInstance } from "src/store/modules/player";
 
 const { useForm } = Form;
 
@@ -26,6 +27,7 @@ export interface ISynthsisFormData {
 }
 
 export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthesisPopProp) {
+  const dispatch = useAppDispatch();
   const [form] = useForm<ISynthsisFormData>();
   const [isShowExpendTip, setIsShowExpendTip] = useState<boolean>(false);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
@@ -63,13 +65,18 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
   const onFinishFailed = () => {};
 
   const handleExpendTipOk = useCallback(async () => {
+    // 合成视频，截图需要先去除选区效果，先这样处理吧，暂时没想到好的处理方式
+    dispatch(setSelectInstance());
+    await new Promise(resolve => {
+      requestAnimationFrame(resolve);
+    });
     if (loading) {
       return;
     }
     setLoading(true);
     const fieldValues = form.getFieldsValue();
     const second = totleFrame / frameCount;
-    const canvas = document.getElementsByClassName("video-player-canvas")[0] as any;
+    const canvas = document.getElementsByClassName("video-player-canvas")[0] as HTMLCanvasElement;
     const imgBase64 = canvas.toDataURL("image/jpg", 1);
     const uploadRes = await postObject({
       file: dataURLtoFile(imgBase64, "nihao.jpg"),
