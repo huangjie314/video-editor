@@ -30,13 +30,10 @@ abstract class MaterialBase {
   public uuid: string;
   public type: unknown;
   public name: string | null;
-  constructor(
-    material: TViewMaterial,
-    dispatch: any,
-    container: any,
-    trackerContainer?: any,
-    stage?: any,
-  ) {
+  public selected: boolean;
+  public canRotate: boolean;
+  protected degree?: number;
+  constructor(material: TViewMaterial, dispatch: any, container: any, stage?: any) {
     this.materialData = material;
     const {
       x = 0,
@@ -59,23 +56,20 @@ abstract class MaterialBase {
     this.container = container;
     this.isDestroyed = false;
     this.isRenderTracker = false;
-    this.trackerContainer = trackerContainer;
     this.stage = stage;
     this.dispatch = dispatch;
     this.uuid = uuid || createUuid(8, 16);
     this.trackerTool = new TrackerTool(this);
     this.type = null;
     this.name = null;
+    this.canRotate = false;
+    this.selected = false;
   }
   init() {}
   render() {}
   reRender() {
     this.renderUINode();
-    this.trackerTool?.reRenderTracker();
-  }
-  renderTrack() {
-    this.trackerTool?.render();
-    this.showTrack();
+    this.trackerTool?.update();
   }
   renderUINode() {
     const { originScale = 1, scale = 1 } = this;
@@ -91,11 +85,18 @@ abstract class MaterialBase {
     command.w = this.width;
     command.h = this.height;
   }
-  showTrack() {
-    this.trackerTool?.showTrack();
+  setDegree(deg: number) {
+    this.degree = deg;
   }
-  hideTrack() {
-    this.trackerTool?.hideTrack();
+  getDegree() {
+    const { width, height } = this.getRect();
+    const regX = width / 2;
+    const regY = height / 2;
+    return {
+      degree: this.degree || 0,
+      regX,
+      regY,
+    };
   }
   getScale() {
     return this.scale;
@@ -116,6 +117,7 @@ abstract class MaterialBase {
   /**
    * 由于EaseJS里的getBounds并非所有的displayObject都可以计算自己的边界，
    * 特意造了getRect方便业务使用, width,height的计算值考虑了scale
+   * !!getRect表示displayObject在视觉上的范围
    * !!!切记，不要使用getRect返回的width去调用setWidth，不出意外会有意外（我猜的，还未求证)
    */
   getRect() {
@@ -175,6 +177,7 @@ abstract class MaterialBase {
   }
   setInstance(instance: any) {
     this.instance = instance;
+    instance.host = this;
   }
   setScale(value: number) {
     this.scale = value;
@@ -199,6 +202,15 @@ abstract class MaterialBase {
   }
   setIsControl(bool: boolean) {
     this.isControl = bool;
+  }
+  setSelected(bool: boolean) {
+    this.selected = bool;
+    this.instance.cursor = bool ? "move" : "null";
+    if (bool) {
+      this.trackerTool?.render();
+    } else {
+      this.trackerTool?.hide();
+    }
   }
   attributeChange() {}
   update() {

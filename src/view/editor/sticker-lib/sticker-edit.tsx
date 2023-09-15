@@ -1,6 +1,6 @@
 import type React from "react";
 import { useState, useEffect } from "react";
-import { Collapse } from "antd";
+import { Collapse, Select } from "antd";
 import styles from "./style.module.less";
 import CInputNumber from "src/view/editor/components/c-input-number/index";
 import CMaterialPanel from "../components/c-material-panel";
@@ -9,6 +9,7 @@ import { useInstance } from "src/hooks/useMaterialMap";
 import Picture from "../../video/mateiral/picture";
 import { cloneObj } from "src/utils/utils";
 import { THRESHOLD } from "src/config/material";
+import { support } from "../../video/mateiral/picture";
 
 const PositionAndTransform: React.FC = () => {
   const [instance] = useInstance();
@@ -17,6 +18,7 @@ const PositionAndTransform: React.FC = () => {
     y: 0,
     scale: 1,
     opacity: 0,
+    degree: 0,
   });
 
   useEffect(() => {
@@ -46,6 +48,7 @@ const PositionAndTransform: React.FC = () => {
           min={THRESHOLD.SCALE[0]}
           max={THRESHOLD.SCALE[1]}
           value={state.scale}
+          step={0.1}
           onChange={value => handleChange(value, "scale")}
         />
       </div>
@@ -58,6 +61,17 @@ const PositionAndTransform: React.FC = () => {
           onChange={value => handleChange(value, "x")}
         />
         <CInputNumber suffix="Y" value={state.y} onChange={value => handleChange(value, "y")} />
+      </div>
+      <div className={styles.edit__item}>
+        <label className={styles.label}>旋转</label>
+        <Select
+          className="c-select"
+          popupClassName="c-select__popup"
+          value={state.degree}
+          style={{ width: "80px" }}
+          onChange={value => handleChange(value, "degree")}
+          options={support.slice(0, -1).map(item => ({ label: item, value: item }))}
+        />
       </div>
     </div>
   );

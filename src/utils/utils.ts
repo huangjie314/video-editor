@@ -110,7 +110,9 @@ export const timeToMS = (frame: number): number => {
 };
 
 export const classNames = (
-  ...args: Array<string | Record<string, boolean> | Array<string | null | undefined>>
+  ...args: Array<
+    string | Record<string, boolean> | Array<string | null | undefined | Record<string, boolean>>
+  >
 ): string => {
   const classess = [];
   for (let i = 0, len = args.length; i < len; i++) {
@@ -121,7 +123,7 @@ export const classNames = (
     } else if (Array.isArray(value)) {
       value.forEach(str => {
         if (str) {
-          classess.push(str);
+          classess.push(classNames(str));
         }
       });
     } else if (typeof value === "object") {
@@ -135,11 +137,11 @@ export const classNames = (
   return classess.join(" ");
 };
 
-export const cloneObj = <T extends Record<string, any>>(source: T, target?: T): T => {
-  if (!target) return source;
+export const cloneObj = <T extends Record<string, any>>(target: T, source?: T): T => {
+  if (!source) return target;
   const result: any = {};
-  Object.keys(source).forEach((key: keyof T) => {
-    result[key] = (target as T)[key];
+  Object.keys(target).forEach((key: keyof T) => {
+    result[key] = (source as T)[key];
   });
   return result;
 };
@@ -310,4 +312,27 @@ export const uuid = (len: number, radix: number) => {
     }
   }
   return uuid.join("").toLocaleLowerCase();
+};
+
+const getter = (propName: string, scope: Record<string, any>) => {
+  const keys = propName.split(".");
+  return keys.reduce((getter, key) => {
+    return getter[key];
+  }, scope);
+};
+
+export const isSameVariable = (var1: any, var2: any, prop: string | string[] = "id") => {
+  if (var1 === var2) {
+    return true;
+  }
+  if (var1 instanceof Object && var2 instanceof Object) {
+    const keys = typeof prop === "string" ? [prop] : prop;
+    for (const k of keys) {
+      if (getter(k, var1) !== getter(k, var2)) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return false;
 };

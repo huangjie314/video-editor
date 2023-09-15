@@ -10,11 +10,11 @@ import { useInstance } from "../../../hooks/useMaterialMap";
 import TextMaterial from "src/view/video/mateiral/text";
 import CSlider from "../components/c-slider";
 import { cloneObj } from "src/utils/utils";
-import { fontStyleIconList } from "./config";
 import { TFontPkg, getFontPackage } from "src/utils/loadFont";
 import { useMount } from "ahooks";
 import { THRESHOLD, textConfig } from "src/config/material";
-import PubSub from "pubsub-js";
+import { BoldOutlined, ItalicOutlined } from "@ant-design/icons";
+import { classNames } from "src/utils/utils";
 
 const { TextArea } = Input;
 
@@ -49,19 +49,45 @@ const Content: React.FC = () => {
   );
 };
 
+const fontStyleIconList: { name: string; style: string; icon: React.ReactNode }[] = [
+  {
+    name: "加粗",
+    style: "bold",
+    icon: <BoldOutlined />,
+  },
+  {
+    name: "斜体",
+    style: "italics",
+    icon: <ItalicOutlined />,
+  },
+  // {
+  //   name: "左对齐",
+  //   icon: <AlignLeftOutlined />,
+  // },
+  // {
+  //   name: "居中对齐",
+  //   icon: <AlignCenterOutlined />,
+  // },
+  // {
+  //   name: "右对齐",
+  //   icon: <AlignRightOutlined />,
+  // },
+  // {
+  //   name: "顶部对齐",
+  //   icon: null,
+  // },
+];
+
 const FontAttr: React.FC = () => {
   const [instance] = useInstance();
   const [fontPkgList, setFontPkgList] = useState<TFontPkg[]>([]);
-  const [state, setState] = useState<{
-    customFontId: number;
-    fontSize: number;
-    color: string;
-    lineSpacing: number;
-  }>({
+  const [state, setState] = useState({
     customFontId: textConfig.customFontId,
     fontSize: textConfig.fontSize,
     color: textConfig.color,
     lineSpacing: textConfig.lineSpacing,
+    bold: textConfig.bold,
+    italics: textConfig.italics,
   });
 
   useMount(() => {
@@ -69,18 +95,6 @@ const FontAttr: React.FC = () => {
       setFontPkgList(res);
     });
   });
-
-  useEffect(() => {
-    PubSub.subscribe("fontProperyChange", (_, payload) => {
-      setState(prev => ({
-        ...prev,
-        fontSize: payload.fontSize,
-      }));
-    });
-    return () => {
-      PubSub.unsubscribe("fontProperyChange");
-    };
-  }, []);
 
   useEffect(() => {
     if (instance?.value instanceof TextMaterial) {
@@ -91,17 +105,18 @@ const FontAttr: React.FC = () => {
     }
   }, [instance]);
 
-  const handleChange = (value: string | number | Color | null, type: string) => {
+  const handleChange = (value: string | number | Color | boolean | null, prop: string) => {
     if (value instanceof Object && value.toHexString) {
       value = value.toHexString();
     }
 
     setState(prev => ({
       ...prev,
-      [type]: value,
+      [prop]: value,
     }));
+    console.log("value", value, prop);
     if (instance?.value instanceof TextMaterial) {
-      const setFunName = "set" + type[0].toUpperCase() + type.slice(1);
+      const setFunName = "set" + prop[0].toUpperCase() + prop.slice(1);
       // @ts-ignore
       instance.value[setFunName](value);
     }
@@ -147,11 +162,24 @@ const FontAttr: React.FC = () => {
         </Col>
       </Row>
       <div className={styles.font__style__list}>
-        {fontStyleIconList.map((item, index) => (
-          <div key={index} className={styles.icon__item} title={item.name}>
-            {item.icon}
-          </div>
-        ))}
+        {fontStyleIconList.map(item => {
+          const active = state[item.style as "bold" | "italics"];
+          return (
+            <div
+              key={item.style}
+              title={item.name}
+              className={classNames([
+                styles.icon__item,
+                {
+                  [styles.active]: active,
+                },
+              ])}
+              onClick={() => handleChange(!active, item.style)}
+            >
+              {item.icon}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -162,8 +190,9 @@ const PositionAndTransform: React.FC = () => {
   const [state, setState] = useState({
     x: 0,
     y: 0,
-    scale: 1,
-    opacity: 0,
+    scale: textConfig.scale,
+    opacity: textConfig.alpha,
+    degree: textConfig.degree,
   });
 
   useEffect(() => {
@@ -207,6 +236,14 @@ const PositionAndTransform: React.FC = () => {
           onChange={value => handleChange(value, "x")}
         />
         <CInputNumber suffix="Y" value={state.y} onChange={value => handleChange(value, "y")} />
+      </div>
+      <div className={styles.edit__item}>
+        <label className={styles.label}>旋转</label>
+        <CInputNumber
+          suffix="deg"
+          value={state.degree}
+          onChange={value => handleChange(value, "degree")}
+        />
       </div>
     </div>
   );

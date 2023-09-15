@@ -1,10 +1,7 @@
-import { ETrackDirection, ITrackerInstance } from "src/types/playerInfo";
 import MaterialBase from "./materialBase";
+import { containerMap } from "src/utils/interaction/objects";
 
 type TOperate = "add" | "update";
-
-const SELECTION_SHAPE_TYPE = "selection-shape";
-const RESIZE_HANDLE = "resize-handle";
 
 function createSelectionShape(x: number, y: number, width: number, height: number) {
   const shape = new createjs.Shape();
@@ -13,40 +10,34 @@ function createSelectionShape(x: number, y: number, width: number, height: numbe
   g.beginStroke("#FFFFFF");
   g.beginFill("rgba(0,0,0,0)");
   g.drawRect(0, 0, width, height);
-  shape.cursor = "move";
-  shape.name = SELECTION_SHAPE_TYPE;
-  shape.type = shape.name;
-
+  shape.type = shape.name = "selection-shape";
   const hitArea = new createjs.Shape();
   hitArea.graphics.beginFill("#FFF").drawRect(0, 0, width, height);
   shape.hitArea = hitArea;
-
   return shape;
 }
 
-function createResizeHandle(x: number, y: number, radius = 10) {
+function createResizeHandle(x: number, y: number, radius = 10, name: string, cursor: string) {
   const graphics = new createjs.Graphics();
   graphics.beginFill("#ffffff").drawCircle(x, y, radius);
   const shape = new createjs.Shape(graphics);
-  shape.name = RESIZE_HANDLE;
-  shape.type = shape.name;
+  shape.type = shape.name = name;
+  shape.cursor = cursor;
   return shape;
 }
 
 class TrackerTool {
   private host: MaterialBase;
-  private trackerContainer: any;
-  private trackerInstance: ITrackerInstance = {
+  private trackerInstance: { [k: string]: any } = {
     topLeft: null,
     topRight: null,
     center: null,
     bottomLeft: null,
     bottomRight: null,
-    frame: null,
+    rotateHandle: null,
   };
   constructor(host: MaterialBase) {
     this.host = host;
-    this.trackerContainer = this.host.trackerContainer;
   }
   render() {
     const { isDestroyed, isRenderTracker } = this.host;
@@ -54,44 +45,50 @@ class TrackerTool {
       return;
     }
     this.drawDragArea();
-    this.reRenderTracker();
     this.host.isRenderTracker = true;
   }
-  reRenderTracker() {
+  update() {
     if (!this.trackerInstance.center) {
       return;
     }
     this.drawDragArea("update");
   }
-  showTrack() {
-    this.render();
-  }
-  hideTrack() {
+  hide() {
     this.destroy();
     this.host.isRenderTracker = false;
   }
   private drawDragArea(operate: TOperate = "add") {
     const { height, width } = this.host;
     const { trackerInstance } = this;
+    const { trackerContainer } = containerMap;
     const { x, y } = this.host.getDisplayObjectCoordinate();
     if (operate === "add") {
       const shape = createSelectionShape(0, 0, width, height);
-      this.trackerContainer.addChild(shape);
+      shape.mouseEnabled = false;
+      trackerContainer.addChild(shape);
       trackerInstance.center = shape;
-      this.trackEvent(shape, ETrackDirection.CENTER);
+      this.trackEvent(shape);
     }
-
     const { width: realWidth, height: realHeight } = this.host.getRect();
-    trackerInstance.center.x = x;
-    trackerInstance.center.y = y;
+    const { degree } = this.host.getDegree();
+    const regX = realWidth / 2;
+    const regY = realHeight / 2;
+    const cx = -regX;
+    const cy = -regY;
+    trackerInstance.center.x = cx;
+    trackerInstance.center.y = cy;
     trackerInstance.center.width = realWidth;
     trackerInstance.center.height = realHeight;
-    trackerInstance.center.setBounds(x, y, realWidth, realHeight);
+    trackerInstance.center.setBounds(cx, cy, realWidth, realHeight);
     const shapeGraphicsCommand = trackerInstance.center.graphics.command;
     const hitAreaGraphicsCommand = trackerInstance.center.hitArea.graphics.command;
     shapeGraphicsCommand.w = hitAreaGraphicsCommand.w = realWidth;
     shapeGraphicsCommand.h = hitAreaGraphicsCommand.h = realHeight;
     this.drawResizeHandles(operate);
+    this.drawRotateHandle(operate);
+    trackerContainer.x = x + realWidth / 2;
+    trackerContainer.y = y + realHeight / 2;
+    trackerContainer.rotation = degree;
   }
   private drawResizeHandles(operate: TOperate) {
     this.drawTrackTopLeft(operate);
@@ -102,11 +99,10 @@ class TrackerTool {
   private drawTrackTopLeft(operate: TOperate) {
     const { x, y } = this.trackerInstance.center.getBounds();
     if (operate === "add") {
-      const shape = createResizeHandle(0, 0, 10);
+      const shape = createResizeHandle(0, 0, 10, "tl-resize-handle", "nwse-resize");
       this.trackerInstance.topLeft = shape;
-      this.trackerContainer.addChild(shape);
-      shape.cursor = "nwse-resize";
-      this.trackEvent(shape, ETrackDirection.TOPLEFT);
+      containerMap.trackerContainer.addChild(shape);
+      this.trackEvent(shape);
     }
     this.trackerInstance.topLeft.x = x;
     this.trackerInstance.topLeft.y = y;
@@ -114,24 +110,21 @@ class TrackerTool {
   private drawTrackTopRight(operate: TOperate) {
     const { x, y, width } = this.trackerInstance.center.getBounds();
     if (operate === "add") {
-      const shape = createResizeHandle(0, 0, 10);
+      const shape = createResizeHandle(0, 0, 10, "tr-resize-handle", "nesw-resize");
       this.trackerInstance.topRight = shape;
-      this.trackerContainer.addChild(shape);
-      shape.cursor = "nesw-resize";
-      this.trackEvent(shape, ETrackDirection.TOPRIGHT);
+      containerMap.trackerContainer.addChild(shape);
+      this.trackEvent(shape);
     }
     this.trackerInstance.topRight.x = x + width;
     this.trackerInstance.topRight.y = y;
   }
   private drawTrackBottomRight(operate: TOperate) {
     const { x, y, width, height } = this.trackerInstance.center.getBounds();
-
     if (operate === "add") {
-      const shape = createResizeHandle(0, 0, 10);
+      const shape = createResizeHandle(0, 0, 10, "br-resize-handle", "nwse-resize");
       this.trackerInstance.bottomRight = shape;
-      this.trackerContainer.addChild(shape);
-      shape.cursor = "nwse-resize";
-      this.trackEvent(shape, ETrackDirection.BOTTOMRIGHT);
+      containerMap.trackerContainer.addChild(shape);
+      this.trackEvent(shape);
     }
     this.trackerInstance.bottomRight.x = x + width;
     this.trackerInstance.bottomRight.y = y + height;
@@ -139,51 +132,80 @@ class TrackerTool {
   private drawTrackBottomLeft(operate: TOperate) {
     const { x, y, height } = this.trackerInstance.center.getBounds();
     if (operate === "add") {
-      const shape = createResizeHandle(0, 0, 10);
+      const shape = createResizeHandle(0, 0, 10, "bl-resize-handle", "nesw-resize");
       this.trackerInstance.bottomLeft = shape;
-      this.trackerContainer.addChild(shape);
-      shape.cursor = "nesw-resize";
-      this.trackEvent(shape, ETrackDirection.BOTTOMLEFT);
+      containerMap.trackerContainer.addChild(shape);
+      this.trackEvent(shape);
     }
     this.trackerInstance.bottomLeft.x = x;
     this.trackerInstance.bottomLeft.y = y + height;
   }
-  private trackEvent(shape: any, handleType: ETrackDirection) {
+  private drawRotateHandle(operate: TOperate) {
+    if (!this.host.canRotate) {
+      return;
+    }
+    const { x, y, height, width } = this.trackerInstance.center.getBounds();
+    if (operate === "add") {
+      const image = new Image();
+      image.onload = () => {
+        const shape = new createjs.Bitmap(image);
+        shape.type = shape.name = "rotate-handle";
+        shape.regX = image.width / 2;
+        shape.regX = image.height / 2;
+        shape.x = x + width / 2;
+        shape.y = y + height + 30;
+        this.trackerInstance.rotateHandle = shape;
+        containerMap.trackerContainer.addChild(shape);
+        this.trackEvent(shape);
+      };
+      image.src = "/icon-rotate.png";
+    }
+    if (this.trackerInstance.rotateHandle) {
+      this.trackerInstance.rotateHandle.x = x + width / 2;
+      this.trackerInstance.rotateHandle.y = y + height + 30;
+    }
+  }
+  private trackEvent(shape: any) {
     const startState = {
       scale: 1,
       distance: 0,
-      hostOffsetX: 0,
-      hostOffsetY: 0,
-      offsetX: 0,
-      offsetY: 0,
       stageX: 0,
       stageY: 0,
+      basePoint: [0, 0],
     };
     const handleMouseDown = (evt: any) => {
       const { target, stageX, stageY } = evt;
-      const { width, height, x, y } = this.host.getRect();
+      const { width, height } = this.host.getRect();
+      const { trackerContainer } = containerMap;
       startState.stageX = stageX;
       startState.stageY = stageY;
-      startState.offsetX = target.x - stageX;
-      startState.offsetY = target.y - stageY;
-      startState.hostOffsetX = x - stageX;
-      startState.hostOffsetY = y - stageY;
       startState.distance = Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2));
       startState.scale = this.host.getScale();
 
-      const handlePressMove = (evt: any) => {
-        const { target, stageX, stageY } = evt;
-        target.x = stageX + startState.offsetX;
-        target.y = stageY + startState.offsetY;
+      if (target.type === "rotate-handle") {
+        startState.basePoint = [trackerContainer.x, trackerContainer.y];
+      }
 
-        const hostX = stageX + startState.hostOffsetX;
-        const hostY = stageY + startState.hostOffsetY;
+      const handlePressMove = (evt: any) => {
+        const { stageX, stageY } = evt;
+        const handleType = target.type;
+
+        if (target.type === "rotate-handle") {
+          const dx = stageX - startState.basePoint[0];
+          const dy = stageY - startState.basePoint[1];
+          const rad = Math.atan2(dy, dx);
+          let degree = Math.floor((180 / Math.PI) * rad) - 90;
+          if (degree < 0) {
+            degree += 360;
+          }
+          this.host.setDegree(degree);
+          return;
+        }
 
         const deltaX = stageX - startState.stageX;
         const deltaY = stageY - startState.stageY;
-
         let directionMultiplier: number; // 方向乘数
-        if (handleType === ETrackDirection.TOPLEFT || handleType === ETrackDirection.BOTTOMLEFT) {
+        if (handleType === "tl-resize-handle" || handleType === "bl-resize-handle") {
           directionMultiplier = deltaX > 0 ? -1 : 1;
         } else {
           directionMultiplier = deltaX > 0 ? 1 : -1;
@@ -194,17 +216,12 @@ class TrackerTool {
         const { maxScale, minScale } = this.host;
         scale = Number(scale.toFixed(2));
         scale = Math.min(Math.max(scale, minScale), maxScale);
-
         // 拖拽control handle带动host的rect发生变化，从而触发reRender control handles
-        if (handleType === ETrackDirection.CENTER) {
-          this.host.setY(hostY);
-          this.host.setX(hostX);
-        } else {
-          this.host.setScale(scale);
-        }
+        this.host.setScale(scale);
         this.host.reRender();
       };
       const handlePressUp = () => {
+        this.host.attributeChange();
         target.removeEventListener("pressmove", handlePressMove);
         target.removeEventListener("pressup", handlePressUp);
       };
@@ -215,13 +232,7 @@ class TrackerTool {
     shape.addEventListener("mousedown", handleMouseDown);
   }
   destroy() {
-    if (this.trackerContainer) {
-      this.trackerContainer.removeChild(this.trackerInstance.center);
-      this.trackerContainer.removeChild(this.trackerInstance.topLeft);
-      this.trackerContainer.removeChild(this.trackerInstance.topRight);
-      this.trackerContainer.removeChild(this.trackerInstance.bottomLeft);
-      this.trackerContainer.removeChild(this.trackerInstance.bottomRight);
-    }
+    containerMap.trackerContainer.removeAllChildren();
   }
 }
 

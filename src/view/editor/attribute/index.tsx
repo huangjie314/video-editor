@@ -1,77 +1,52 @@
 import "./index.less";
-import { InputNumber, Slider } from "antd";
 import { useEffect, useState } from "react";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
 import DigitalMan from "src/view/video/mateiral/digitalMan";
-export interface ISynthsisFormData {
-  scale: number;
-  x: number;
-  y: number;
-}
+import CInputNumber from "../components/c-input-number";
+import CSlider from "../components/c-slider";
 
 export default function Attribute() {
   const selectInstance = useAppSelector((state: RootState) => state.player.selectInstance);
-  const { scale = 1, x, y } = selectInstance?.value.getPosAndScale() || { x: 0, y: 0, scale: 1 };
-  const [scaleSilid, setScaleSilid] = useState(scale * 100);
-  const [scaleNum, setScaleNum] = useState(scale * 100);
-  const [xNum, setXNum] = useState(x);
-  const [yNum, setYNum] = useState(y);
-  const [maxScale, setMaxScale] = useState(100);
-  const [minScale, setMinScale] = useState(10);
+
+  const [state, setState] = useState({
+    x: 0,
+    y: 0,
+    scale: 1,
+    minScale: 1,
+    maxScale: 1,
+  });
 
   useEffect(() => {
     if (!selectInstance || !(selectInstance.value instanceof DigitalMan)) {
       return;
     }
-    const { scale = 1, x, y } = selectInstance.value.getPosAndScale() || { x: 0, y: 0, scale: 1 };
+    const { scale = 1, x = 0, y = 0 } = selectInstance.value.getPosAndScale();
     const { maxScale = 1, minScale = 0.1 } = selectInstance.value;
-    setScaleSilid((scale * 100) / maxScale);
-    setScaleNum(scale * 100);
-    setXNum(x);
-    setYNum(y);
-    setMaxScale(maxScale * 100);
-    setMinScale(minScale * 100);
+
+    setState(prev => ({
+      ...prev,
+      x,
+      y,
+      scale: scale,
+      minScale: minScale,
+      maxScale: maxScale,
+    }));
   }, [selectInstance]);
 
-  useEffect(() => {
-    if (!selectInstance || !(selectInstance.value instanceof DigitalMan)) {
-      return;
+  const handleChange = (value: number | null, prop: string) => {
+    setState(prev => ({
+      ...prev,
+      [prop]: value,
+    }));
+    const setFunName = "set" + prop[0].toUpperCase() + prop.slice(1);
+    if (selectInstance) {
+      // @ts-ignore
+      selectInstance.value[setFunName](value);
+      selectInstance.value.reRender();
     }
-    selectInstance?.value.setScale(scaleNum / 100);
-    selectInstance?.value.setX(xNum);
-    selectInstance?.value.setY(yNum);
-    selectInstance?.value.reRender();
-  }, [selectInstance, xNum, yNum, scaleNum]);
-
-  const handleSliderChange = (value: number) => {
-    const rate = maxScale / 100;
-    const tempValue = value * rate;
-    handleSliderNumChange(tempValue);
   };
 
-  const handleSliderNumChange = (value: number | null) => {
-    if (!value || value < minScale) {
-      value = minScale;
-    } else if (value >= maxScale) {
-      value = maxScale;
-    }
-    setScaleSilid((value / maxScale) * 100);
-    setScaleNum(value);
-  };
-
-  const handleXInputChange = (value: number | null) => {
-    if (!value) {
-      value = 0;
-    }
-    setXNum(value);
-  };
-  const handleYInputChange = (value: number | null) => {
-    if (!value) {
-      value = 0;
-    }
-    setYNum(value);
-  };
   return (
     <>
       <div className="editor-attribute">
@@ -79,31 +54,26 @@ export default function Attribute() {
 
         <div className="attribute-form">
           <div className="attribute-form-item-label">缩放</div>
-          <Slider
-            onChange={handleSliderChange}
-            defaultValue={scaleSilid}
-            value={scaleSilid}
-            tooltip={{ open: false }}
+          <CSlider
+            min={state.minScale}
+            max={state.maxScale}
+            step={0.1}
+            value={state.scale}
+            onChange={value => handleChange(value, "scale")}
           />
-          <InputNumber
-            onChange={handleSliderNumChange}
-            addonAfter="%"
-            min={minScale}
-            max={maxScale}
-            value={scaleNum}
+          <div className="attribute-form-item-label positon-label">坐标</div>
+          <CInputNumber
+            className="mr-10"
+            suffix="X"
+            value={state.x}
+            onChange={value => handleChange(value, "x")}
+            style={{ flexShrink: 0 }}
           />
-          <div className="attribute-form-item-label posiiton-label">位置</div>
-          <InputNumber
-            onChange={handleXInputChange}
-            addonAfter="x"
-            value={xNum}
-            defaultValue={xNum}
-          />
-          <InputNumber
-            onChange={handleYInputChange}
-            addonAfter="y"
-            value={yNum}
-            defaultValue={yNum}
+          <CInputNumber
+            suffix="Y"
+            value={state.y}
+            onChange={value => handleChange(value, "y")}
+            style={{ flexShrink: 0 }}
           />
         </div>
       </div>

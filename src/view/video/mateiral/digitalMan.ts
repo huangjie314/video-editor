@@ -30,14 +30,9 @@ class DigitalMan extends MaterialBase {
     dispatch: any,
     currentRate: IRateType,
     container: any,
-    trackerContainer: any,
     stage: any,
   ) {
-    const tempDigitalMan: IDigitalMan = {
-      ...digitalMan,
-      isControl: true,
-    };
-    super(tempDigitalMan, dispatch, container, trackerContainer, stage);
+    super(digitalMan, dispatch, container, stage);
     this.currentRate = currentRate;
     const {
       url = "",
@@ -55,6 +50,7 @@ class DigitalMan extends MaterialBase {
     this.colorId = colorId;
     this.postureId = postureId;
     this.background = background;
+    this.setIsControl(true);
     this.setType("digitailman");
     this.setName("数字人");
   }
@@ -81,6 +77,7 @@ class DigitalMan extends MaterialBase {
     digitalManBitMap.y = y;
     digitalManBitMap.mask = this.setMask(digitalManImg);
     this.setInstance(digitalManBitMap);
+    this.setHitArea();
     this.drawBackground();
     this.container.addChild(digitalManBitMap);
     this.renderUINode();
@@ -88,31 +85,25 @@ class DigitalMan extends MaterialBase {
     digitalManBitMap.addEventListener("click", this.bindEventFun);
   }
   setMask(digitalManImg: HTMLImageElement) {
-    const { materialData, dispatch, container, trackerContainer, stage } = this;
-    this.maskMaterial = new Mask(
-      materialData,
-      dispatch,
-      container,
-      trackerContainer,
-      digitalManImg,
-      this,
-      stage,
-    );
+    const { materialData, dispatch, container, stage } = this;
+    this.maskMaterial = new Mask(materialData, dispatch, container, digitalManImg, this, stage);
     this.maskMaterial.init();
     this.maskMaterial.render();
     this.maskInstance = this.maskMaterial.getInstance();
     return this.maskInstance;
   }
   attributeChange() {
-    // ?? 拖拽后mouseup，数字人会出现抖动，所以注释掉
-    // this.dispatch(
-    //   setSelectInstance({
-    //     type: EMaterialType.DIGITALMAN,
-    //     value: this,
-    //   }),
-    // );
+    this.dispatch(
+      setSelectInstance({
+        type: EMaterialType.DIGITALMAN,
+        value: this,
+      }),
+    );
   }
-  setBackground(background: IBackground | undefined) {
+  setBackground(background?: IBackground) {
+    if (background?.id === this.background?.id) {
+      return;
+    }
     this.container.removeChild(this.bgInstance);
     this.background = background;
     this.drawBackground();

@@ -13,7 +13,6 @@ class Mask extends MaterialBase {
     material: TViewMaterial,
     dispatch: any,
     container: any,
-    trackerContainer: any,
     maskImg: any,
     parent: MaterialBase,
     stage: any,
@@ -27,7 +26,7 @@ class Mask extends MaterialBase {
       height: 400,
       isControl: true,
     };
-    super(maskData, dispatch, container, trackerContainer, stage);
+    super(maskData, dispatch, container, stage);
     this.type = "digitialman-mask";
     this.name = "数字人遮罩";
     this.maskImg = maskImg;
@@ -55,7 +54,7 @@ class Mask extends MaterialBase {
     super.reRender();
     this.reRenderMask();
     if (this.maskType !== EMaskType.DEFAULT) {
-      this.trackerTool?.reRenderTracker();
+      this.trackerTool?.update();
     }
   }
   reRenderMask() {

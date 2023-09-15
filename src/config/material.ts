@@ -10,12 +10,13 @@ export const textConfig = {
   lineSpacing: 0,
   letterSpacing: 0,
   textAlign: ETextAlign.CENTER,
-  isBold: false,
-  isItalics: false,
+  bold: false,
+  italics: false,
   alpha: 1,
   scale: 1,
   x: null,
   y: null,
+  degree: 0,
 };
 
 export const MAX__FONTEFFECT = 10;

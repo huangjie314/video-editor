@@ -140,14 +140,18 @@
     .icon__item {
       cursor: pointer;
       width: 28px;
-      height: 28px;
-      background: @input-bgcolor;
-      text-align: center;
       line-height: 28px;
-      font-weight: bold;
-      color: #FFFFFF;
+      text-align: center;
+      color: #979997;
+      border-radius: 4px;
+      border: 1px solid rgba(217, 217, 217, 0.5);
       margin-left: 16px;
       margin-top: 12px;
+      &.active {
+        background: @input-bgcolor;
+        color: #ffffff;
+        font-weight: bolder;
+      }
       &:first-child {
         margin-left: 0;
       }

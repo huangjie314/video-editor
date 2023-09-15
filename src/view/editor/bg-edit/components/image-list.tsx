@@ -27,8 +27,7 @@ const ImageList: React.FC<{
     setBackground(bcakground);
   };
 
-  const handleDelete = (e: React.SyntheticEvent, id: number, index: number) => {
-    e.stopPropagation();
+  const handleDelete = (id: number, index: number) => {
     deleteMaterial(id).then(res => {
       if (res) {
         onDeleteItem && onDeleteItem(index);
@@ -49,14 +48,16 @@ const ImageList: React.FC<{
           }}
         >
           <div
-            className={classNames([styles.thumb, activeKey === image.id ? styles.active : null])}
+            className={classNames(styles.thumb, {
+              [styles.active]: activeKey === image.id,
+            })}
           >
             <img loading="lazy" src={image.contentUrl} onClick={() => handleChooseImg(image)} />
             {canDelete && (
               <div
                 className={styles.icon__delete}
-                onClick={evt => {
-                  handleDelete(evt, image.id, index);
+                onClick={() => {
+                  handleDelete(image.id, index);
                 }}
               >
                 <DeleteFilled />

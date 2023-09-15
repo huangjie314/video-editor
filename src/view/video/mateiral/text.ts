@@ -19,31 +19,28 @@ import MaterialBase from "./materialBase";
 import { getFontPackage, loadFont } from "src/utils/loadFont";
 import PubSub from "pubsub-js";
 
+/**
+ *  ！！因为阿里云没有支持字体的scale接口，所以前端没有真正意义上用到scale效果，而是把scale转化为fontSize
+ */
+
 class TextMaterial extends MaterialBase {
   currentRate: IRateType;
-  content = "";
-  color = "#000";
+  content: string;
+  color: string;
   fontName;
   customFontId: number;
   fontSize: number;
   bindEventFun: any;
-  isBold = false;
-  isItalics = false;
+  bold: boolean;
+  italics: boolean;
   lineHeight: number; // 行高
   lineSpacing: number;
   letterSpacing: number; // 字距
-  alpha = 1;
-  id = 0;
+  alpha: number;
+  id: number;
   textAlign: ETextAlign;
-  constructor(
-    text: IText,
-    dispatch: any,
-    currentRate: IRateType,
-    container: any,
-    trackerContainer: any,
-    stage: any,
-  ) {
-    super(text, dispatch, container, trackerContainer, stage);
+  constructor(text: IText, dispatch: any, currentRate: IRateType, container: any, stage: any) {
+    super(text, dispatch, container, stage);
     const {
       textContent = textConfig.textContent,
       color = textConfig.color,
@@ -55,8 +52,8 @@ class TextMaterial extends MaterialBase {
       lineSpacing = textConfig.lineSpacing,
       letterSpacing = textConfig.letterSpacing,
       id = 0,
-      isBold = textConfig.isBold,
-      isItalics = textConfig.isItalics,
+      bold = textConfig.bold,
+      italics = textConfig.italics,
       alpha = textConfig.alpha,
       scale = textConfig.scale,
       x = textConfig.x,
@@ -72,8 +69,8 @@ class TextMaterial extends MaterialBase {
     this.fontSize = fontSize;
     this.textAlign = textAlign;
     this.id = id;
-    this.isBold = isBold;
-    this.isItalics = isItalics;
+    this.bold = bold;
+    this.italics = italics;
     this.lineHeight = lineHeight;
     this.lineSpacing = lineSpacing;
     this.letterSpacing = letterSpacing;
@@ -105,10 +102,13 @@ class TextMaterial extends MaterialBase {
     this.setType("text");
     this.setName("花字");
     this.setIsControl(true);
+    this.canRotate = true;
+    this.degree = text.degree || textConfig.degree;
   }
   init() {
     this.maxScale = Infinity;
     this.minScale = 0.5;
+    this.render();
   }
   getDisplayObjectCoordinate() {
     return {
@@ -119,26 +119,24 @@ class TextMaterial extends MaterialBase {
   setScale(value: number) {
     const prevScale = this.scale;
     super.setScale(value);
-    const deltaScale = prevScale - value;
-    const deltaOffsetX = this.width * deltaScale;
-    const deltaOffsetY = this.height * deltaScale;
+    const deltaScale = prevScale * 100 - value * 100;
+    const deltaOffsetX = (this.width * deltaScale) / 100;
+    const deltaOffsetY = (this.height * deltaScale) / 100;
 
-    this.x += this.offsetX + deltaOffsetX / 2;
-    this.y += this.offsetY + deltaOffsetY / 2;
+    this.x += Math.round(this.offsetX + deltaOffsetX / 2);
+    this.y += Math.round(this.offsetY + deltaOffsetY / 2);
     // 拖拽缩放,先确定下来宽高，然后计算出fontSize
-    this.width -= deltaOffsetX;
-    this.height -= deltaOffsetY;
-    this.calculateFontSize();
+    this.calculateFontSize(this.height * value);
   }
-  calculateFontSize() {
+  calculateFontSize(visualHeight: number) {
     const { lines } = this.instance.getMetrics();
     const totalLineSpacing = lines.length * this.lineSpacing;
-    const visualHeight = this.height;
-    const newFontSize = Math.floor((visualHeight - totalLineSpacing) / lines.length);
+    const newFontSize = Math.round((visualHeight - totalLineSpacing) / lines.length);
     this.setFontSize(newFontSize);
-    PubSub.publish("fontProperyChange", {
-      fontSize: newFontSize,
-    });
+  }
+  setDegree(deg: number) {
+    this.degree = deg;
+    this.reRender();
   }
   setX(value: number) {
     super.setX(value);
@@ -164,14 +162,14 @@ class TextMaterial extends MaterialBase {
     const prevWidth = this.width;
     const delta = prevWidth - value;
     this.width = value;
-    this.setX(this.x + (delta * this.scale) / 2);
+    this.setX(this.x + delta / 2);
   }
-  setItalics(isItalics: boolean) {
-    this.isItalics = isItalics;
+  setItalics(bool: boolean) {
+    this.italics = bool;
     this.setFont();
   }
-  setBold(isBold: boolean) {
-    this.isBold = isBold;
+  setBold(bool: boolean) {
+    this.bold = bool;
     this.setFont();
   }
   setFontSize(value: number) {
@@ -217,8 +215,8 @@ class TextMaterial extends MaterialBase {
   }
   getFont(): string {
     const fontStyle = [
-      this.isBold ? "bold" : "",
-      this.isItalics ? "italic " : "",
+      this.bold ? "bold" : "",
+      this.italics ? "italic " : "",
       this.fontSize + "px",
       this.fontName,
     ].join(" ");
@@ -235,11 +233,11 @@ class TextMaterial extends MaterialBase {
     if (this.isDestroyed) {
       return;
     }
-    const { content, color, container } = this;
-    const text = new createjs.Text(content, this.getFont(), color);
+    const text = new createjs.Text(this.content, this.getFont(), this.color);
     text.type = this.type;
     text.name = this.name;
     text.lineHeight = this.lineHeight;
+    text.letterSpacing = this.letterSpacing;
     const { width, height } = text.getBounds();
     this.width = width;
     this.height = height;
@@ -248,13 +246,15 @@ class TextMaterial extends MaterialBase {
       this.y = (this.currentRate.height - height) / 2;
     }
     const { x, y } = this.getDisplayObjectCoordinate();
+    text.regX = this.width / 2;
+    text.regY = this.height / 2;
+    text.x = x + text.regX;
+    text.y = y + text.regY;
+    text.rotation = this.degree;
     text.alpha = this.alpha;
-    text.x = x;
-    text.y = y;
-    text.letterSpacing = this.letterSpacing;
     this.setInstance(text);
     this.setHitArea();
-    container.addChild(text);
+    this.container.addChild(text);
     this.bindEventFun = this.handleDigitalManClick.bind(this);
     text.addEventListener("click", this.bindEventFun);
   }
@@ -268,10 +268,21 @@ class TextMaterial extends MaterialBase {
     };
   }
   renderUINode() {
+    const { regX, regY, degree } = this.getDegree();
     const { x, y } = this.getDisplayObjectCoordinate();
-    this.instance.x = x;
-    this.instance.y = y;
+    this.instance.regX = regX;
+    this.instance.regY = regY;
+    this.instance.x = x + regX;
+    this.instance.y = y + regY;
+    this.instance.rotation = degree;
     this.updateHitArea();
+  }
+  updateHitArea() {
+    if (!this.instance.hitArea) return;
+    const { command } = this.instance.hitArea.graphics;
+    const { width, height } = this.getRect();
+    command.w = width;
+    command.h = height;
   }
   setEnterAnimationInfo(animationInfo: IEnterAnimationInfo): void {
     console.log("setEnterAnimationInfo", animationInfo);
@@ -316,19 +327,17 @@ class TextMaterial extends MaterialBase {
       fontSize,
       id: fontStyleId, //花字id
       // fontStyleList?: string[]	//字体风格
-      isBold,
-      isItalics,
       textAlign,
       alpha: opacity,
       scale,
       // textAlign?: string //文本对齐方式
       content: textContent,
-      x,
-      y,
       enterAnimationInfo,
       outAnimationInfo,
     } = this;
     const fontEffectStyleList: ITextTween[] = [];
+
+    const { x, y, width, height } = this.getRect();
 
     if (enterAnimationInfo && enterAnimationInfo.type) {
       fontEffectStyleList.push({
@@ -356,8 +365,8 @@ class TextMaterial extends MaterialBase {
       fontSize: fontSize,
       fontStyleId, //花字id
       // fontStyleList?: string[]	//字体风格
-      bold: isBold ? 1 : 0,
-      italics: isItalics ? 1 : 0,
+      bold: this.bold,
+      italics: this.italics,
       letterSpacing: this.letterSpacing, //字距
       lineHeight: this.lineHeight, // 行高
       lineSpacing: this.lineSpacing,
@@ -370,6 +379,9 @@ class TextMaterial extends MaterialBase {
       leftMargin: x,
       topMargin: y,
       materialType: ERequestNeedMaterialType.TEXT,
+      degree: this.degree!,
+      textContentWidth: width,
+      textContentHeight: height,
     };
   }
   destroy() {

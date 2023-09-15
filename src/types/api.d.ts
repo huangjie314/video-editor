@@ -90,8 +90,8 @@ export interface IFontEffect {
   letterSpacing: number; //字距
   lineHeight: number; // 行高
   lineSpacing: number; // 行距
-  bold: number; // 0 1
-  italics: number; // 0 1
+  bold: boolean;
+  italics: boolean;
   opacity: number;
   scale: number;
   textAlign: ETextAlign; //文本对齐方式
@@ -101,6 +101,9 @@ export interface IFontEffect {
   leftMargin: number;
   topMargin: number;
   materialType: ERequestNeedMaterialType;
+  degree: number;
+  textContentWidth: number;
+  textContentHeight: number;
 }
 
 export interface IStickerList {
@@ -113,6 +116,7 @@ export interface IStickerList {
   leftMargin: number;
   topMargin: number;
   materialType: ERequestNeedMaterialType;
+  degree: number;
 }
 
 export interface ITemplateMaterial {
@@ -163,6 +167,8 @@ export type TUploadMaterialParams = {
 export type TFetchMaterialParams = {
   contentType: EContentType;
   pictureRule?: EPicRule;
+  commonFlag?: boolean;
+  sortStr?: string;
 } & IPageParams;
 
 export type TFetchTemplateParams = {

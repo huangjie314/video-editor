@@ -262,64 +262,33 @@ export const analyzeData = (
   }
   // @小控件（贴纸、花字等等）
   const pictureData = [] as IPicture[];
-  const textData = [] as IText[];
+  const textData = [];
   for (let i = 0, len = materialList.length; i < len; i++) {
     const widget = materialList[i];
     if (widget.materialType === ERequestNeedMaterialType.STICKER) {
-      const { opacity, scale, stickerUrl: url, x, y, stickerId: id } = widget as IStickerList;
+      const { opacity, stickerUrl, stickerId } = widget as IStickerList;
       pictureData.push({
+        ...widget,
         alpha: opacity,
-        scale,
-        url,
-        x,
-        y,
-        id,
+        url: stickerUrl,
+        id: stickerId,
         uuid: uuid(8, 16),
       });
     } else if (widget.materialType === ERequestNeedMaterialType.TEXT) {
       const {
-        color,
-        fontEffectStyleList,
-        customFontId,
-        fontName,
-        fontSize,
         fontStyleId, //花字id
-        bold,
-        italics,
-        letterSpacing, //字距
-        lineHeight, // 行高
-        lineSpacing, // 行距
-        textAlign,
         opacity,
-        scale,
-        textContent,
-        x,
-        y,
       } = widget as IFontEffect;
       textData.push({
-        color,
-        customFontId,
-        fontName,
-        fontSize: fontSize,
+        ...widget,
         id: fontStyleId,
-        isBold: bold === 1 ? true : false,
-        isItalics: italics === 1 ? true : false,
-        letterSpacing,
-        lineHeight,
-        lineSpacing,
-        textAlign,
         alpha: opacity,
-        scale,
-        textContent,
-        x,
-        y,
         uuid: uuid(8, 16),
-        fontEffectStyleList,
       });
     }
   }
   materialMap.set(EMaterialType.PICTURE, pictureData);
-  materialMap.set(EMaterialType.TEXT, textData);
+  materialMap.set(EMaterialType.TEXT, textData as IText[]);
   return materialMap;
 };
 

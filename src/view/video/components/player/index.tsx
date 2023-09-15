@@ -5,11 +5,9 @@ import { RootState } from "src/store";
 import {
   EMaterialType,
   IBackground,
-  // IBackgroundMusic,
   IText,
   IPicture,
   IDigitalMan,
-  // IDigitalManVoice,
   IFinishVideo,
   TMaterialInstance,
 } from "src/types/materialType";
@@ -23,13 +21,15 @@ import Picture from "src/view/video/mateiral/picture";
 import useWatch from "src/hooks/useWatch";
 import { Spin } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
-import { deepEqual } from "src/utils/utils";
+import { isSameVariable } from "src/utils/utils";
 import AnimationManager from "../../animation/animationManage";
 import { useHotkeys } from "react-hotkeys-hook";
 import PubSub from "pubsub-js";
 import { FONTEFFECT_EDIT, STICKER_EDIT } from "src/view/editor/siderbar/config";
-import { useMount } from "ahooks";
+import { useMount, useUnmount } from "ahooks";
 import { requestFontPackage } from "utils/loadFont";
+import { initStage, clearStage, containerMap } from "src/utils/interaction/objects";
+import registerEvent from "src/utils/interaction/event";
 
 const videoStyle: React.CSSProperties = {
   visibility: "hidden",
@@ -44,26 +44,6 @@ const STAGE_FILL_COLOR = "#000000";
 
 const stageBgShape = new createjs.Shape(new createjs.Graphics().beginFill(STAGE_FILL_COLOR));
 stageBgShape.name = "stageBgShape";
-
-createjs.Ticker.timingMode = createjs.Ticker.RAF;
-createjs.Ticker.framerate = 60;
-
-// 给container命名，便于debugger
-function createContainer(name?: string) {
-  const container = new createjs.Container();
-  if (name) {
-    container.name = name;
-    container.type = name;
-  }
-  return container;
-}
-
-const isSameVariable = (var1: any, var2: any, prop = "id") => {
-  if (var1 instanceof Object && var2 instanceof Object) {
-    return var1 === var2 || var1[prop] === var2[prop];
-  }
-  return var1 === var2;
-};
 
 type TMaterialMap = Map<EMaterialType, Record<string, any>[]>;
 
@@ -96,35 +76,20 @@ export default function Player() {
   const pictureInstances = useRef<Picture[]>();
   const bgInstances = useRef<Background[]>();
   const videoInstance = useRef<VideoMaterial>();
-  const previewContain = useRef(createContainer("bgContainer"));
-  const digitalManContain = useRef(createContainer("digitalmanContainer"));
-  const textContain = useRef(createContainer("widgetContainer"));
-  const videoContain = useRef(createContainer("videoContainer"));
-  const trackerContainer = useRef(createContainer("trackerContainer"));
 
   // 记录当前stage的状态，用于区分是否处于清空操作
   const stageState = useRef<"clear" | "default">("default");
 
   useMount(() => {
-    stage = new createjs.Stage(canvas.current);
-    stage.addChild(previewContain.current);
-    stage.addChild(digitalManContain.current);
-    stage.addChild(textContain.current);
-    stage.addChild(videoContain.current);
-    stage.addChild(trackerContainer.current);
-    stage.autoClear = false; //可以防止绘制下来的视频闪烁
-    stage.enableMouseOver(10);
-    stage.addEventListener("click", () => {
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-      window.focus();
-    });
-    createjs.Ticker.addEventListener("tick", stage);
-    createjs.Sound.registerPlugins([createjs.HTMLAudioPlugin]);
+    stage = initStage(canvas.current!);
     // 用于调试
     window.stage = stage;
     requestFontPackage();
+    registerEvent(stage);
+  });
+
+  useUnmount(() => {
+    clearStage();
   });
 
   useEffect(() => {
@@ -149,12 +114,12 @@ export default function Player() {
       return;
     }
     if (oldVal?.value) {
-      oldVal.value.hideTrack();
+      oldVal.value.setSelected(false);
       PubSub.publish("hidePropertyPanel");
     }
     const value = newVal?.value;
     if (value?.getIsControl()) {
-      value.renderTrack();
+      value.setSelected(true);
       if (value instanceof TextMaterial) {
         PubSub.publish("showPropertyPanel", {
           key: FONTEFFECT_EDIT,
@@ -227,11 +192,11 @@ export default function Player() {
     console.log("播放完整视频", newVal, oldVal);
     if (oldVal && !newVal) {
       // 表示从作品播放后，再点了素材, 需要清空画布重新绘制
-      clearStage();
+      clearDisplayObjects();
       renderDisplayObjects();
     }
     if (newVal) {
-      clearStage();
+      clearDisplayObjects();
       drawVideo(finishedVideo);
     }
   });
@@ -240,7 +205,7 @@ export default function Player() {
     // 清空操作
     console.log("清空画布操作");
     stageState.current = "clear";
-    clearStage();
+    clearDisplayObjects();
     renderDisplayObjects();
     // 草稿info 模板info
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -252,7 +217,7 @@ export default function Player() {
       return;
     }
     stageState.current = "clear";
-    clearStage();
+    clearDisplayObjects();
     renderDisplayObjects();
   });
 
@@ -315,11 +280,13 @@ export default function Player() {
     const newVal = newMap.get(EMaterialType.DIGITALMAN);
     const oldVal = oldMap.get(EMaterialType.DIGITALMAN);
     if (
-      newVal &&
-      oldVal &&
-      newVal.length > 0 &&
-      oldVal.length > 0 &&
-      deepEqual(newVal[0], oldVal[0])
+      isSameVariable(newVal?.[0], oldVal?.[0], [
+        "anchorId",
+        "apparelId",
+        "colorId",
+        "postureId",
+        "url",
+      ])
     ) {
       return;
     }
@@ -329,13 +296,7 @@ export default function Player() {
   const handleBgMusic = (newMap: TMaterialMap, oldMap: TMaterialMap) => {
     const newVal = newMap.get(EMaterialType.BACKGROUNDMUSIC);
     const oldVal = oldMap.get(EMaterialType.BACKGROUNDMUSIC);
-    if (
-      newVal &&
-      oldVal &&
-      newVal.length > 0 &&
-      oldVal.length > 0 &&
-      newVal[0].url === oldVal[0].url
-    ) {
+    if (isSameVariable(newVal?.[0], oldVal?.[0], "url")) {
       return;
     }
     addBackgroungdMusicToStage();
@@ -344,14 +305,7 @@ export default function Player() {
   const handleDigitalManVoice = (newMap: TMaterialMap, oldMap: TMaterialMap) => {
     const newVal = newMap.get(EMaterialType.DIGITALMANVOICE);
     const oldVal = oldMap.get(EMaterialType.DIGITALMANVOICE);
-    if (
-      newVal &&
-      oldVal &&
-      newVal.length > 0 &&
-      oldVal.length > 0 &&
-      newVal[0].textAudioUrl === oldVal[0].textAudioUrl &&
-      newVal[0].drivingInput === oldVal[0].drivingInput
-    ) {
+    if (isSameVariable(newVal?.[0], oldVal?.[0], ["textAudioUrl", "drivingInput"])) {
       return;
     }
     addDigitalManVoiceToStage();
@@ -385,7 +339,7 @@ export default function Player() {
     dispatch(setSelectInstance());
   };
 
-  const clearStage = () => {
+  const clearDisplayObjects = () => {
     stageState.current = "clear";
     // 清掉数字人
     removeDigitalMans();
@@ -408,7 +362,13 @@ export default function Player() {
     // @背景图
     bgInstances.current = bgs.map(item => {
       setBgLoad(false);
-      const tempBg = new Background(item, dispatch, currentRate, previewContain.current, videoRef);
+      const tempBg = new Background(
+        item,
+        dispatch,
+        currentRate,
+        containerMap.bgContainer,
+        videoRef,
+      );
       tempBg.init().then(() => {
         tempBg.render();
         setBgLoad(true);
@@ -422,8 +382,7 @@ export default function Player() {
         item,
         dispatch,
         currentRate,
-        digitalManContain.current,
-        digitalManContain.current,
+        containerMap.digitalmanContainer,
         stage,
       );
       tempDigitalMan.init().then(() => {
@@ -438,12 +397,10 @@ export default function Player() {
         item,
         dispatch,
         currentRate,
-        textContain.current,
-        textContain.current,
+        containerMap.widgetContainer,
         stage,
       );
       textMaterial.init();
-      textMaterial.render();
       return textMaterial;
     });
     // @贴纸
@@ -452,13 +409,10 @@ export default function Player() {
         item,
         dispatch,
         currentRate,
-        textContain.current,
-        textContain.current,
+        containerMap.widgetContainer,
         stage,
       );
-      pictureMaterial.init().then(() => {
-        pictureMaterial.render();
-      });
+      pictureMaterial.init();
       return pictureMaterial;
     });
     // @配乐
@@ -505,8 +459,7 @@ export default function Player() {
         item,
         dispatch,
         currentRate,
-        textContain.current,
-        textContain.current,
+        containerMap.widgetContainer,
         stage,
       );
       if (!textInstances.current) {
@@ -526,7 +479,6 @@ export default function Player() {
         );
       }
       textMaterial.init();
-      textMaterial.render();
     });
     setInstanceMapData();
   };
@@ -540,8 +492,7 @@ export default function Player() {
         item,
         dispatch,
         currentRate,
-        textContain.current,
-        textContain.current,
+        containerMap.widgetContainer,
         stage,
       );
       if (!pictureInstances.current) {
@@ -550,7 +501,6 @@ export default function Player() {
         pictureInstances.current = [...pictureInstances.current, pictureMaterial];
       }
       pictureMaterial.init().then(() => {
-        pictureMaterial.render();
         if (
           selectMaterial?.type === EMaterialType.PICTURE &&
           (selectMaterial?.value as IPicture).uuid === item.uuid
@@ -578,7 +528,7 @@ export default function Player() {
       bgData[0],
       dispatch,
       currentRate,
-      previewContain.current,
+      containerMap.bgContainer,
       videoRef,
     );
     tempBg.init().then(() => {
@@ -600,8 +550,7 @@ export default function Player() {
       digitalManData[0],
       dispatch,
       currentRate,
-      digitalManContain.current,
-      digitalManContain.current,
+      containerMap.digitalmanContainer,
       stage,
     );
     tempDigitalMan.init().then(() => {
@@ -641,7 +590,7 @@ export default function Player() {
   const drawVideo = (finishVideo: IFinishVideo) => {
     removeVideo();
     setBgLoad(false);
-    const video = new VideoMaterial(finishVideo, videoContain.current, videoRef.current!);
+    const video = new VideoMaterial(finishVideo, containerMap.videoContainer, videoRef.current!);
     video.init().then(() => {
       video.render();
       setBgLoad(true);

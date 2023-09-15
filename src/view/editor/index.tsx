@@ -43,6 +43,10 @@ const Component: React.FC = () => {
   useMount(() => {
     fetchDefaultconfig().then(res => {
       if (res) {
+        // 默认配置了两张背景图，绘制一张即可
+        if (res.pictureResourceList.length) {
+          res.pictureResourceList = [res.pictureResourceList[0]];
+        }
         setDraftData(res);
         setMaterialMapByDraft(res);
       }

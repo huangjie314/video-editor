@@ -14,11 +14,11 @@ import { IRateType, ISpeedType } from "./playerInfo";
 import { ITextTween } from "./api";
 
 export enum EMaterialType {
-  BACKGROUNDMUSIC, // 背景声音
-  DIGITALMAN, // 数字人
-  DIGITALMANVOICE, // 数字人声音 数字人音色
-  AUDIO, // 音乐
-  TEXT, // 文字暂无
+  BACKGROUNDMUSIC = "BACKGROUNDMUSIC", // 背景声音
+  DIGITALMAN = "DIGITALMAN", // 数字人
+  DIGITALMANVOICE = "DIGITALMANVOICE", // 数字人声音 数字人音色
+  AUDIO = "AUDIO", // 音乐
+  TEXT = "TEXT", // 文字暂无
   BACKGROUND = "BACKGROUND", // 背景类型
   PICTURE = "PICTURE", // 图片(背景、装饰)
   VIDEO = "VIDEO", // 视频
@@ -72,6 +72,7 @@ export interface IPicture extends IControlBase {
   contrast?: number; // 对比度
   luminance?: number; // 亮度
   uuid: string;
+  degree: number;
 }
 export interface IText extends IControlBase {
   id: number;
@@ -83,12 +84,13 @@ export interface IText extends IControlBase {
   fontSize: number;
   textAlign?: ETextAlign;
   uuid: string;
-  isBold?: boolean;
-  isItalics?: boolean;
+  bold?: boolean;
+  italics?: boolean;
   letterSpacing?: number;
   lineHeight?: number;
   alpha?: number;
   fontEffectStyleList?: ITextTween[];
+  degree: number;
 }
 export type IMask = IControlBase;
 export interface IBackground extends IControlBase {
