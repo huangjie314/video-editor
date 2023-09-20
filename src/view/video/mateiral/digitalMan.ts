@@ -58,10 +58,27 @@ class DigitalMan extends MaterialBase {
     const { width, height } = await getImageSize(this.url);
     this.width = width;
     this.height = height;
-    this.originScale = this.currentRate.height / height;
-    this.offsetX = (this.currentRate.width - width * this.originScale) / 2;
-    this.offsetY = 0;
+    this.adaptToCanvas();
     this.isControl = true;
+  }
+  adaptToCanvas() {
+    const { width, height } = this;
+    const { width: canvasWidth, height: canvasHeight } = this.currentRate;
+    const digitalmam_wh_rate = width / height;
+    const canvas_wh_rate = canvasWidth / canvasHeight;
+    let scale, offsetX, offsetY;
+    if (digitalmam_wh_rate < canvas_wh_rate) {
+      scale = canvasHeight / height;
+      offsetX = (canvasWidth - width * scale) / 2;
+      offsetY = 0;
+    } else {
+      scale = canvasWidth / width;
+      offsetX = 0;
+      offsetY = (canvasHeight - height * scale) / 2;
+    }
+    this.originScale = scale;
+    this.offsetX = offsetX;
+    this.offsetY = offsetY;
   }
   render() {
     if (this.isDestroyed) {
@@ -150,21 +167,21 @@ class DigitalMan extends MaterialBase {
     const { width: realWidth, height: realHeight } = this.getRect();
     const { width: bgWidth, height: bgHeight } = this.bgBitmap.image;
     const { x, y } = this.getDisplayObjectPosAndScale();
-    const digitalmanRate = realWidth / realHeight;
-    const bgRate = bgWidth / bgHeight;
-    let bgX, bgY, bgScale;
-    if (digitalmanRate < bgRate) {
-      bgScale = realHeight / bgHeight;
-      bgX = x + (realWidth - bgWidth * bgScale) / 2;
-      bgY = y + (realHeight - bgHeight * bgScale) / 2;
+    const digitalman_wh_rate = realWidth / realHeight;
+    const bg_wh_rate = bgWidth / bgHeight;
+    let px, py, scale;
+    if (digitalman_wh_rate < bg_wh_rate) {
+      scale = realHeight / bgHeight;
+      px = x + (realWidth - bgWidth * scale) / 2;
+      py = y + (realHeight - bgHeight * scale) / 2;
     } else {
-      bgScale = realWidth / bgWidth;
-      bgX = x + (realWidth - bgWidth * bgScale) / 2;
-      bgY = y + (realHeight - bgHeight * bgScale) / 2;
+      scale = realWidth / bgWidth;
+      px = x + (realWidth - bgWidth * scale) / 2;
+      py = y + (realHeight - bgHeight * scale) / 2;
     }
-    this.bgBitmap.scale = bgScale;
-    this.bgBitmap.x = bgX;
-    this.bgBitmap.y = bgY;
+    this.bgBitmap.scale = scale;
+    this.bgBitmap.x = px;
+    this.bgBitmap.y = py;
   }
   sendData(): IVideoSynthesisParams {
     const { x, y, width, height, scale: zoom, originScale, currentRate } = this;
