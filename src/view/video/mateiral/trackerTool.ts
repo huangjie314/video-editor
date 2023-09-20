@@ -61,7 +61,7 @@ class TrackerTool {
     const { height, width } = this.host;
     const { trackerInstance } = this;
     const { trackerContainer } = containerMap;
-    const { x, y } = this.host.getDisplayObjectCoordinate();
+    const { x, y } = this.host.getDisplayObjectPosAndScale();
     if (operate === "add") {
       const shape = createSelectionShape(0, 0, width, height);
       shape.mouseEnabled = false;
@@ -73,13 +73,13 @@ class TrackerTool {
     const { degree } = this.host.getDegree();
     const regX = realWidth / 2;
     const regY = realHeight / 2;
-    const cx = -regX;
-    const cy = -regY;
-    trackerInstance.center.x = cx;
-    trackerInstance.center.y = cy;
+    const px = -regX;
+    const py = -regY;
+    trackerInstance.center.x = px;
+    trackerInstance.center.y = py;
     trackerInstance.center.width = realWidth;
     trackerInstance.center.height = realHeight;
-    trackerInstance.center.setBounds(cx, cy, realWidth, realHeight);
+    trackerInstance.center.setBounds(px, py, realWidth, realHeight);
     const shapeGraphicsCommand = trackerInstance.center.graphics.command;
     const hitAreaGraphicsCommand = trackerInstance.center.hitArea.graphics.command;
     shapeGraphicsCommand.w = hitAreaGraphicsCommand.w = realWidth;

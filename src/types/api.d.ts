@@ -67,9 +67,9 @@ export interface IBackgroundMusicParam {
 
 // 数字人遮罩
 export interface IAnchorMask {
-  maskBackgroundId?: number; // 背景id
+  maskBackgroundId: number; // 背景id
+  maskBackgroundUrl: string; // url
   maskType?: string; // 遮罩类型 round-圆形 square-正方形
-  maskBackgroundUrl?: string; // url
 }
 
 export interface ITextTween {
@@ -127,11 +127,11 @@ export interface ITemplateMaterial {
 }
 
 export interface ICoreParams {
-  backgroundMusicParam: IBackgroundMusicParam;
+  backgroundMusicParam: IBackgroundMusicParam | null;
   material: ITemplateMaterial;
-  pictureResourceList: Array<TPicResource>;
-  speechSynthesisParam: TSpeechSynthesisParams;
-  videoSynthesisParam: IVideoSynthesisParams;
+  pictureResourceList: TPicResource[];
+  speechSynthesisParam: TSpeechSynthesisParams | null;
+  videoSynthesisParam: IVideoSynthesisParams | null;
 }
 
 export type TSaveDraftParams = {

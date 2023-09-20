@@ -21,7 +21,6 @@ export const support = [0, 90, 180, 270, 360];
 class Picture extends MaterialBase {
   currentRate: IRateType;
   url: string;
-  bindEventFun: any;
   alpha: number;
   id: number;
   constructor(
@@ -58,7 +57,7 @@ class Picture extends MaterialBase {
       return;
     }
     return new Promise((resolve, reject) => {
-      const { url, originScale = 1, scale } = this;
+      const { url, originScale, scale } = this;
       const image = createImage(url, true);
       const bitmap = new createjs.Bitmap(image);
       image.onload = () => {
@@ -74,10 +73,8 @@ class Picture extends MaterialBase {
         bitmap.y = this.y + bitmap.regY * scale;
         bitmap.rotation = this.degree;
         bitmap.scale = originScale * scale;
-        resolve("loaded");
-        this.bindEventFun = this.handleDigitalManClick.bind(this);
-        bitmap.addEventListener("click", this.bindEventFun);
         this.setHitArea();
+        resolve("loaded");
       };
       this.container.addChild(bitmap);
       this.setInstance(bitmap);
@@ -85,20 +82,13 @@ class Picture extends MaterialBase {
     });
   }
   renderUINode() {
-    const { originScale = 1, scale = 1 } = this;
     const { regX, regY, degree } = this.getDegree();
-    const { x, y } = this.getDisplayObjectCoordinate();
-    this.instance.scale = originScale * scale;
+    const { x, y, scale } = this.getDisplayObjectPosAndScale();
+    this.instance.scale = scale;
     this.instance.x = x + regX;
     this.instance.y = y + regY;
     this.instance.rotation = degree;
     this.updateHitArea();
-  }
-  getDisplayObjectCoordinate() {
-    return {
-      x: this.x,
-      y: this.y,
-    };
   }
   setDegree(deg: number) {
     this.degree = deg === 360 ? 0 : deg;
@@ -150,17 +140,6 @@ class Picture extends MaterialBase {
       }),
     );
   }
-  handleDigitalManClick() {
-    if (this.isDestroyed) {
-      return;
-    }
-    this.dispatch(
-      setSelectInstance({
-        type: EMaterialType.PICTURE,
-        value: this,
-      }),
-    );
-  }
   sendData(): IStickerList {
     const { x = 0, y = 0, scale = 1, alpha, url, id } = this;
     return {
@@ -178,7 +157,6 @@ class Picture extends MaterialBase {
   }
   destroy() {
     super.destroy();
-    this.bindEventFun && this.instance.removeEventListener("click", this.bindEventFun);
     PubSub.publish("hidePropertyPanel");
   }
 }

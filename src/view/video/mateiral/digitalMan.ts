@@ -4,27 +4,26 @@ import { IRateType } from "src/types/playerInfo";
 import { getImageSize } from "src/utils/utils";
 import { IAnchorMask, IVideoSynthesisParams } from "src/types/api";
 import MaterialBase from "./materialBase";
-import Mask from "./mask";
 import { createImage } from "src/utils/url";
+
+enum EMaskType {
+  DEFAULT = "rectangle",
+  CIRCLE = "circle",
+  SQUARE = "square",
+}
 
 class DigitalMan extends MaterialBase {
   currentRate: IRateType;
   url: string;
-  anchorId?: number = 0; // 主播表id
+  anchorId?: number; // 主播表id
   apparelId; // 服装id
   colorId; // 颜色id
   digitalHumanId; // 形象人id
   postureId; //  姿态id stand: string;
-  bindEventFun: any;
-
-  bgInstance: any;
-  maskInstance: any;
-  bgAttribute = {
-    width: 100,
-    height: 100,
-  };
-  maskMaterial: Mask | undefined;
-  background: IBackground | undefined;
+  bgBitmap?: any;
+  maskShape?: any;
+  background?: IBackground;
+  maskType: EMaskType = EMaskType.DEFAULT;
   constructor(
     digitalMan: IDigitalMan,
     dispatch: any,
@@ -68,156 +67,125 @@ class DigitalMan extends MaterialBase {
     if (this.isDestroyed) {
       return;
     }
-    super.render();
-    const { x = 0, y = 0, url, offsetX = 0, originScale = 1 } = this;
-    const digitalManImg = createImage(url, true);
-    const digitalManBitMap = new createjs.Bitmap(digitalManImg);
-    digitalManBitMap.scale = originScale;
-    digitalManBitMap.x = offsetX + x;
-    digitalManBitMap.y = y;
-    digitalManBitMap.mask = this.setMask(digitalManImg);
-    this.setInstance(digitalManBitMap);
+    const image = createImage(this.url, true);
+    const bitmap = new createjs.Bitmap(image);
+    bitmap.type = this.type;
+    bitmap.name = this.name;
+    bitmap.mask = this.setMask();
+    this.setInstance(bitmap);
+    this.renderUINode();
     this.setHitArea();
     this.drawBackground();
-    this.container.addChild(digitalManBitMap);
-    this.renderUINode();
-    this.bindEventFun = this.handleDigitalManClick.bind(this);
-    digitalManBitMap.addEventListener("click", this.bindEventFun);
+    this.container.addChild(bitmap);
   }
-  setMask(digitalManImg: HTMLImageElement) {
-    const { materialData, dispatch, container, stage } = this;
-    this.maskMaterial = new Mask(materialData, dispatch, container, digitalManImg, this, stage);
-    this.maskMaterial.init();
-    this.maskMaterial.render();
-    this.maskInstance = this.maskMaterial.getInstance();
-    return this.maskInstance;
+  reRender() {
+    super.reRender();
+    this.renderBgUI();
   }
-  attributeChange() {
-    this.dispatch(
-      setSelectInstance({
-        type: EMaterialType.DIGITALMAN,
-        value: this,
-      }),
-    );
+  setMask() {
+    const shape = (this.maskShape = new createjs.Shape());
+    const g = shape.graphics;
+    const { x, y, scale } = this.getDisplayObjectPosAndScale();
+    if (this.maskType === EMaskType.DEFAULT) {
+      g.beginFill().rect(0, 0, this.width, this.height);
+    } else if (this.maskType === EMaskType.CIRCLE) {
+      g.beginFill().drawCircle(this.width / 2, this.height / 2, this.width / 2);
+    }
+    shape.x = x;
+    shape.y = y;
+    shape.scale = scale;
+    this.container.addChild(shape);
+    return shape;
+  }
+  renderUINode() {
+    const { x, y, scale } = this.getDisplayObjectPosAndScale();
+    this.instance.scale = scale;
+    this.instance.x = x;
+    this.instance.y = y;
+
+    const { mask } = this.instance;
+    mask.x = x;
+    mask.y = y;
+    mask.scale = scale;
+
+    this.updateHitArea();
+  }
+  getDisplayObjectPosAndScale() {
+    const scale = this.originScale * this.scale;
+    const deltaScale = this.originScale - scale;
+    const deltaX = this.width * deltaScale;
+    const deltaY = this.height * deltaScale;
+
+    return {
+      x: this.x + this.offsetX + deltaX / 2,
+      y: this.y + this.offsetY + deltaY / 2,
+      scale: scale,
+    };
   }
   setBackground(background?: IBackground) {
     if (background?.id === this.background?.id) {
       return;
     }
-    this.container.removeChild(this.bgInstance);
+    this.container.removeChild(this.bgBitmap);
     this.background = background;
     this.drawBackground();
   }
-  reRender() {
-    super.reRender();
-    this.reRenderBg();
-    this.maskMaterial?.reRender();
-  }
-  reRenderBg() {
+  drawBackground() {
     if (!this.background?.id) {
       return;
     }
-    const { width: bgWidth, height: bgHeight } = this.bgAttribute;
-    const { width, height, originScale, scale, x, y } = this;
-    const realWidth = width * originScale * scale;
-    const realHeight = height * originScale * scale;
-
-    if (realWidth / realHeight < bgWidth / bgHeight) {
-      const bgScale = realHeight / bgHeight;
-      const tempCanvasOffsetLeft = x + (this.currentRate.width - bgWidth * bgScale) / 2;
-      const tempCanvasOffsetTop = y + (this.currentRate.height - bgHeight * bgScale) / 2;
-      this.bgInstance.scale = bgScale;
-      this.bgInstance.x = tempCanvasOffsetLeft;
-      this.bgInstance.y = tempCanvasOffsetTop;
-    } else {
-      const bgScale = realWidth / bgWidth;
-      const tempCanvasOffsetLeft = x + (this.currentRate.width - bgWidth * bgScale) / 2;
-      const tempCanvasOffsetTop = y + (this.currentRate.height - bgHeight * bgScale) / 2;
-      this.bgInstance.scale = bgScale;
-      this.bgInstance.y = tempCanvasOffsetTop;
-      this.bgInstance.x = tempCanvasOffsetLeft;
-    }
-  }
-  async drawBackground() {
-    if (!this.background?.id) {
-      return;
-    }
-    const { width, height, originScale, scale, maskInstance } = this;
-    const bgImg = createImage(this.background.url!, true);
-    const bgBitMap = new window.createjs.Bitmap(bgImg);
-    this.bgInstance = bgBitMap;
-    bgBitMap.mask = maskInstance;
-    const { width: bgWidth, height: bgHeight } = await getImageSize(this.background.url!);
-    const realWidth = width * originScale * scale;
-    const realHeight = height * originScale * scale;
-    this.bgAttribute = {
-      width: bgWidth,
-      height: bgHeight,
+    const image = createImage(this.background.url, true);
+    const bgBitMap = new window.createjs.Bitmap(image);
+    image.onload = () => {
+      this.bgBitmap = bgBitMap;
+      this.renderBgUI();
+      bgBitMap.type = "digitalman-bg";
+      bgBitMap.name = "数字人背景";
+      bgBitMap.mask = this.instance.mask;
+      this.container.addChildAt(bgBitMap, 0);
     };
-    if (realWidth / realHeight < bgWidth / bgHeight) {
-      const bgScale = realHeight / bgHeight;
-      const tempCanvasOffsetLeft = this.x + (this.currentRate.width - bgWidth * bgScale) / 2;
-      const tempCanvasOffsetTop = this.y + (this.currentRate.height - bgHeight * bgScale) / 2;
-      bgBitMap.scale = bgScale;
-      bgBitMap.x = tempCanvasOffsetLeft;
-      bgBitMap.y = tempCanvasOffsetTop;
-    } else {
-      const bgScale = realWidth / bgWidth;
-      const tempCanvasOffsetLeft = this.x + (this.currentRate.width - bgWidth * bgScale) / 2;
-      const tempCanvasOffsetTop = this.y + (this.currentRate.height - bgHeight * bgScale) / 2;
-      bgBitMap.scale = bgScale;
-      bgBitMap.y = tempCanvasOffsetTop;
-      bgBitMap.x = tempCanvasOffsetLeft;
-    }
-    bgBitMap.type = "digitalman-bg";
-    bgBitMap.name = "数字人背景";
-    this.container.addChildAt(bgBitMap, 0);
   }
-  handleDigitalManClick() {
-    if (this.isDestroyed) {
-      return;
+  renderBgUI() {
+    if (!this.bgBitmap) return;
+    const { width: realWidth, height: realHeight } = this.getRect();
+    const { width: bgWidth, height: bgHeight } = this.bgBitmap.image;
+    const { x, y } = this.getDisplayObjectPosAndScale();
+    const digitalmanRate = realWidth / realHeight;
+    const bgRate = bgWidth / bgHeight;
+    let bgX, bgY, bgScale;
+    if (digitalmanRate < bgRate) {
+      bgScale = realHeight / bgHeight;
+      bgX = x + (realWidth - bgWidth * bgScale) / 2;
+      bgY = y + (realHeight - bgHeight * bgScale) / 2;
+    } else {
+      bgScale = realWidth / bgWidth;
+      bgX = x + (realWidth - bgWidth * bgScale) / 2;
+      bgY = y + (realHeight - bgHeight * bgScale) / 2;
     }
-    this.dispatch(
-      setSelectInstance({
-        type: EMaterialType.DIGITALMAN,
-        value: this,
-      }),
-    );
+    this.bgBitmap.scale = bgScale;
+    this.bgBitmap.x = bgX;
+    this.bgBitmap.y = bgY;
   }
   sendData(): IVideoSynthesisParams {
-    const {
-      anchorId = 0,
-      apparelId,
-      colorId,
-      digitalHumanId,
-      x = 0,
-      y = 0,
-      width = 100,
-      height = 100,
-      postureId,
-      scale: zoom = 1,
-      originScale = 1,
-      currentRate,
-    } = this;
+    const { x, y, width, height, scale: zoom, originScale, currentRate } = this;
     const positionHorizontal = x / currentRate.width;
     const positionVertical = y / currentRate.height;
     const leftMargin = currentRate.width / 2 + (x - (width / 2) * zoom * originScale);
     const topMargin = currentRate.height / 2 + (y - (height / 2) * zoom * originScale);
     return {
-      anchorId,
-      apparelId,
-      colorId,
-      digitalHumanId,
+      anchorId: this.anchorId!,
+      apparelId: this.apparelId,
+      colorId: this.colorId,
+      digitalHumanId: this.digitalHumanId,
       positionHorizontal,
       positionVertical,
-      postureId,
+      postureId: this.postureId,
       leftMargin,
       topMargin,
       zoom,
     };
   }
-
-  sendDataForMask(): IAnchorMask | null {
+  sendMaskData(): IAnchorMask | null {
     if (this.background?.id) {
       const { id, url } = this.background;
       return {
@@ -227,11 +195,18 @@ class DigitalMan extends MaterialBase {
     }
     return null;
   }
+  attributeChange() {
+    this.dispatch(
+      setSelectInstance({
+        type: EMaterialType.DIGITALMAN,
+        value: this,
+      }),
+    );
+  }
   destroy() {
     super.destroy();
-    this.maskMaterial?.destroy();
-    this.container.removeChild(this.bgInstance);
-    this.bindEventFun && this.instance.removeEventListener("click", this.bindEventFun);
+    this.container.removeChild(this.maskShape);
+    this.container.removeChild(this.bgBitmap);
   }
 }
 

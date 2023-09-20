@@ -114,7 +114,6 @@ const FontAttr: React.FC = () => {
       ...prev,
       [prop]: value,
     }));
-    console.log("value", value, prop);
     if (instance?.value instanceof TextMaterial) {
       const setFunName = "set" + prop[0].toUpperCase() + prop.slice(1);
       // @ts-ignore

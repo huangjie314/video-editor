@@ -1,7 +1,6 @@
 import Background from "src/view/video/mateiral/background";
 import DigitalMan from "src/view/video/mateiral/digitalMan";
 import Text from "src/view/video/mateiral/text";
-import Mask from "src/view/video/mateiral/mask";
 import Picture from "src/view/video/mateiral/picture";
 import {
   EDriveMode,
@@ -92,11 +91,10 @@ export interface IText extends IControlBase {
   fontEffectStyleList?: ITextTween[];
   degree: number;
 }
-export type IMask = IControlBase;
 export interface IBackground extends IControlBase {
   id: number;
   type: EMaterialType;
-  url?: string; // resourceUrl
+  url: string;
   color?: string;
 }
 // 数字人声音和音色
@@ -126,8 +124,8 @@ export type TMateirals =
   | IPicture
   | IText;
 
-export type TViewMaterial = IBackground | IDigitalMan | IPicture | IText | IMask;
-export type TMaterialInstance = DigitalMan | Background | Picture | Text | Mask;
+export type TViewMaterial = IBackground | IDigitalMan | IPicture | IText;
+export type TMaterialInstance = DigitalMan | Background | Picture | Text;
 export interface IMaterialKeyValue {
   type: EMaterialType;
   value: TMateirals;

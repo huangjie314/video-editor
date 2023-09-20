@@ -39,7 +39,7 @@ export const spring = (
   pos: number,
   cb: () => void,
 ) => {
-  const { scale } = material.getPosAndScale();
+  const { scale } = material.getDisplayObjectPosAndScale();
   const instance = material.getInstance();
   instance.scale = 0;
   const tween = window.createjs.Tween.get(instance)

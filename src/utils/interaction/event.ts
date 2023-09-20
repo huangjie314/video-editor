@@ -28,7 +28,7 @@ export default function registerEvent(stage: any) {
   };
   const handlePressMove = (evt: any) => {
     const { target, stageX, stageY } = evt;
-    if (!target.host) return;
+    if (!target.host || !target.host.selected) return;
     const hostX = stageX + startState.hostOffsetX;
     const hostY = stageY + startState.hostOffsetY;
     target.host.setY(Math.round(hostY));
@@ -41,14 +41,22 @@ export default function registerEvent(stage: any) {
     target.host.attributeChange();
     auxiliaryLine.visible = false;
   };
+  const handleClick = (evt: any) => {
+    const host = evt.target.host;
+    if (host && typeof host.handleDigitalManClick === "function") {
+      host.onClick();
+    }
+  };
+
   stage.addEventListener("mousedown", handleMouseDown);
   stage.addEventListener("pressmove", handlePressMove);
   stage.addEventListener("pressup", handlePressUp);
 
-  stage.addEventListener("click", () => {
+  stage.addEventListener("click", (evt: any) => {
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
     window.focus();
+    handleClick(evt);
   });
 }

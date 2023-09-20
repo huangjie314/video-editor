@@ -30,7 +30,6 @@ class TextMaterial extends MaterialBase {
   fontName;
   customFontId: number;
   fontSize: number;
-  bindEventFun: any;
   bold: boolean;
   italics: boolean;
   lineHeight: number; // 行高
@@ -110,10 +109,47 @@ class TextMaterial extends MaterialBase {
     this.minScale = 0.5;
     this.render();
   }
-  getDisplayObjectCoordinate() {
+  render() {
+    if (this.isDestroyed) {
+      return;
+    }
+    const text = new createjs.Text(this.content, this.getFont(), this.color);
+    text.type = this.type;
+    text.name = this.name;
+    text.lineHeight = this.lineHeight;
+    text.letterSpacing = this.letterSpacing;
+    const { width, height } = text.getBounds();
+    this.width = width;
+    this.height = height;
+    if (this.x === null) {
+      this.x = (this.currentRate.width - width) / 2;
+      this.y = (this.currentRate.height - height) / 2;
+    }
+    text.regX = this.width / 2;
+    text.regY = this.height / 2;
+    text.x = this.x + text.regX;
+    text.y = this.y + text.regY;
+    text.rotation = this.degree;
+    text.alpha = this.alpha;
+    this.setInstance(text);
+    this.setHitArea();
+    this.container.addChild(text);
+  }
+  renderUINode() {
+    const { regX, regY, degree } = this.getDegree();
+    const { x, y } = this.getDisplayObjectPosAndScale();
+    this.instance.regX = regX;
+    this.instance.regY = regY;
+    this.instance.x = x + regX;
+    this.instance.y = y + regY;
+    this.instance.rotation = degree;
+    this.updateHitArea();
+  }
+  getDisplayObjectPosAndScale() {
     return {
       x: this.x,
       y: this.y,
+      scale: 1,
     };
   }
   setScale(value: number) {
@@ -229,35 +265,6 @@ class TextMaterial extends MaterialBase {
     const { container, instance } = this;
     container.removeChild(instance);
   }
-  render() {
-    if (this.isDestroyed) {
-      return;
-    }
-    const text = new createjs.Text(this.content, this.getFont(), this.color);
-    text.type = this.type;
-    text.name = this.name;
-    text.lineHeight = this.lineHeight;
-    text.letterSpacing = this.letterSpacing;
-    const { width, height } = text.getBounds();
-    this.width = width;
-    this.height = height;
-    if (this.x === null) {
-      this.x = (this.currentRate.width - width) / 2;
-      this.y = (this.currentRate.height - height) / 2;
-    }
-    const { x, y } = this.getDisplayObjectCoordinate();
-    text.regX = this.width / 2;
-    text.regY = this.height / 2;
-    text.x = x + text.regX;
-    text.y = y + text.regY;
-    text.rotation = this.degree;
-    text.alpha = this.alpha;
-    this.setInstance(text);
-    this.setHitArea();
-    this.container.addChild(text);
-    this.bindEventFun = this.handleDigitalManClick.bind(this);
-    text.addEventListener("click", this.bindEventFun);
-  }
   getRect() {
     const { width, height } = this.instance.getBounds();
     return {
@@ -266,16 +273,6 @@ class TextMaterial extends MaterialBase {
       width: width,
       height: height,
     };
-  }
-  renderUINode() {
-    const { regX, regY, degree } = this.getDegree();
-    const { x, y } = this.getDisplayObjectCoordinate();
-    this.instance.regX = regX;
-    this.instance.regY = regY;
-    this.instance.x = x + regX;
-    this.instance.y = y + regY;
-    this.instance.rotation = degree;
-    this.updateHitArea();
   }
   updateHitArea() {
     if (!this.instance.hitArea) return;
@@ -301,17 +298,6 @@ class TextMaterial extends MaterialBase {
     AnimationManage.getInstance().scatteredAnimation(animationInfo, this, 1, 0);
   }
   attributeChange() {
-    this.dispatch(
-      setSelectInstance({
-        type: EMaterialType.TEXT,
-        value: this,
-      }),
-    );
-  }
-  handleDigitalManClick() {
-    if (this.isDestroyed) {
-      return;
-    }
     this.dispatch(
       setSelectInstance({
         type: EMaterialType.TEXT,
@@ -386,7 +372,6 @@ class TextMaterial extends MaterialBase {
   }
   destroy() {
     super.destroy();
-    this.bindEventFun && this.instance.removeEventListener("click", this.bindEventFun);
     PubSub.publish("hidePropertyPanel");
   }
 }

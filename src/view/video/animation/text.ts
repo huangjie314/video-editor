@@ -77,7 +77,7 @@ export const textTypeWriterIn = (
 ) => {
   const { content, container, fontSize, fontName, color, offsetX, offsetY, lineHeight } =
     textMaterial;
-  const { x, y, scale } = textMaterial.getPosAndScale();
+  const { x, y, scale } = textMaterial.getDisplayObjectPosAndScale();
   const instance = textMaterial.getInstance();
   const contentLength = content.length;
   const timeFrame = Math.floor(duration / contentLength);
@@ -89,7 +89,7 @@ export const textTypeWriterIn = (
   let currentY = offsetY + y;
   instance.alpha = 0;
   for (let i = 0; i < contentLength; i++) {
-    const text = new window.createjs.Text(content[i], `${fontSize} ${fontName}`, color);
+    const text = new window.createjs.Text(content[i], `${fontSize}px ${fontName}`, color);
     if (content[i] === "\n") {
       currentX = offsetX + x;
       currentY += lineHeight;
@@ -149,7 +149,7 @@ export const textTypeWriterOut = (
 ) => {
   const { content, container, fontSize, fontName, color, offsetX, offsetY, lineHeight } =
     textMaterial;
-  const { x, y, scale } = textMaterial.getPosAndScale();
+  const { x, y, scale } = textMaterial.getDisplayObjectPosAndScale();
   const instance = textMaterial.getInstance();
   const contentLength = content.length;
   const timeFrame = Math.floor(duration / contentLength);
@@ -161,7 +161,7 @@ export const textTypeWriterOut = (
   let currentY = offsetY + y;
   instance.alpha = 0;
   for (let i = 0; i < contentLength; i++) {
-    const text = new window.createjs.Text(content[i], `${fontSize} ${fontName}`, color);
+    const text = new window.createjs.Text(content[i], `${fontSize}px ${fontName}`, color);
     if (content[i] === "\n") {
       currentX = offsetX + x;
       currentY += lineHeight;
@@ -222,7 +222,7 @@ export const textWavyPopIn = (
   }
   const { content, container, fontSize, fontName, color, offsetX, offsetY, lineHeight } =
     textMaterial;
-  const { x, y, scale } = textMaterial.getPosAndScale();
+  const { x, y, scale } = textMaterial.getDisplayObjectPosAndScale();
   const instance = textMaterial.getInstance();
   const contentLength = content.length;
   const timeFrame = duration / contentLength;
@@ -235,7 +235,7 @@ export const textWavyPopIn = (
   instance.alpha = 0;
 
   for (let i = 0; i < contentLength; i++) {
-    const text = new window.createjs.Text(content[i], `${fontSize} ${fontName}`, color);
+    const text = new window.createjs.Text(content[i], `${fontSize}px ${fontName}`, color);
     if (content[i] === "\n") {
       currentX = offsetX + x;
       currentY += lineHeight;
@@ -302,7 +302,7 @@ export const textWavyPopOut = (
 ) => {
   const { content, container, fontSize, fontName, color, offsetX, offsetY, lineHeight } =
     textMaterial;
-  const { x, y, scale } = textMaterial.getPosAndScale();
+  const { x, y, scale } = textMaterial.getDisplayObjectPosAndScale();
   const instance = textMaterial.getInstance();
   const contentLength = content.length;
   const timeFrame = duration / contentLength;
@@ -315,7 +315,7 @@ export const textWavyPopOut = (
   instance.alpha = 0;
 
   for (let i = 0; i < contentLength; i++) {
-    const text = new window.createjs.Text(content[i], `${fontSize} ${fontName}`, color);
+    const text = new window.createjs.Text(content[i], `${fontSize}px ${fontName}`, color);
     if (content[i] === "\n") {
       currentX = offsetX + x;
       currentY += lineHeight;

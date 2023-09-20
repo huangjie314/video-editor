@@ -72,9 +72,8 @@ abstract class MaterialBase {
     this.trackerTool?.update();
   }
   renderUINode() {
-    const { originScale = 1, scale = 1 } = this;
-    const { x, y } = this.getDisplayObjectCoordinate();
-    this.instance.scale = originScale * scale;
+    const { x, y, scale } = this.getDisplayObjectPosAndScale();
+    this.instance.scale = scale;
     this.instance.x = x;
     this.instance.y = y;
     this.updateHitArea();
@@ -101,17 +100,22 @@ abstract class MaterialBase {
   getScale() {
     return this.scale;
   }
-  getScaleDiffValue() {
-    return this.originScale - this.originScale * this.scale;
-  }
-  getDisplayObjectCoordinate() {
-    const scaleDiffValue = this.getScaleDiffValue();
-    const scaleOffsetX = this.width * scaleDiffValue;
-    const scaleOffsetY = this.height * scaleDiffValue;
-
+  getPosAndScale() {
     return {
-      x: this.x + this.offsetX + scaleOffsetX / 2,
-      y: this.y + this.offsetY + scaleOffsetY / 2,
+      x: this.x,
+      y: this.y,
+      scale: this.scale,
+    };
+  }
+  /**
+   * getDisplayObjectPosAndScale是displayObject在画布上的真实视觉的坐标和缩放
+   * 与getPosAndScale作用不一样，参考digitalMan.ts（历史原因：存在两套坐标系，数字人的坐标原点在画布中心，阿里云坐标原点在画布左上角）
+   */
+  getDisplayObjectPosAndScale() {
+    return {
+      x: this.x,
+      y: this.y,
+      scale: this.scale,
     };
   }
   /**
@@ -140,14 +144,6 @@ abstract class MaterialBase {
   }
   getIsControl() {
     return this.isControl;
-  }
-  getPosAndScale() {
-    const { x, y, scale } = this;
-    return {
-      x,
-      y,
-      scale,
-    };
   }
   isAnimateMaterial() {
     if (this.enterAnimationInfo || this.outAnimationInfo) {
@@ -213,6 +209,7 @@ abstract class MaterialBase {
     }
   }
   attributeChange() {}
+  onClick() {}
   update() {
     this.reRender();
   }

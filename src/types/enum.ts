@@ -85,11 +85,6 @@ export enum ETextOutAnimationType {
   scroll_left_out = "scroll_left_out", // 文字擦除显示左
   scroll_right_out = "scroll_right_out", // 文字擦除显示右
 }
-export enum EMaskType {
-  DEFAULT,
-  CIRCLE,
-  SQUARE,
-}
 
 export enum EEditState {
   EDIT, // 编辑状态
