@@ -1,4 +1,4 @@
-import { List, Button } from "antd";
+import { List, Button, message } from "antd";
 import { DownloadOutlined, ReloadOutlined, Loading3QuartersOutlined } from "@ant-design/icons";
 import React, { useState, memo } from "react";
 import styles from "./style.module.less";
@@ -9,8 +9,8 @@ import { useVideo } from "src/hooks/useMaterialMap";
 import { Loading, NoData } from "src/components/customize";
 import { download } from "src/utils/fileOp";
 import { EVideoStatus } from "src/types/enum";
-import { useCallback } from "react";
 import type { IPageParams } from "src/types/api";
+import Clipboard from "react-clipboard.js";
 
 const RenderCover: React.FC<{ loading: boolean; src: string }> = ({ src, loading }) => (
   <>
@@ -27,15 +27,20 @@ const RenderCover: React.FC<{ loading: boolean; src: string }> = ({ src, loading
 );
 
 const WorksButton: React.FC<{
-  onDownload: (p: Record<string, any>) => void;
   status: EVideoStatus;
   videoId: number;
   videoUrl: string;
   videoName: string;
-}> = ({ onDownload, status, videoId, videoUrl, videoName }) => {
+}> = ({ status, videoId, videoUrl, videoName }) => {
   const [retryLoading, setRetryLoading] = useState(false);
+  const [downloading, setDownLoading] = useState(false);
+  const [messageApi, contextHolder] = message.useMessage();
 
-  const handleClickBtn = () => {
+  const handleClickBtn = (event: React.SyntheticEvent) => {
+    event.stopPropagation();
+    if (retryLoading || downloading) {
+      return;
+    }
     if (status === EVideoStatus.FAILURE) {
       // retry
       setRetryLoading(true);
@@ -47,32 +52,67 @@ const WorksButton: React.FC<{
       }, 2000);
     } else if (status === EVideoStatus.SUCCESS) {
       // download
-      onDownload({
-        videoName,
-        videoUrl,
-        videoId,
+      setDownLoading(true);
+      download(videoUrl, `${videoName}@${videoId}`).then(() => {
+        setDownLoading(false);
       });
     }
   };
 
+  const handleCopyUrl = (event: React.SyntheticEvent) => {
+    event.stopPropagation();
+  };
+
+  const handleCopySuccess = () => {
+    messageApi.open({
+      type: "success",
+      content: "复制成功!",
+    });
+  };
+
+  const btnText = status === EVideoStatus.FAILURE ? "重试" : downloading ? "下载中" : "下载";
+
   return (
-    <Button
-      className={styles.download__btn}
-      disabled={status === EVideoStatus.PENDING}
-      type="primary"
-      shape="round"
-      danger={status === EVideoStatus.FAILURE}
-      icon={
-        status === EVideoStatus.FAILURE ? (
-          <ReloadOutlined spin={retryLoading} />
-        ) : (
-          <DownloadOutlined />
-        )
-      }
-      onClick={handleClickBtn}
-    >
-      {status === EVideoStatus.FAILURE ? "重试" : "下载"}
-    </Button>
+    <div style={{ width: "100px", display: "flex", flexDirection: "column" }}>
+      <Button
+        className={styles.download__btn}
+        type="primary"
+        shape="round"
+        loading={downloading}
+        disabled={status === EVideoStatus.PENDING}
+        danger={status === EVideoStatus.FAILURE}
+        icon={
+          status === EVideoStatus.FAILURE ? (
+            <ReloadOutlined spin={retryLoading} />
+          ) : (
+            <DownloadOutlined />
+          )
+        }
+        onClick={handleClickBtn}
+      >
+        {btnText}
+      </Button>
+      {status === EVideoStatus.SUCCESS ? (
+        <>
+          {contextHolder}
+          <Button
+            className="mt-10"
+            style={{ backgroundColor: "#ffffff" }}
+            shape="round"
+            type="link"
+            onClick={handleCopyUrl}
+          >
+            <Clipboard
+              component="span"
+              data-clipboard-text={videoUrl}
+              onSuccess={handleCopySuccess}
+            >
+              复制链接
+            </Clipboard>
+          </Button>
+        </>
+      ) : null}
+    </div>
   );
 };
 
@@ -94,10 +134,6 @@ const WorksPane: React.FC = () => {
     });
   };
 
-  const handleDownload = useCallback(({ videoName, videoUrl, videoId }: Record<string, any>) => {
-    download(videoUrl, `${videoName}@${videoId}`);
-  }, []);
-
   const handleChangePage = (page: number) => {
     setParams(prev => ({ ...prev, page }));
   };
@@ -116,29 +152,27 @@ const WorksPane: React.FC = () => {
           total: data.total,
         }}
         renderItem={item => (
-          <List.Item className={styles.works__item}>
-            <div
-              onClick={() => {
-                handleClickItem(item);
-              }}
-            >
-              <div className={styles.cover}>
-                <RenderCover loading={!!item.videoStatus} src={item.videoCover} />
-              </div>
-              <List.Item.Meta
-                title={<span className={styles.item__title}>{item.videoName}</span>}
-                description={
-                  <>
-                    <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
-                    <p className={styles.item__info}>
-                      {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
-                    </p>
-                  </>
-                }
-              />
+          <List.Item
+            className={styles.works__item}
+            onClick={() => {
+              handleClickItem(item);
+            }}
+          >
+            <div className={styles.cover}>
+              <RenderCover loading={!!item.videoStatus} src={item.videoCover} />
             </div>
+            <List.Item.Meta
+              title={<span className={styles.item__title}>{item.videoName}</span>}
+              description={
+                <>
+                  <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
+                  <p className={styles.item__info}>
+                    {item.videoSize}MB | {secondToTime(item.videoDuration / 1000)}
+                  </p>
+                </>
+              }
+            />
             <MemoizedWorksButton
-              onDownload={handleDownload}
               status={item.videoStatus}
               videoId={item.videoId}
               videoUrl={item.videoUrl}

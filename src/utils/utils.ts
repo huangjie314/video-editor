@@ -167,49 +167,35 @@ export const getImageSize = async (url: string): Promise<{ width: number; height
 export const getVideoInfo = (
   url: string,
 ): Promise<{ width: number; height: number; duration: number }> => {
-  return new Promise((resolve, reject) => {
-    try {
-      const newvideoUrl = url;
-      let videoObj: HTMLVideoElement | null = document.createElement("video");
-      videoObj.preload = "metadata";
-      videoObj.src = newvideoUrl;
-      videoObj.onloadedmetadata = () => {
-        URL.revokeObjectURL(newvideoUrl);
-        const duration = videoObj?.duration || 0; // 获取视频的时长
-        const width = videoObj?.videoWidth || 0; //获取视频的宽
-        const height = videoObj?.videoHeight || 0; //获取视频的高
-        resolve({ duration, width, height });
-      };
-      videoObj.onerror = error => {
-        reject(error);
-        videoObj = null;
-      };
-    } catch (error) {
-      reject(error);
-    }
+  return new Promise(resolve => {
+    const videoObj: HTMLVideoElement = document.createElement("video");
+    videoObj.preload = "metadata";
+    videoObj.src = url;
+    videoObj.onloadedmetadata = () => {
+      const duration = videoObj?.duration || 0; // 获取视频的时长
+      const width = videoObj?.videoWidth || 0; //获取视频的宽
+      const height = videoObj?.videoHeight || 0; //获取视频的高
+      resolve({ duration, width, height });
+    };
+    videoObj.onerror = () => {
+      resolve({ duration: 0, width: 0, height: 0 });
+    };
   });
 };
 
 // 获取音频的长度
 export const getAudioDuration = (url: string): Promise<{ duration: number }> => {
-  return new Promise((resolve, reject) => {
-    try {
-      const newvideoUrl = url;
-      let audioObj: HTMLAudioElement | null = document.createElement("audio");
-      audioObj.preload = "metadata";
-      audioObj.src = newvideoUrl;
-      audioObj.onloadedmetadata = () => {
-        URL.revokeObjectURL(newvideoUrl);
-        const duration = audioObj?.duration || 0; // 获取视频的时长
-        resolve({ duration });
-      };
-      audioObj.onerror = error => {
-        reject(error);
-        audioObj = null;
-      };
-    } catch (error) {
-      reject(error);
-    }
+  return new Promise(resolve => {
+    const audioObj: HTMLAudioElement = document.createElement("audio");
+    audioObj.preload = "metadata";
+    audioObj.src = url;
+    audioObj.onloadedmetadata = () => {
+      const duration = audioObj?.duration || 0; // 获取视频的时长
+      resolve({ duration });
+    };
+    audioObj.onerror = () => {
+      resolve({ duration: 0 });
+    };
   });
 };
 

@@ -19,7 +19,7 @@ export function getDataByFileUrl(
 }
 
 export function download(url: string, filename: string) {
-  getDataByFileUrl(url)
+  return getDataByFileUrl(url)
     .then(blob => {
       FileSaver.saveAs(blob, filename);
     })
