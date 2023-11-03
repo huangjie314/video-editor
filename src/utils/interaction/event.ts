@@ -1,9 +1,13 @@
-function drawAuxiliaryLine(g: any, width: number, height: number) {
+function drawAuxiliaryLine(g: any, width: number, height: number, px: number, py: number) {
+  const cx = width / 2;
+  const cy = height / 2;
+  const verticalSegments = Math.abs(Math.round(px) - cx) <= 2 ? [] : [6, 6];
+  const horizontalSegments = Math.abs(Math.round(py) - cy) <= 2 ? [] : [6, 6];
   g.clear();
-  g.setStrokeStyle(2, "round").setStrokeDash([5, 5]);
+  g.setStrokeStyle(2, "round");
   g.beginStroke("red");
-  g.moveTo(width / 2, 0).lineTo(width / 2, height);
-  g.moveTo(0, height / 2).lineTo(width, height / 2);
+  g.setStrokeDash(verticalSegments).moveTo(cx, 0).lineTo(cx, height);
+  g.setStrokeDash(horizontalSegments).moveTo(0, cy).lineTo(width, cy);
 }
 
 export default function registerEvent(stage: any) {
@@ -20,10 +24,11 @@ export default function registerEvent(stage: any) {
       // resize-handle 在自己的类里面执行处理程序
       return;
     }
-    const { x, y } = target.host.getRect();
+    const { x, y } = target.host;
     startState.hostOffsetX = x - stageX;
     startState.hostOffsetY = y - stageY;
-    drawAuxiliaryLine(auxiliaryLine.graphics, stage.canvas.width, stage.canvas.height);
+    const { cx, cy } = target.host.getRect();
+    drawAuxiliaryLine(auxiliaryLine.graphics, stage.canvas.width, stage.canvas.height, cx, cy);
     auxiliaryLine.visible = true;
   };
   const handlePressMove = (evt: any) => {
@@ -34,6 +39,8 @@ export default function registerEvent(stage: any) {
     target.host.setY(Math.round(hostY));
     target.host.setX(Math.round(hostX));
     target.host.reRender();
+    const { cx, cy } = target.host.getRect();
+    drawAuxiliaryLine(auxiliaryLine.graphics, stage.canvas.width, stage.canvas.height, cx, cy);
   };
   const handlePressUp = (evt: any) => {
     const { target } = evt;
@@ -51,7 +58,6 @@ export default function registerEvent(stage: any) {
   stage.addEventListener("mousedown", handleMouseDown);
   stage.addEventListener("pressmove", handlePressMove);
   stage.addEventListener("pressup", handlePressUp);
-
   stage.addEventListener("click", (evt: any) => {
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();

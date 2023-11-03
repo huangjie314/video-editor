@@ -272,6 +272,8 @@ class TextMaterial extends MaterialBase {
       y: this.y,
       width: width,
       height: height,
+      cx: this.x + width / 2,
+      cy: this.y + height / 2,
     };
   }
   updateHitArea() {

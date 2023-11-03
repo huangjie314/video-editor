@@ -125,12 +125,16 @@ abstract class MaterialBase {
    * !!!切记，不要使用getRect返回的width去调用setWidth，不出意外会有意外（我猜的，还未求证)
    */
   getRect() {
-    const scale = this.originScale * this.scale;
+    const { x, y, scale } = this.getDisplayObjectPosAndScale();
+    const visualWidth = this.width * scale;
+    const visualHeight = this.height * scale;
     return {
-      x: this.x,
-      y: this.y,
-      width: this.width * scale,
-      height: this.height * scale,
+      x,
+      y,
+      width: visualWidth,
+      height: visualHeight,
+      cx: x + visualWidth / 2,
+      cy: y + visualHeight / 2,
     };
   }
   getInstance() {

@@ -58,36 +58,32 @@ class TrackerTool {
     this.host.isRenderTracker = false;
   }
   private drawDragArea(operate: TOperate = "add") {
-    const { height, width } = this.host;
     const { trackerInstance } = this;
     const { trackerContainer } = containerMap;
-    const { x, y } = this.host.getDisplayObjectPosAndScale();
+    const { x, y, width, height } = this.host.getRect();
     if (operate === "add") {
-      const shape = createSelectionShape(0, 0, width, height);
+      const shape = createSelectionShape(0, 0, 0, 0);
       shape.mouseEnabled = false;
       trackerContainer.addChild(shape);
       trackerInstance.center = shape;
       this.trackEvent(shape);
     }
-    const { width: realWidth, height: realHeight } = this.host.getRect();
     const { degree } = this.host.getDegree();
-    const regX = realWidth / 2;
-    const regY = realHeight / 2;
+    const regX = width / 2;
+    const regY = height / 2;
     const px = -regX;
     const py = -regY;
     trackerInstance.center.x = px;
     trackerInstance.center.y = py;
-    trackerInstance.center.width = realWidth;
-    trackerInstance.center.height = realHeight;
-    trackerInstance.center.setBounds(px, py, realWidth, realHeight);
+    trackerInstance.center.setBounds(px, py, width, height);
     const shapeGraphicsCommand = trackerInstance.center.graphics.command;
     const hitAreaGraphicsCommand = trackerInstance.center.hitArea.graphics.command;
-    shapeGraphicsCommand.w = hitAreaGraphicsCommand.w = realWidth;
-    shapeGraphicsCommand.h = hitAreaGraphicsCommand.h = realHeight;
+    shapeGraphicsCommand.w = hitAreaGraphicsCommand.w = width;
+    shapeGraphicsCommand.h = hitAreaGraphicsCommand.h = height;
     this.drawResizeHandles(operate);
     this.drawRotateHandle(operate);
-    trackerContainer.x = x + realWidth / 2;
-    trackerContainer.y = y + realHeight / 2;
+    trackerContainer.x = x + width / 2;
+    trackerContainer.y = y + height / 2;
     trackerContainer.rotation = degree;
   }
   private drawResizeHandles(operate: TOperate) {
