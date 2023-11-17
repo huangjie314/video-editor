@@ -2,7 +2,6 @@ import type React from "react";
 import { useState } from "react";
 import styles from "./style.module.less";
 import { Loading } from "src/components/customize";
-import { useWatchDraftData } from "src/hooks/useDraft";
 import { useFetchList } from "src/hooks/useFetchList";
 import { fetchCommonMaterialList } from "src/api/material";
 import { classNames, uuid } from "src/utils/utils";
@@ -12,7 +11,7 @@ import { useAddText } from "src/hooks/useMaterialMap";
 import { RootState } from "src/store";
 import { useAppSelector } from "src/hooks/hooks";
 import { EMaterialType } from "src/types/materialType";
-import { MAX__FONTEFFECT } from "src/config/material";
+import { MAX__FONTEFFECT, textConfig } from "src/config/material";
 
 const FonteffectList: React.FC = () => {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
@@ -23,24 +22,19 @@ const FonteffectList: React.FC = () => {
     contentType: EContentType.FONTEFFECT,
   });
 
-  useWatchDraftData(newVal => {
-    // TODO
-    if (newVal && newVal.pictureResourceList) {
-      // setActiveKey(newVal.pictureResourceList[0].resourceId);
-    }
-  });
-
   const handleChooseItem = (item: Record<string, any>) => {
     setActiveKey(item.id);
   };
 
   const handleAdd = (item: Record<string, any>) => {
-    // TODO
     const size = (materialMap.get(EMaterialType.TEXT) || []).length;
     if (size < MAX__FONTEFFECT) {
       addText({
         id: item.id,
         uuid: uuid(10, 16),
+        fontSize: textConfig.fontSize,
+        lineSpacing: textConfig.lineSpacing,
+        degree: textConfig.degree,
       });
     }
   };

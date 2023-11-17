@@ -44,12 +44,14 @@ const WorksButton: React.FC<{
     if (status === EVideoStatus.FAILURE) {
       // retry
       setRetryLoading(true);
-      doRetry(videoId).then(() => {
-        retryLoading && setRetryLoading(false);
-      });
-      setTimeout(() => {
+      Promise.all([
+        doRetry(videoId),
+        new Promise(resolve => {
+          setTimeout(resolve, 3000);
+        }),
+      ]).then(() => {
         setRetryLoading(false);
-      }, 2000);
+      });
     } else if (status === EVideoStatus.SUCCESS) {
       // download
       setDownLoading(true);
@@ -57,10 +59,6 @@ const WorksButton: React.FC<{
         setDownLoading(false);
       });
     }
-  };
-
-  const handleCopyUrl = (event: React.SyntheticEvent) => {
-    event.stopPropagation();
   };
 
   const handleCopySuccess = () => {
@@ -100,7 +98,7 @@ const WorksButton: React.FC<{
             style={{ backgroundColor: "#ffffff" }}
             shape="round"
             type="link"
-            onClick={handleCopyUrl}
+            onClick={event => event.stopPropagation()}
           >
             <Clipboard
               component="span"

@@ -11,6 +11,7 @@ import type { UploadResponse } from "./api";
 interface IT8tUploadProps extends UploadProps {
   className?: string;
   format?: string[];
+  accept?: string;
   maxSize?: number;
   whSize?: [number, number];
   minWhSize?: [number, number];

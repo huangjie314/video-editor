@@ -110,19 +110,26 @@
 .text__drive__box {
   flex: 1;
   border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  .ai__creation__box {
+    .creation__btn {
+      margin: 10px 0;
+      &:global(:disabled) {
+        color: #d9d9d9;
+      }
+    }
+  }
   .textarea {
-    height: 100% !important;
     :global {
       .ant-input {
         background-color: @background-color;
-        font-family: MiSans-Regular;
         font-size: 12px;
         color: #979997;
         line-height: 18px;
         font-weight: 400;
       } 
       .ant-input-data-count {
-        font-family: MiSans-Regular;
         font-size: 12px;
         color: #4C4E4C;
         line-height: 18px;

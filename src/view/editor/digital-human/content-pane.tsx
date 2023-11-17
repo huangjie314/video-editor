@@ -14,6 +14,7 @@ import { useWatchDraftData } from "src/hooks/useDraft";
 import { useRequest } from "ahooks";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
+import { getAnswer, getQuestion, putQuestion } from "src/api/gpt";
 
 const { TextArea } = Input;
 
@@ -22,16 +23,151 @@ const driveList = [
   { value: EDriveMode.AUDIO, label: "音频驱动" },
 ];
 
+enum EAiCreationState {
+  DISABLE = 0,
+  ENABLE = 1,
+  PENDING = 2,
+  DONE = 3,
+  FAIL = -1,
+}
+
 type TContentPane = {
   tone?: Partial<TToneItem>;
 };
 
-const ContentPane: React.FC<TContentPane> = ({ tone }) => {
-  const currentSpeedObj = useAppSelector((state: RootState) => state.player.speed);
+// 音频驱动
+const AudioDrivePane: React.FC<{
+  onUploadSuccesss: (url: string) => void;
+}> = ({ onUploadSuccesss }) => {
   const [audioDriveData, setAudioDriveData] = useState({
     hasAudioDriveFile: false,
     filename: "",
   });
+
+  const onUploadSuccess = (result: UploadResponse["result"], rawFile: File) => {
+    setAudioDriveData({
+      hasAudioDriveFile: true,
+      filename: rawFile.name,
+    });
+    onUploadSuccesss(result.url);
+  };
+
+  return (
+    <div className={styles.audio__drive__box}>
+      {audioDriveData.hasAudioDriveFile ? (
+        <div className={styles.disc}>
+          <div className={styles.disc__img}></div>
+          <div className={styles.disc__name}>{audioDriveData.filename}</div>
+          <T8tUplod
+            format={["mp3"]}
+            accept="audio/*"
+            onUploadSuccess={onUploadSuccess}
+            placeholder={<div className={styles.replace__btn}>替换音频</div>}
+          />
+        </div>
+      ) : (
+        <T8tUplod
+          format={["mp3"]}
+          accept="audio/*"
+          onUploadSuccess={onUploadSuccess}
+          placeholder={
+            <div style={{ textAlign: "center", cursor: "pointer" }}>
+              <CloudUploadOutlined style={{ fontSize: "80px", color: "#4c4e4c" }} />
+              <div className={styles.upload__tip}>
+                <span>点击</span>或拖拽上传文件
+              </div>
+            </div>
+          }
+        />
+      )}
+    </div>
+  );
+};
+
+let configQuestion = "";
+
+getQuestion().then(res => {
+  configQuestion = res?.question || "";
+});
+
+// AI是生成文本内容
+const AICreationBox: React.FC<{
+  onAnswer: (text: string) => void;
+}> = ({ onAnswer }) => {
+  const [aiData, setAiData] = useState({
+    question: configQuestion,
+    state: configQuestion.length > 0 ? EAiCreationState.ENABLE : EAiCreationState.DISABLE,
+  });
+
+  const { run, cancel } = useRequest(getAnswer, {
+    pollingInterval: 3000,
+    manual: true,
+    onSuccess({ queryStatus, text }) {
+      if (queryStatus === 1) {
+        // 成功
+        cancel();
+        setAiData(prev => ({
+          ...prev,
+          state: EAiCreationState.DONE,
+        }));
+        onAnswer(text);
+      } else if (queryStatus === 2) {
+        // 失败
+        onPutQuestion();
+        cancel();
+      }
+    },
+  });
+
+  const onPutQuestion = () => {
+    setAiData(prev => ({
+      ...prev,
+      state: EAiCreationState.PENDING,
+    }));
+
+    putQuestion(aiData.question).then(res => {
+      res && run(res?.businessId);
+    });
+  };
+
+  const onChangeQuestion = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+    const { value } = e.target;
+    setAiData({
+      question: value,
+      state: value.length > 0 ? EAiCreationState.ENABLE : EAiCreationState.DISABLE,
+    });
+  };
+
+  return (
+    <div className={styles.ai__creation__box}>
+      <TextArea
+        className={styles.textarea}
+        showCount
+        rows={5}
+        disabled={aiData.state === EAiCreationState.PENDING}
+        style={{ resize: "none" }}
+        bordered={false}
+        placeholder="描述关键词，让AI帮您智能生成文章"
+        value={aiData.question}
+        onChange={onChangeQuestion}
+      />
+      <Button
+        className={styles.creation__btn}
+        type="primary"
+        shape="round"
+        disabled={aiData.state === EAiCreationState.DISABLE}
+        loading={aiData.state === EAiCreationState.PENDING}
+        style={{ float: "right" }}
+        onClick={onPutQuestion}
+      >
+        创作文章
+      </Button>
+    </div>
+  );
+};
+
+const ContentPane: React.FC<TContentPane> = ({ tone }) => {
+  const currentSpeedObj = useAppSelector((state: RootState) => state.player.speed);
   const [contentData, setContentData] = useState({
     showSubtitles: false,
     genLoading: false,
@@ -117,17 +253,18 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
     });
   };
 
-  const onUploadSuccess = (result: UploadResponse["result"], rawFile: File) => {
-    setAudioDriveData({
-      hasAudioDriveFile: true,
-      filename: rawFile.name,
-    });
-
+  const onUploadAudio = (url: string) => {
     setDigitalManVoice({
       drivingMode: contentData.driveMode,
-      drivingInput: result.url,
+      drivingInput: url,
       timbreId: tone?.timbreId,
       toneId: tone?.toneId,
+    });
+  };
+
+  const onAnswer = (text: string) => {
+    updateContentData({
+      textarea: text,
     });
   };
 
@@ -164,11 +301,12 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
       </div>
       {contentData.driveMode === EDriveMode.TEXT ? (
         <div className={styles.text__drive__box}>
+          <AICreationBox onAnswer={onAnswer} />
           <TextArea
             showCount
             maxLength={3000}
             className={styles.textarea}
-            style={{ resize: "none" }}
+            style={{ resize: "none", flex: 1 }}
             bordered={false}
             placeholder="输入文本"
             value={contentData.textarea}
@@ -176,32 +314,7 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
           />
         </div>
       ) : (
-        <div className={styles.audio__drive__box}>
-          {audioDriveData.hasAudioDriveFile ? (
-            <div className={styles.disc}>
-              <div className={styles.disc__img}></div>
-              <div className={styles.disc__name}>{audioDriveData.filename}</div>
-              <T8tUplod
-                format={["mp3"]}
-                onUploadSuccess={onUploadSuccess}
-                placeholder={<div className={styles.replace__btn}>替换音频</div>}
-              />
-            </div>
-          ) : (
-            <T8tUplod
-              format={["mp3"]}
-              onUploadSuccess={onUploadSuccess}
-              placeholder={
-                <div style={{ textAlign: "center", cursor: "pointer" }}>
-                  <CloudUploadOutlined style={{ fontSize: "80px", color: "#4c4e4c" }} />
-                  <div className={styles.upload__tip}>
-                    <span>点击</span>或拖拽上传文件
-                  </div>
-                </div>
-              }
-            />
-          )}
-        </div>
+        <AudioDrivePane onUploadSuccesss={onUploadAudio} />
       )}
     </div>
   );

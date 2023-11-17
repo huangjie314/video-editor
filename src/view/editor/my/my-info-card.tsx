@@ -17,11 +17,13 @@ const MyInfoCard: React.FC<TMyInfoCard> = ({
   },
 }) => {
   const [isUnfold, { toggle }] = useToggle();
+
   const visibleTodos = useMemo(() => {
     const { userEquityList = [] } =
       userDetail.equityInformation as TMyInfoDetail["equityInformation"];
     return isUnfold ? userEquityList : userEquityList.slice(0, 2);
   }, [isUnfold, userDetail]);
+
   const doLogout = useLogout();
 
   const onLogout = () => {
@@ -29,6 +31,7 @@ const MyInfoCard: React.FC<TMyInfoCard> = ({
       url: "/",
     });
   };
+
   const userInformation = userDetail.userInformation as TMyInfoDetail["userInformation"];
   const { userEquityList = [] } =
     userDetail.equityInformation as TMyInfoDetail["equityInformation"];

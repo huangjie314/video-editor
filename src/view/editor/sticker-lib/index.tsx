@@ -48,7 +48,6 @@ const StickerPane: React.FC<{
   };
 
   const handleAdd = (item: Record<string, any>) => {
-    // TODO
     const size = (materialMap.get(EMaterialType.PICTURE) || []).length;
     if (size < MAX__STICKER) {
       addSticker({
