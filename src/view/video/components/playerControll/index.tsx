@@ -1,5 +1,5 @@
 import "./index.less";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Select, Slider } from "antd";
 import {
   setSpeed,
@@ -21,18 +21,18 @@ let myReqID: number;
 const framerate = 30; // 30FPS
 const interval = 1000 / 30;
 
-const sliderValueToFrame = (value: number, totleFrame: number) =>
-  Math.floor((value / 100) * totleFrame);
+const sliderValueToFrame = (value: number, totalFrame: number) =>
+  Math.floor((value / 100) * totalFrame);
 
-const frameToSliderValue = (value: number, totleFrame: number) =>
-  Math.ceil((value / totleFrame) * 100);
+const frameToSliderValue = (value: number, totalFrame: number) =>
+  Math.ceil((value / totalFrame) * 100);
 
 export default function Video() {
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
   const currentSpeed = useAppSelector((state: RootState) => state.player.speed);
   const isPause = useAppSelector((state: RootState) => state.player.isPause);
   const currentFrame = useAppSelector((state: RootState) => state.player.currentFrame);
-  const totleFrame = useAppSelector((state: RootState) => state.player.totleFrame);
+  const totalFrame = useAppSelector((state: RootState) => state.player.totleFrame);
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const finishedVideo = useAppSelector((state: RootState) => state.player.finishedVideo);
   const [editState] = useEditState();
@@ -40,16 +40,20 @@ export default function Video() {
   const dispatch = useAppDispatch();
   const [sliderValue, setSliderValue] = useState<number>(0);
   const [currentTimeStr, setCurrentTimeStr] = useState<string>("00:00:00");
-  const [endTimeStr, setEndTimeStr] = useState<string>(frameToTime(totleFrame));
+  const [endTimeStr, setEndTimeStr] = useState<string>(frameToTime(totalFrame));
   const currentTimeTemp = useRef(currentFrame);
   const [disableRateAndSpeed, setdisableRateAndSpeed] = useState<boolean>(false);
   const voiceUrl = useRef("");
 
-  useEffect(() => {
-    setEndTimeStr(frameToTime(totleFrame));
+  const pauseVideo = useCallback(() => {
     dispatch(setIsPause(true));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totleFrame]);
+    window.cancelAnimationFrame(myReqID);
+  }, [dispatch]);
+
+  useEffect(() => {
+    setEndTimeStr(frameToTime(totalFrame));
+    pauseVideo();
+  }, [totalFrame, pauseVideo]);
 
   useEffect(() => {
     if (finishedVideo.url || editState === EEditState.TEMPLATE) {
@@ -63,14 +67,12 @@ export default function Video() {
     // 帧换成时间
     setCurrentTimeStr(frameToTime(currentFrame));
     // 帧换成值
-    setSliderValue(frameToSliderValue(currentFrame, totleFrame));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentFrame]);
+    setSliderValue(frameToSliderValue(currentFrame, totalFrame));
+  }, [currentFrame, totalFrame]);
 
   useEffect(() => {
-    dispatch(setIsPause(true));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentSpeed]);
+    pauseVideo();
+  }, [currentSpeed, pauseVideo]);
 
   useEffect(() => {
     const digitalManVoice = materialMap.get(EMaterialType.DIGITALMANVOICE) as IDigitalManVoice[];
@@ -96,12 +98,12 @@ export default function Video() {
   }, [materialMap]);
 
   useEffect(() => {
+    currentTimeTemp.current = 0;
+
     if (finishedVideo.url) {
       getVideoInfo(finishedVideo.url).then(({ duration }) => {
-        const tempFrame = Math.floor(duration * 30);
         dispatch(setCurrentFrame(0));
-        currentTimeTemp.current = 0;
-        dispatch(setTotleFrame(tempFrame));
+        dispatch(setTotleFrame(Math.floor(duration * 30)));
       });
     } else {
       dispatch(setCurrentFrame(0));
@@ -109,10 +111,9 @@ export default function Video() {
     }
 
     return () => {
-      window.cancelAnimationFrame(myReqID);
+      pauseVideo();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finishedVideo]);
+  }, [finishedVideo, pauseVideo, dispatch]);
 
   const handleRateChange = (rate: number) => {
     const rateType = RATETYPE.find((item: IRateType) => {
@@ -129,7 +130,7 @@ export default function Video() {
 
   const handlePlayerPlay = () => {
     if (isPause) {
-      if (currentTimeTemp.current >= totleFrame) {
+      if (currentTimeTemp.current >= totalFrame) {
         // 进度条已播放完的状态
         currentTimeTemp.current = 0;
       }
@@ -141,10 +142,10 @@ export default function Video() {
         if (_interval >= interval) {
           currentTimeTemp.current += 1 * currentSpeed.value;
 
-          if (currentTimeTemp.current >= totleFrame) {
+          if (currentTimeTemp.current >= totalFrame) {
             // 进度条播放完了
-            dispatch(setCurrentFrame(totleFrame));
-            dispatch(setIsPause(true));
+            dispatch(setCurrentFrame(totalFrame));
+            pauseVideo();
             done = true;
           } else {
             dispatch(setCurrentFrame(currentTimeTemp.current));
@@ -166,18 +167,18 @@ export default function Video() {
 
   // 跳帧操作
   const handleVideoSeek = (frame: number) => {
-    if (frame > totleFrame) {
-      frame = totleFrame;
+    if (frame > totalFrame) {
+      frame = totalFrame;
     } else if (frame < 0) {
       frame = 0;
     }
     currentTimeTemp.current = frame;
     dispatch(setCurrentFrame(frame));
-    dispatch(setIsPause(true));
+    pauseVideo();
   };
 
   const handleSliderChange = (value: number) => {
-    const tempFrame = sliderValueToFrame(value, totleFrame);
+    const tempFrame = sliderValueToFrame(value, totalFrame);
     handleVideoSeek(tempFrame);
   };
 
@@ -187,7 +188,7 @@ export default function Video() {
         handleVideoSeek(0);
         break;
       case "end":
-        handleVideoSeek(totleFrame);
+        handleVideoSeek(totalFrame);
         break;
       case "prev":
         handleVideoSeek(currentTimeTemp.current - framerate);

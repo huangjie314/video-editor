@@ -2,6 +2,7 @@ import http from "src/utils/http";
 import { uuid } from "src/utils/utils";
 
 let modelName = "gpt-3.5-turbo";
+let questionTemplate = "";
 
 export const getQuestion = async (): Promise<{ question: string; modelName: string } | void> => {
   const res = await http.post("/mps/configuration/detail/byKey", {
@@ -10,11 +11,19 @@ export const getQuestion = async (): Promise<{ question: string; modelName: stri
   });
   if (res.status === 200) {
     modelName = res.result.modelName;
+    questionTemplate = res.result.question;
     return res.result;
   }
 };
 
+getQuestion();
+
 export const putQuestion = async (question: string): Promise<any> => {
+  if (questionTemplate) {
+    question = question.replace(/[\n\t。；]/g, "");
+    question = questionTemplate.replace(/{关键词}/g, question);
+  }
+
   const res = await http.post("https://www.to8to.com/api/seo/gpt.php", {
     a: "p",
     id: uuid(10, 16),

@@ -14,7 +14,7 @@ import { useWatchDraftData } from "src/hooks/useDraft";
 import { useRequest } from "ahooks";
 import { useAppSelector } from "src/hooks/hooks";
 import { RootState } from "src/store";
-import { getAnswer, getQuestion, putQuestion } from "src/api/gpt";
+import { getAnswer, putQuestion } from "src/api/gpt";
 
 const { TextArea } = Input;
 
@@ -84,19 +84,13 @@ const AudioDrivePane: React.FC<{
   );
 };
 
-let configQuestion = "";
-
-getQuestion().then(res => {
-  configQuestion = res?.question || "";
-});
-
 // AI是生成文本内容
 const AICreationBox: React.FC<{
   onAnswer: (text: string) => void;
 }> = ({ onAnswer }) => {
   const [aiData, setAiData] = useState({
-    question: configQuestion,
-    state: configQuestion.length > 0 ? EAiCreationState.ENABLE : EAiCreationState.DISABLE,
+    question: "",
+    state: EAiCreationState.DISABLE,
   });
 
   const { run, cancel } = useRequest(getAnswer, {
@@ -147,7 +141,7 @@ const AICreationBox: React.FC<{
         disabled={aiData.state === EAiCreationState.PENDING}
         style={{ resize: "none" }}
         bordered={false}
-        placeholder="描述关键词，让AI帮您智能生成文章"
+        placeholder="描述关键词(多个关键词用逗号隔开)，让AI帮您智能生成文章"
         value={aiData.question}
         onChange={onChangeQuestion}
       />
