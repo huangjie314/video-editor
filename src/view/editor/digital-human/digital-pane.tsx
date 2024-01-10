@@ -38,7 +38,7 @@ const DigitalPane: React.FC = () => {
         hasMore={rows.length < total}
         loader={<Loading />}
         endMessage={<EndMessage len={rows.length} customize />}
-        scrollableTarget="tonePane"
+        scrollableTarget="digitalPane"
         style={{ overflow: "hidden" }}
       >
         {rows.length ? (

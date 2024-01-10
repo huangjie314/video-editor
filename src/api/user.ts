@@ -33,9 +33,18 @@ export const logOutRequest = async () => {
 
 export const smsRequest = async (params: TVerifyCodeParams) => {
   const phoneKey: "phone" | "phoneId" = params.phone ? "phone" : "phoneId";
+  let sendSuccess = false;
+  let showGraphCode = false;
   const signData = genSignature({
     [phoneKey]: params[phoneKey],
   });
+  if (signData === null) {
+    message.error('签名生成失败');
+    return {
+      sendSuccess,
+      showGraphCode
+    }
+  }
   const res = await http.post("/vms/user/login/sms", {
     appName: config.appName,
     imgUuid: params.imgUuid,
@@ -46,8 +55,7 @@ export const smsRequest = async (params: TVerifyCodeParams) => {
     accessKeyVersion: signData.version,
     timestamp: signData.timestamp,
   });
-  let showGraphCode = false;
-  let sendSuccess = false;
+ 
   if (res.status === 200) {
     message.success("验证码已发送，请留意手机短信");
     sendSuccess = true;

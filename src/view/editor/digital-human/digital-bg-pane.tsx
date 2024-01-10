@@ -78,7 +78,7 @@ export default () => {
                 >
                   <img src={row.contentUrl} loading="lazy" />
                 </div>
-                <span className={styles.name}>{row.contentName}</span>
+                <span className={styles.name} title={row.contentName}>{row.contentName}</span>
               </div>
             </Col>
           ))}
