@@ -1,7 +1,7 @@
 import { setSelectInstance } from "src/store/modules/player";
 import { EMaterialType, IBackground, IDigitalMan } from "src/types/materialType";
 import { IRateType } from "src/types/playerInfo";
-import { getImageSize } from "src/utils/utils";
+import { toFixedTwo } from "src/utils/utils";
 import { IAnchorMask, IVideoSynthesisParams } from "src/types/api";
 import MaterialBase from "./materialBase";
 import { createImage } from "src/utils/url";
@@ -12,9 +12,19 @@ enum EMaskType {
   SQUARE = "square",
 }
 
+/**
+ * 计算数字人maxScale
+ * 宽，取值范围:[128,4096]
+ * 高，取值范围:[128,4096]
+ */
+function calculateMaxScale(width: number, height: number, adaptiveScale: number) {
+  const maxScale = 4096 / Math.max(width, height);
+  return Math.floor(maxScale / adaptiveScale);
+}
+
 class DigitalMan extends MaterialBase {
   currentRate: IRateType;
-  url: string;
+  previewUrl: string;
   anchorId?: number; // 主播表id
   apparelId; // 服装id
   colorId; // 颜色id
@@ -34,7 +44,6 @@ class DigitalMan extends MaterialBase {
     super(digitalMan, dispatch, container, stage);
     this.currentRate = currentRate;
     const {
-      url = "",
       anchorId,
       digitalHumanId = "yidan",
       apparelId = "red_suit",
@@ -42,24 +51,23 @@ class DigitalMan extends MaterialBase {
       postureId = "stand",
       background,
     } = digitalMan;
-    this.url = url;
     this.anchorId = anchorId;
     this.digitalHumanId = digitalHumanId;
     this.apparelId = apparelId;
     this.colorId = colorId;
     this.postureId = postureId;
     this.background = background;
+    this.width = digitalMan.width;
+    this.height = digitalMan.height;
+    this.previewUrl = digitalMan.previewUrl;
     this.setIsControl(true);
     this.setType("digitailman");
     this.setName("数字人");
   }
   async init() {
     super.init();
-    const { width, height } = await getImageSize(this.url);
-    this.width = width;
-    this.height = height;
     this.adaptToCanvas();
-    this.isControl = true;
+    this.maxScale = calculateMaxScale(this.width, this.height, this.originScale);
   }
   adaptToCanvas() {
     const { width, height } = this;
@@ -76,7 +84,7 @@ class DigitalMan extends MaterialBase {
       offsetX = 0;
       offsetY = (canvasHeight - height * scale) / 2;
     }
-    this.originScale = scale;
+    this.originScale = toFixedTwo(scale);
     this.offsetX = offsetX;
     this.offsetY = offsetY;
   }
@@ -84,7 +92,7 @@ class DigitalMan extends MaterialBase {
     if (this.isDestroyed) {
       return;
     }
-    const image = createImage(this.url, true);
+    const image = createImage(this.previewUrl, true);
     const bitmap = new createjs.Bitmap(image);
     bitmap.type = this.type;
     bitmap.name = this.name;
@@ -132,7 +140,6 @@ class DigitalMan extends MaterialBase {
     const deltaScale = this.originScale - scale;
     const deltaX = this.width * deltaScale;
     const deltaY = this.height * deltaScale;
-
     return {
       x: this.x + this.offsetX + deltaX / 2,
       y: this.y + this.offsetY + deltaY / 2,

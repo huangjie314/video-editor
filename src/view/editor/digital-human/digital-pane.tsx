@@ -24,10 +24,7 @@ const DigitalPane: React.FC = () => {
 
   const handleChooseDigital = (item: any) => {
     setActiveKey(item.digitalHumanId);
-    setDigitalMan({
-      ...item,
-      url: item.previewUrl,
-    });
+    setDigitalMan(item);
   };
 
   return (

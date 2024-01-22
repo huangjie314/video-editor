@@ -1,5 +1,6 @@
+import { toFixedTwo, getDistance, getDpr } from "src/utils/utils";
 import MaterialBase from "./materialBase";
-import { containerMap } from "src/utils/interaction/objects";
+import { containerMap, stage } from "src/utils/interaction/objects";
 
 type TOperate = "add" | "update";
 
@@ -24,6 +25,14 @@ function createResizeHandle(x: number, y: number, radius = 10, name: string, cur
   shape.type = shape.name = name;
   shape.cursor = cursor;
   return shape;
+}
+
+function calculateHypotenuse(instance: MaterialBase) {
+  const dpr = getDpr(stage.canvas);
+  const cssWidth = (instance.width * instance.originScale) / dpr;
+  const cssHeigh = (instance.height * instance.originScale) / dpr;
+  const hypotenuse = Math.ceil(getDistance(cssWidth, cssHeigh) / dpr);
+  return hypotenuse;
 }
 
 class TrackerTool {
@@ -164,29 +173,26 @@ class TrackerTool {
   private trackEvent(shape: any) {
     const startState = {
       scale: 1,
-      distance: 0,
-      stageX: 0,
-      stageY: 0,
+      hypotenuse: 0, // 斜边
+      pageX: 0,
+      pageY: 0,
       basePoint: [0, 0],
     };
     const handleMouseDown = (evt: any) => {
-      const { target, stageX, stageY } = evt;
-      const { width, height } = this.host.getRect();
+      const { target, nativeEvent } = evt;
+      const handleType = target.type;
       const { trackerContainer } = containerMap;
-      startState.stageX = stageX;
-      startState.stageY = stageY;
-      startState.distance = Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2));
+      startState.pageX = nativeEvent.pageX;
+      startState.pageY = nativeEvent.pageY;
       startState.scale = this.host.getScale();
-
-      if (target.type === "rotate-handle") {
+      startState.hypotenuse = calculateHypotenuse(this.host);
+      if (handleType === "rotate-handle") {
         startState.basePoint = [trackerContainer.x, trackerContainer.y];
       }
 
       const handlePressMove = (evt: any) => {
-        const { stageX, stageY } = evt;
-        const handleType = target.type;
-
-        if (target.type === "rotate-handle") {
+        const { stageX, stageY, nativeEvent } = evt;
+        if (handleType === "rotate-handle") {
           const dx = stageX - startState.basePoint[0];
           const dy = stageY - startState.basePoint[1];
           const rad = Math.atan2(dy, dx);
@@ -197,25 +203,24 @@ class TrackerTool {
           this.host.setDegree(degree);
           return;
         }
-
-        const deltaX = stageX - startState.stageX;
-        const deltaY = stageY - startState.stageY;
+        const deltaX = nativeEvent.pageX - startState.pageX;
+        const deltaY = nativeEvent.pageY - startState.pageY;
         let directionMultiplier: number; // 方向乘数
         if (handleType === "tl-resize-handle" || handleType === "bl-resize-handle") {
           directionMultiplier = deltaX > 0 ? -1 : 1;
         } else {
           directionMultiplier = deltaX > 0 ? 1 : -1;
         }
-
-        const moveDistance = Math.sqrt(Math.pow(deltaX, 2) + Math.pow(deltaY, 2));
-        let scale = startState.scale + (moveDistance / startState.distance) * directionMultiplier;
+        const moveDistance = getDistance(deltaX, deltaY);
+        const deltaScale = toFixedTwo(moveDistance / startState.hypotenuse) * directionMultiplier;
         const { maxScale, minScale } = this.host;
-        scale = Number(scale.toFixed(2));
+        let scale = toFixedTwo(startState.scale + deltaScale);
         scale = Math.min(Math.max(scale, minScale), maxScale);
         // 拖拽control handle带动host的rect发生变化，从而触发reRender control handles
         this.host.setScale(scale);
         this.host.reRender();
       };
+
       const handlePressUp = () => {
         this.host.attributeChange();
         target.removeEventListener("pressmove", handlePressMove);

@@ -8,7 +8,7 @@ import {
   setTotleFrame,
   setCurrentFrame,
 } from "src/store/modules/player";
-import { defaultTotalFrame, RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
+import { defaultTotalFrame, framerate, interval, RATETYPE, SPEEDTYPE } from "src/config/playerInfo";
 import { RootState } from "src/store";
 import { useAppSelector, useAppDispatch } from "src/hooks/hooks";
 import { IRateType, ISpeedType } from "src/types/playerInfo";
@@ -18,8 +18,6 @@ import { EDriveMode, EEditState } from "src/types/enum";
 import { useEditState } from "src/hooks/useEditState";
 
 let myReqID: number;
-const framerate = 30; // 30FPS
-const interval = 1000 / 30;
 
 const sliderValueToFrame = (value: number, totalFrame: number) =>
   Math.floor((value / 100) * totalFrame);
@@ -39,8 +37,6 @@ export default function Video() {
 
   const dispatch = useAppDispatch();
   const [sliderValue, setSliderValue] = useState<number>(0);
-  const [currentTimeStr, setCurrentTimeStr] = useState<string>("00:00:00");
-  const [endTimeStr, setEndTimeStr] = useState<string>(frameToTime(totalFrame));
   const currentTimeTemp = useRef(currentFrame);
   const [disableRateAndSpeed, setdisableRateAndSpeed] = useState<boolean>(false);
   const voiceUrl = useRef("");
@@ -51,11 +47,6 @@ export default function Video() {
   }, [dispatch]);
 
   useEffect(() => {
-    setEndTimeStr(frameToTime(totalFrame));
-    pauseVideo();
-  }, [totalFrame, pauseVideo]);
-
-  useEffect(() => {
     if (finishedVideo.url || editState === EEditState.TEMPLATE) {
       setdisableRateAndSpeed(true);
     } else {
@@ -64,8 +55,6 @@ export default function Video() {
   }, [editState, finishedVideo]);
 
   useEffect(() => {
-    // 帧换成时间
-    setCurrentTimeStr(frameToTime(currentFrame));
     // 帧换成值
     setSliderValue(frameToSliderValue(currentFrame, totalFrame));
   }, [currentFrame, totalFrame]);
@@ -88,14 +77,12 @@ export default function Video() {
       voiceUrl.current = url;
       getAudioDuration(url)
         .then(({ duration }) => {
-          const tempFrame = duration * 30;
           dispatch(setCurrentFrame(0));
-          dispatch(setTotleFrame(tempFrame));
+          dispatch(setTotleFrame(Math.floor(duration * framerate)));
         })
         .catch(err => console.error(err));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [materialMap]);
+  }, [materialMap, dispatch]);
 
   useEffect(() => {
     currentTimeTemp.current = 0;
@@ -103,7 +90,7 @@ export default function Video() {
     if (finishedVideo.url) {
       getVideoInfo(finishedVideo.url).then(({ duration }) => {
         dispatch(setCurrentFrame(0));
-        dispatch(setTotleFrame(Math.floor(duration * 30)));
+        dispatch(setTotleFrame(Math.floor(duration * framerate)));
       });
     } else {
       dispatch(setCurrentFrame(0));
@@ -205,8 +192,8 @@ export default function Video() {
     <>
       <div className="video-player-controller">
         <div className="video-controller-timer">
-          <div className="video-timer-left">{currentTimeStr}</div>
-          <div className="video-timer-right">{endTimeStr}</div>
+          <div className="video-timer-left">{frameToTime(currentFrame)}</div>
+          <div className="video-timer-right">{frameToTime(totalFrame)}</div>
         </div>
         <Slider
           onChange={handleSliderChange}

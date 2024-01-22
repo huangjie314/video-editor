@@ -195,7 +195,6 @@ export const analyzeData = (
   }
   // 数字人
   if (videoSynthesisParam) {
-    // 数字人
     const {
       anchorId,
       apparelId,
@@ -204,12 +203,10 @@ export const analyzeData = (
       positionHorizontal = 0,
       positionVertical = 0,
       postureId,
-      previewUrl: url = "",
       zoom = 1,
     } = videoSynthesisParam;
     const digitalMan: IDigitalMan[] = [
       {
-        url,
         anchorId, // 主播表id
         apparelId, // 服装id red_suit
         colorId, // 颜色id #c03d35
@@ -218,6 +215,9 @@ export const analyzeData = (
         y: positionVertical * rateInfo?.height, // 形象人垂直位置 固定值 0 0.1 0.2
         postureId, // 姿态id stand
         scale: zoom, // 形象人缩放大小 固定值 1 0.8 0.6
+        previewUrl: videoSynthesisParam.previewUrl!,
+        width: videoSynthesisParam.width!,
+        height: videoSynthesisParam.height!,
       },
     ];
     if (anchorMask) {

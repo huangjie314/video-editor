@@ -18,7 +18,7 @@ import { getAnswer, putQuestion } from "src/api/gpt";
 
 const { TextArea } = Input;
 
-const driveList = [
+const DRIVE_LIST = [
   { value: EDriveMode.TEXT, label: "文本驱动" },
   { value: EDriveMode.AUDIO, label: "音频驱动" },
 ];
@@ -268,9 +268,9 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
         <Select
           className={styles.select}
           popupClassName={styles.select__popup}
-          defaultValue={driveList[0].value}
+          defaultValue={DRIVE_LIST[0].value}
           onChange={onChangeDriveMode}
-          options={driveList}
+          options={DRIVE_LIST}
         />
         {contentData.driveMode === EDriveMode.TEXT ? (
           <>

@@ -7,7 +7,7 @@ import { RootState } from "src/store";
 import { synthesisData } from "src/view/video/playerDataUtil";
 import { fetchUserDetail } from "src/api/user";
 import { dataURLtoFile, secondToTimeStr } from "src/utils/utils";
-import { frameCount } from "src/config/playerInfo";
+import { framerate } from "src/config/playerInfo";
 import { postObject } from "src/components/t8t-upload/api";
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
 import { setSelectInstance } from "src/store/modules/player";
@@ -50,7 +50,7 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
   };
   const onFinish = async (values: any) => {
     const res = await fetchUserDetail();
-    const timeStr = secondToTimeStr(totleFrame / frameCount);
+    const timeStr = secondToTimeStr(totleFrame / framerate);
     setConsumeTimeStr(timeStr);
     if (res) {
       const { durationTotalResidualNumStr, timesTotalResidualNumStr } = res.equityInformation;
@@ -75,7 +75,7 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
     }
     setLoading(true);
     const fieldValues = form.getFieldsValue();
-    const second = totleFrame / frameCount;
+    const second = totleFrame / framerate;
     const canvas = document.getElementsByClassName("video-player-canvas")[0] as HTMLCanvasElement;
     const imgBase64 = canvas.toDataURL("image/jpg", 1);
     const uploadRes = await postObject({
@@ -102,7 +102,7 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [materialMap, instanceMap, currentRate, currentSpeedObj.value, totleFrame, frameCount]);
+  }, [materialMap, instanceMap, currentRate, currentSpeedObj.value, totleFrame, framerate]);
   const handleExpendTipHide = () => {
     setIsShowExpendTip(false);
   };

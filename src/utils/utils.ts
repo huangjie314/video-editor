@@ -1,4 +1,4 @@
-import { frameCount } from "src/config/playerInfo";
+import { framerate } from "src/config/playerInfo";
 
 export const RegExpObj = {
   zh: /^[u4E00-u9FFF]+$/g, // 匹配中文字符
@@ -92,8 +92,8 @@ export const secondToTimeStr = (second: number): string => {
 
 export const frameToTime = (frame: number): string => {
   const tempFrame = Math.floor(frame);
-  const currentFrame = tempFrame % frameCount;
-  const tempSecond = Math.floor(tempFrame / frameCount);
+  const currentFrame = tempFrame % framerate;
+  const tempSecond = Math.floor(tempFrame / framerate);
   const time = secondToTime(tempSecond) + ":" + fillInZero(currentFrame);
   return time;
 };
@@ -322,3 +322,17 @@ export const isSameVariable = (var1: any, var2: any, prop: string | string[] = "
   }
   return false;
 };
+
+export function toFixedTwo(num: number) {
+  return parseFloat(num.toFixed(2));
+}
+
+export function getDistance(d1: number, d2: number) {
+  return Math.sqrt(Math.pow(d1, 2) + Math.pow(d2, 2));
+}
+
+export function getDpr(canvas: HTMLCanvasElement) {
+  const style = window.getComputedStyle(canvas);
+  const canvasCssWidth = parseInt(style.width);
+  return canvas.width / canvasCssWidth;
+}

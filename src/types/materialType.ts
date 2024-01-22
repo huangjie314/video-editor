@@ -46,7 +46,6 @@ export interface IDigitalMan extends IControlBase {
   container?: any;
   trackerContainer?: any;
   instance?: any;
-  url: string;
   anchorId?: number; // 主播表id
   apparelId: string; // 服装id red_suit
   colorId: string; // 颜色id #c03d35
@@ -56,6 +55,9 @@ export interface IDigitalMan extends IControlBase {
   postureId: string; //  姿态id stand
   // zoom?: number; // 形象人缩放大小 固定值 1 0.8 0.6
   background?: IBackground;
+  previewUrl: string;
+  width: number;
+  height: number;
 }
 export interface IVideo extends IControlBase {
   url: string;

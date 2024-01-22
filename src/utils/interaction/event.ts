@@ -1,3 +1,5 @@
+import { getDpr } from "../utils";
+
 function drawAuxiliaryLine(g: any, width: number, height: number, px: number, py: number) {
   const cx = width / 2;
   const cy = height / 2;
@@ -18,36 +20,41 @@ export default function registerEvent(stage: any) {
     stageY: 0,
   };
   const auxiliaryLine = stage.getChildByName("auxiliary-line");
+  let dpr = 1;
   const handleMouseDown = (evt: any) => {
-    const { target, stageX, stageY } = evt;
+    const { target, nativeEvent } = evt;
     if (!target.host) {
       // resize-handle 在自己的类里面执行处理程序
       return;
     }
+    dpr = getDpr(stage.canvas);
     const { x, y } = target.host;
-    startState.hostOffsetX = x - stageX;
-    startState.hostOffsetY = y - stageY;
+    startState.hostOffsetX = x - nativeEvent.pageX * dpr;
+    startState.hostOffsetY = y - nativeEvent.pageY * dpr;
     const { cx, cy } = target.host.getRect();
     drawAuxiliaryLine(auxiliaryLine.graphics, stage.canvas.width, stage.canvas.height, cx, cy);
     auxiliaryLine.visible = true;
   };
+
   const handlePressMove = (evt: any) => {
-    const { target, stageX, stageY } = evt;
+    const { target, nativeEvent } = evt;
     if (!target.host || !target.host.selected) return;
-    const hostX = stageX + startState.hostOffsetX;
-    const hostY = stageY + startState.hostOffsetY;
-    target.host.setY(Math.round(hostY));
+    const hostX = nativeEvent.pageX * dpr + startState.hostOffsetX;
+    const hostY = nativeEvent.pageY * dpr + startState.hostOffsetY;
     target.host.setX(Math.round(hostX));
+    target.host.setY(Math.round(hostY));
     target.host.reRender();
     const { cx, cy } = target.host.getRect();
     drawAuxiliaryLine(auxiliaryLine.graphics, stage.canvas.width, stage.canvas.height, cx, cy);
   };
+
   const handlePressUp = (evt: any) => {
     const { target } = evt;
     if (!target.host) return;
     target.host.attributeChange();
     auxiliaryLine.visible = false;
   };
+
   const handleClick = (evt: any) => {
     const host = evt.target.host;
     if (host && typeof host.handleDigitalManClick === "function") {

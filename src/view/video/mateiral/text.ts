@@ -96,17 +96,17 @@ class TextMaterial extends MaterialBase {
           };
         }
       });
+    this.canRotate = true;
+    this.degree = text.degree || textConfig.degree;
+    this.maxScale = Infinity;
+    this.minScale = 0.5;
     // 通过setCustomFontId去装载字体库
     this.setCustomFontId(customFontId);
     this.setType("text");
     this.setName("花字");
     this.setIsControl(true);
-    this.canRotate = true;
-    this.degree = text.degree || textConfig.degree;
   }
   init() {
-    this.maxScale = Infinity;
-    this.minScale = 0.5;
     this.render();
   }
   render() {

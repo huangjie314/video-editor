@@ -56,7 +56,8 @@ export const getSpeedInfoByValue = (value: number) => {
   return SPEEDTYPE.find(item => item.value === value);
 };
 
-export const frameCount = 30;
+export const framerate = 30; // 30FPS
+export const interval = 1000 / framerate;
 export const defaultTotalFrame = 90;
 export const defaultRateType = RATETYPE[5];
 export const defaultSpeedType = SPEEDTYPE[3];

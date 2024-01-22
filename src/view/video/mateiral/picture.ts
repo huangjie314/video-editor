@@ -38,18 +38,17 @@ class Picture extends MaterialBase {
     this.x = x!;
     this.y = y!;
     this.alpha = alpha;
-    this.setType("sticker");
-    this.setName("贴纸");
     this.degree = degree;
     this.canRotate = true;
-  }
-  async init() {
-    super.init();
     this.offsetX = 0;
     this.offsetY = 0;
     this.maxScale = Infinity;
     this.minScale = 0.5;
+    this.setType("sticker");
+    this.setName("贴纸");
     this.setIsControl(true);
+  }
+  async init() {
     await this.render();
   }
   render() {

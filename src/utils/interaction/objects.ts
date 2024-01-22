@@ -28,10 +28,11 @@ export const initStage = (canvas: HTMLCanvasElement) => {
   stage.addChild(createAuxiliaryLine());
   stage.autoClear = false; // 改为手动控制清除
   stage.enableMouseOver(10);
+  stage.mouseMoveOutside = true; // keep tracking the mouse even when it leaves the canvas
 
   createjs.Ticker.addEventListener("tick", stage);
   createjs.Sound.registerPlugins([createjs.HTMLAudioPlugin]);
-
+  createjs.Touch.enable(stage);
   return stage;
 };
 

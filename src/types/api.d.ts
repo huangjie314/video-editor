@@ -58,6 +58,8 @@ export interface IVideoSynthesisParams {
   leftMargin: number;
   topMargin: number;
   zoom: number;
+  width?: number;
+  height?: number;
 }
 
 export interface IBackgroundMusicParam {
