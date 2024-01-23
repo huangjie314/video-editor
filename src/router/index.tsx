@@ -1,8 +1,10 @@
 import { useRoutes } from "react-router-dom";
-import type { NavigateFunction } from "react-router/lib/hooks.d.ts";
+import type { NavigateFunction } from "react-router";
 import { AuthMenu } from "./types";
 import routes from "./routes";
 import { fetchUserDetail } from "src/api/user";
+import cookie from "js-cookie";
+import Config from "src/config/config";
 
 // 需要隐藏菜单等模块的页面
 export const hideLayoutPaths: string[] = ["/403", "/404"];
@@ -40,14 +42,25 @@ const Routes = () => {
 };
 
 export const onRouterBefore = (location: Location, next: NavigateFunction) => {
-  const { pathname } = location;
-  if (pathname === "/editor") {
-    fetchUserDetail().then(res => {
-      if (!res) {
-        next("/login", { replace: true });
-      }
-    });
+  const currentPath = location.pathname;
+  if (currentPath === '/login') {
+    return;
   }
+  // 如果没有登录，跳转到登录页
+  if (!cookie.get(Config.ticketName)) {
+    next(`/login?redirect=${currentPath}`, { replace: true });
+  } else {
+    if (currentPath === "/editor") {
+      fetchUserDetail().then(res => {
+        if (!res) {
+          next("/login", { replace: true });
+        }
+      });
+      return;
+    }
+    next(currentPath)
+  }
+
 };
 
 export default Routes;

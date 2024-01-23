@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import "./assets/base.less";
+import "src/styles/index.less";
 import App from "./App";
 
 const root = createRoot(document.getElementById("root") as HTMLElement);

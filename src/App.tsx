@@ -1,6 +1,6 @@
 import React, { Suspense, useRef } from "react";
 import { BrowserRouter, useNavigate, useLocation } from "react-router-dom";
-import { ConfigProvider, Spin } from "antd";
+import { ConfigProvider, Spin, message } from "antd";
 import locale from "antd/lib/locale/zh_CN";
 import { StyleProvider, legacyLogicalPropertiesTransformer } from "@ant-design/cssinjs";
 import Routes from "src/router/index";
@@ -8,7 +8,7 @@ import { store } from "src/store/index";
 import { Provider } from "react-redux";
 import { useEffect } from "react";
 import { onRouterBefore } from "src/router/index";
-import { registerInterceptors } from "utils/http";
+import { MessageContext } from "./context";
 
 const WithGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
@@ -16,7 +16,6 @@ const WithGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   const called = useRef(false);
   if (!called.current) {
-    registerInterceptors(navigate);
     called.current = true;
   }
 
@@ -39,33 +38,44 @@ const WithGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 const App: React.FC = () => {
+  const [messageApi, contextHolder] = message.useMessage()
   return (
-    <Provider store={store}>
-      <StyleProvider hashPriority="high" transformers={[legacyLogicalPropertiesTransformer]}>
-        <ConfigProvider
-          locale={locale}
-          theme={{
-            token: {
-              colorPrimary: "#3A8EF0",
-              colorBgContainer: "rgba(0,0,0,1)",
-              colorTextPlaceholder: "#5e5d5d",
-              controlOutline: "transparnt",
-              colorBorder: "rgba(217, 217, 217, 0.5)",
-              borderRadius: 4,
-              borderRadiusLG: 6,
-              colorText: "#979997",
-              colorFillSecondary: "rgba(30, 30, 30, 1)",
-            },
-          }}
-        >
-          <BrowserRouter>
-            <WithGuard>
-              <Routes />
-            </WithGuard>
-          </BrowserRouter>
-        </ConfigProvider>
-      </StyleProvider>
-    </Provider>
+    <>
+      {contextHolder}
+      <Provider store={store}>
+        <StyleProvider hashPriority="high" transformers={[legacyLogicalPropertiesTransformer]}>
+          <ConfigProvider
+            locale={locale}
+            theme={{
+              token: {
+                colorPrimary: "#3A8EF0",
+                colorBgContainer: "rgba(0,0,0,1)",
+                colorTextPlaceholder: "#5e5d5d",
+                controlOutline: "transparnt",
+                colorBorder: "rgba(217, 217, 217, 0.5)",
+                borderRadius: 4,
+                borderRadiusLG: 6,
+                colorText: "#979997",
+                colorFillSecondary: "rgba(30, 30, 30, 1)",
+              },
+              components: {
+                Input: {
+                  colorBgContainer: "rgba(255, 255, 255)"
+                }
+              }
+            }}
+          >
+            <BrowserRouter>
+              <WithGuard>
+                <MessageContext.Provider value={messageApi}>
+                  <Routes />
+                </MessageContext.Provider>
+              </WithGuard>
+            </BrowserRouter>
+          </ConfigProvider>
+        </StyleProvider>
+      </Provider>
+    </>
   );
 };
 

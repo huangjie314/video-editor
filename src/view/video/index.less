@@ -1,18 +1,37 @@
-body{
-    min-width: 1200px;
+body {
+  min-width: 1200px;
 }
 
 .video-frame {
-    background: @panel-color;
-    width: 100%;
-    position: relative;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    box-sizing: border-box;
-    height: 100%;
-    width: 100%;
-    overflow: hidden;
-    padding: 9px 9px 12px;
-    flex-direction: column;
+  background: @panel-color;
+  width: 100%;
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  padding: 9px 9px 12px;
+  flex-direction: column;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  width: 6px;
+  background-color: #404040;
+  background-clip: content-box;
+  border: 0px solid transparent;
+  border-radius: 7px;
+}
+::-webkit-scrollbar-thumb {
+  width: 6px;
+  background-color: #4b4b4b;
+  background-clip: content-box;
+  border: 0px solid transparent;
+  border-radius: 7px;
 }

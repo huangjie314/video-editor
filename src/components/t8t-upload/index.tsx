@@ -48,9 +48,8 @@ const checkMaxSize = (file: RcFile, maxSize: IT8tUploadProps["maxSize"]) => {
     if (file.size > maxSize * 1024) {
       notification.error({
         message: "文件超出制定大小",
-        description: `文件${file.name}超过${
-          maxSize > 1024 ? maxSize / 1024 + "M" : maxSize + "KB"
-        }大小的上传限制。`,
+        description: `文件${file.name}超过${maxSize > 1024 ? maxSize / 1024 + "M" : maxSize + "KB"
+          }大小的上传限制。`,
       });
       return false;
     }
@@ -170,9 +169,9 @@ const T8tUplod: React.FC<IT8tUploadProps> = props => {
       customRequest={customRequest}
       {...props}
     >
-      <div className="upload-placeholder">
+      {props.children ? props.children : <div className="upload-placeholder">
         {props.placeholder ? props.placeholder : <UploadButton loading={loading} />}
-      </div>
+      </div>}
     </Upload>
   );
 };

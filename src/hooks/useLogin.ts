@@ -3,8 +3,7 @@ import { logOutRequest, loginRequest } from "src/api/user";
 import type { TLoginParams } from "src/types/api";
 import { useCallback } from "react";
 import user from "utils/user";
-import type { NavigateOptions } from "react-router/lib/hooks.d.ts";
-import type { To } from "history";
+import type { NavigateOptions, To } from "react-router";
 
 interface INavigateOptions extends NavigateOptions {
   url: To;

@@ -16,11 +16,12 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "baseUrl": "./",
+    "types": ["vite/client", "node", "react"],
     "paths": {
       "src/*": ["./src/*"],
       "utils/*": ["./src/utils/*"],
-      "config/*": ["./src/config/*"],
-    },
+      "config/*": ["./src/config/*"]
+    }
   },
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]

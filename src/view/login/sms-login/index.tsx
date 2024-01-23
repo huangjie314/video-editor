@@ -2,20 +2,29 @@ import React from "react";
 import { Button, Form, Input } from "antd";
 import useVerifyCode from "src/hooks/useVerifyCode";
 import { useLogin } from "src/hooks/useLogin";
+import { useLocation } from "react-router";
+
+function getRedirectUrlFromSearch(search: string): string | null {
+  if (!search) return null
+  const params = new URLSearchParams(search)
+  return params.get("redirect")
+}
 
 export default function Login() {
   const [form] = Form.useForm();
   const { countdown, graphCode, sendVerifyCode, refreshGraphCode } = useVerifyCode(60);
   const doLogin = useLogin();
+  const location = useLocation();
 
   const onFinish = (values: any) => {
+    const redirectUrl = getRedirectUrlFromSearch(location.search)
     doLogin(
       {
         phone: values.phone,
         code: values.code,
       },
       {
-        url: "/editor",
+        url: redirectUrl || "/editor",
         replace: true,
       },
     );
@@ -34,7 +43,7 @@ export default function Login() {
           imgCode: values.graphCode,
         });
       })
-      .catch(() => {});
+      .catch(() => { });
   };
 
   return (

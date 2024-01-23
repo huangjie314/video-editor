@@ -3,6 +3,7 @@ import lazyLoad from "./lazyLoad";
 import Home from "src/view/home/index";
 import Page404 from "src/view/404/index";
 import Page403 from "src/view/403/index";
+import AiInpiration from 'src/view/ai-inspiration';
 
 const routes: RouteObject[] = [
   {
@@ -16,6 +17,16 @@ const routes: RouteObject[] = [
       title: "编辑",
       auth: ["admin"],
     },
+  },
+  {
+    path: "/ai-inspiration",
+    element: <AiInpiration />,
+    children: [
+      {
+        path: "chat",
+        element: lazyLoad(() => import("src/view/ai-inspiration/chat")),
+      }
+    ]
   },
   {
     path: "/",
