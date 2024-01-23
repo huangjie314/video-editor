@@ -3,6 +3,7 @@ import axios from "axios";
 import type { AxiosRequestConfig } from "axios";
 import cookie from "js-cookie";
 import Config from "src/config/config";
+import user from "./user";
 
 function getLoginQueryString() {
   let uid = "",
@@ -37,7 +38,7 @@ instance.interceptors.response.use(
           key: "systemErrorMessage",
           content: response.data.message,
         });
-        cookie.remove(Config.ticketName);
+        user.clearUserInfo();
         window.location.reload();
       } else if (result && result.status === 10000) {
         // 接口内部逻辑报错了

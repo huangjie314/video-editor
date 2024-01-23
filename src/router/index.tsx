@@ -43,7 +43,7 @@ const Routes = () => {
 
 export const onRouterBefore = (location: Location, next: NavigateFunction) => {
   const currentPath = location.pathname;
-  if (currentPath === '/login') {
+  if (currentPath === '/login' || currentPath === '/') {
     return;
   }
   // 如果没有登录，跳转到登录页
