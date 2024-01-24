@@ -8,7 +8,7 @@ const config = {
   serviceUrl: "https://apigw.to8to.com/cgi",
   accountRole: "",
   // chatServiceUrl: "http://10.4.42.81:8001"
-  chatServiceUrl: "https://chat-api.to8to.com"
+  chatServiceUrl: "https://chat-api.to8to.com:6443"
 };
 
 export default config;
