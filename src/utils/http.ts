@@ -32,7 +32,7 @@ instance.interceptors.response.use(
   response => {
     if (response.status === 200) {
       const { status, result } = response.data;
-      if (status === 605 || status === 30001 || response.data?.code === 1000) {
+      if (status === 605 || status === 30001 || (import.meta.env.PROD && response.data?.code === 1000)) {
         // token失效 | 账号已禁用
         message.error({
           key: "systemErrorMessage",

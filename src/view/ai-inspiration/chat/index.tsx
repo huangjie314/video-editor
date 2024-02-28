@@ -78,7 +78,7 @@ function ChatPage() {
     })
 
     useEffect(() => {
-        if (chatListData && chatListData.data.length) {
+        if (chatListData && chatListData.data?.length) {
             setChatList(chatListData.data.map(item => ({ ...item, isEdit: false, tempValue: '' })))
         }
     }, [chatListData])

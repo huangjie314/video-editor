@@ -336,3 +336,8 @@ export function getDpr(canvas: HTMLCanvasElement) {
   const canvasCssWidth = parseInt(style.width);
   return canvas.width / canvasCssWidth;
 }
+
+export function getFileName(str: string): string {
+  const match = str.match(/(?<=\/)[^/]+$/);
+  return match ? match[0] : "";
+}

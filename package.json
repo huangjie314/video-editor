@@ -70,7 +70,8 @@
   },
   "lint-staged": {
     "src/**/*.{ts,tsx,js}": [
-      "eslint --fix --max-warnings 0"
+      "eslint --fix --max-warnings 0",
+      "prettier --write"
     ]
   }
 }

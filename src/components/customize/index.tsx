@@ -30,7 +30,9 @@ export const EndMessage: React.FC<{ len: number; customize?: boolean }> = ({ len
       <NoData />
     )
   ) : (
-    <p style={{ textAlign: "center", color: "#636161", fontSize: "12px" }}>没有更多数据了~~</p>
+    <p style={{ textAlign: "center", color: "#636161", fontSize: "12px", padding: "10px 0" }}>
+      没有更多数据了~~
+    </p>
   );
 };
 
