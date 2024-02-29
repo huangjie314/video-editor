@@ -1,7 +1,7 @@
 import React from "react";
 import { ConfigProvider } from "antd";
 
-const Layout: React.FC<{ children: React.ReactNode }> = prop => {
+const Layout: React.FC<{ children: React.ReactNode }> = props => {
   return (
     <ConfigProvider
       theme={{
@@ -19,7 +19,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = prop => {
       }}
     >
       <div className="w-full h-full p-5 bg-[#EDF2F6] min-w-[1400px] overflow-x-auto">
-        <div className="flex w-full h-full">{prop.children}</div>
+        <div className="flex w-full h-full">{props.children}</div>
       </div>
     </ConfigProvider>
   );

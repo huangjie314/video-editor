@@ -140,10 +140,10 @@ const OperationArea: React.FC<PanelProps> = ({ type }) => {
       return;
     }
     generatingNum.current = formData.imageNum;
+    setGenerating(true);
     submitTask(formData).then(taskId => {
       if (taskId) {
         run(taskId);
-        setGenerating(true);
         PubSub.publish("imageGenerate", {
           progress: 0,
           resultImgUrlList: Array.from({ length: generatingNum.current }, () => ""),
