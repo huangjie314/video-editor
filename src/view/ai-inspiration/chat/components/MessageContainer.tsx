@@ -92,7 +92,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ inputValue, setInputValue, onAddF
     return (
         <>
             <div className="w-full relative bg-white border-solid rounded-lg border-[#ECECEC]">
-                <TextArea className="caret-[#3A7AF0]" value={inputValue} onChange={(e) => setInputValue(e.target.value)} maxLength={MAX_LENGTH} placeholder="有问题尽管问我" bordered={false} style={{ resize: 'none', padding: '10px' }} />
+                <TextArea className="caret-[#3A7AF0]" value={inputValue} onChange={(e) => setInputValue(e.target.value)} maxLength={MAX_LENGTH} placeholder="有问题尽管问我" bordered={false} style={{ resize: 'none', padding: '10px' }} onPressEnter={handleClick} />
                 <Flex className="p-[20px] h-[70px]" align="center">
                     <i onClick={onAddFileList} className="iconfont icon-a-tianjiatupian22x cursor-pointer text-[16px]" />
                     <Flex className="ml-3">
