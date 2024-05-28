@@ -160,7 +160,11 @@ const WorksPane: React.FC = () => {
               <RenderCover loading={!!item.videoStatus} src={item.videoCover} />
             </div>
             <List.Item.Meta
-              title={<span className={styles.item__title}>{item.videoName}</span>}
+              title={
+                <p className={styles.item__title} title={item.videoName}>
+                  【{item.videoId}】{item.videoName}
+                </p>
+              }
               description={
                 <>
                   <p className={styles.item__created}>创建于 {item.createTimeStr}</p>
