@@ -23,11 +23,8 @@ import PubSub from "pubsub-js";
 
 const GenerateArea: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useState("");
-
   const { rows, total, loading, next, setRows } = useFetchList(fetchList, { page: 1, size: 100 });
-
   const [generatingImages, setGeneratingImages] = useState<string[]>([]);
-
   const [generatingProgress, setGeneratingProgress] = useState(0);
 
   const handleDownload = (src: string) => {
@@ -108,18 +105,9 @@ const GenerateArea: React.FC = () => {
                     <img className={styles.thumb} loading="lazy" src={item.imgUrl} />
                     <div className={styles.mask}>
                       <div className="cursor-pointer absolute bottom-4 right-4">
-                        <EyeOutlined
-                          className="text-[16px] text-[#ffffff] mr-2"
-                          onClick={() => handlePreview(item.imgUrl)}
-                        />
-                        <DownloadOutlined
-                          className="text-[16px] text-[#ffffff] mr-2"
-                          onClick={() => handleDownload(item.imgUrl)}
-                        />
-                        <DeleteOutlined
-                          className="text-[16px] text-[#ffffff]"
-                          onClick={() => handleDelete(item.id)}
-                        />
+                        <EyeOutlined className="text-[16px] text-[#ffffff] mr-2" onClick={() => handlePreview(item.imgUrl)} />
+                        <DownloadOutlined className="text-[16px] text-[#ffffff] mr-2" onClick={() => handleDownload(item.imgUrl)} />
+                        <DeleteOutlined className="text-[16px] text-[#ffffff]" onClick={() => handleDelete(item.id)} />
                       </div>
                     </div>
                   </div>
@@ -130,20 +118,13 @@ const GenerateArea: React.FC = () => {
         </InfiniteScroll>
         {rows.length > 0 ? (
           <Image
-            style={{ display: "none" }}
             preview={{
               visible: !!previewUrl,
               src: previewUrl,
               onVisibleChange: () => {
                 setPreviewUrl("");
               },
-              toolbarRender: (
-                _,
-                {
-                  transform: { scale },
-                  actions: { onFlipY, onFlipX, onRotateLeft, onRotateRight, onZoomOut, onZoomIn },
-                },
-              ) => (
+              toolbarRender: (_, { transform: { scale }, actions: { onFlipY, onFlipX, onRotateLeft, onRotateRight, onZoomOut, onZoomIn } }) => (
                 <Space size={12} className={styles.toolbar__wrapper}>
                   <DownloadOutlined onClick={() => handleDownload(previewUrl)} />
                   <SwapOutlined rotate={90} onClick={onFlipY} />
@@ -157,13 +138,8 @@ const GenerateArea: React.FC = () => {
             }}
           />
         ) : null}
-        {rows.length + generatingImages.length === 0 ? (
-          <Flex
-            vertical
-            align="center"
-            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
-            gap={10}
-          >
+        {!loading && rows.length + generatingImages.length === 0 ? (
+          <Flex vertical align="center" className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" gap={10}>
             <img src={emptyPng} width={100} height={100} />
             <div>快去上传你的创意图片</div>
           </Flex>

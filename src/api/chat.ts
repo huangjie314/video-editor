@@ -42,7 +42,7 @@ export interface Message {
 
 function fetchApi<T = any>(options: AxiosRequestConfig) {
   return http.fetch<BaseResponse<T>>({
-    baseURL: config.chatServiceUrl,
+    baseURL: import.meta.env.BOSS_ENV === "master" ? config.chatServiceUrl : config.localChatServiceUrl,
     params: {
       chatAppId: "to8to-ai-chat",
       appName: config.appName,
@@ -91,11 +91,7 @@ export const updateChat = (data: { id: number; name: string }) => {
 };
 
 // 会话历史想消息查询
-export const getChatHistory = (data: {
-  conversationId: number;
-  size: number;
-  nextCursor?: number;
-}) => {
+export const getChatHistory = (data: { conversationId: number; size: number; nextCursor?: number }) => {
   return fetchApi<{ rows: Message[]; hasMore: number; nextCursor: number }>({
     url: "/chat/conversation/message/history",
     method: "POST",
@@ -105,16 +101,16 @@ export const getChatHistory = (data: {
 
 // 发送消息
 export const sendMessage = (
-  data: { question: string; conversationId: number; questionImageUrls: string[] },
+  data: { question: string; conversationId: number; questionImageUrls: string[]; model: string; responseFormat: "text" | "json" },
   onDownloadProgress: AxiosRequestConfig["onDownloadProgress"],
-  signal: AbortSignal
+  signal: AbortSignal,
 ) => {
   return fetchApi<number>({
     url: "/chat/ai/completion",
     method: "POST",
     data,
     onDownloadProgress,
-    signal
+    signal,
   });
 };
 

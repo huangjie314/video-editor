@@ -43,10 +43,7 @@ const CustomizeOptionsSelect: React.FC<{
           {options.map(option => (
             <div
               key={option.propertyValue}
-              className={classNames([
-                styles.draw__styles__item,
-                { [styles.selected]: option.propertyValue === value },
-              ])}
+              className={classNames([styles.draw__styles__item, { [styles.selected]: option.propertyValue === value }])}
               onClick={() => handleSelectDrawStyle(option)}
             >
               <img src={option.imgUrl} width={68} height={68} />
@@ -177,23 +174,15 @@ const OperationArea: React.FC<PanelProps> = ({ type }) => {
     });
   };
 
-  const generateBtnDisabled = () =>
-    (type === "image" && !formData.inputImage) ||
-    (type === "text" && formData.keyword.length === 0);
+  const generateBtnDisabled = () => (type === "image" && !formData.inputImage) || (type === "text" && formData.keyword.length === 0);
 
   return (
     <>
       <div className="text-[#666666] text-[14px] mb-[16px]">
-        {type === "image"
-          ? "上传白模/草模/线稿等底图，即刻获取更多…"
-          : "描述以短句、短语为佳，建议包含对内容主体的修饰词"}
+        {type === "image" ? "上传白模/草模/线稿等底图，即刻获取更多…" : "描述以短句、短语为佳，建议包含对内容主体的修饰词"}
       </div>
       {type === "image" ? (
-        <T8tUplod
-          className={styles.upload}
-          onUploadSuccess={handleUploadSuccess}
-          format={["png", "jpg", "jpeg"]}
-        >
+        <T8tUplod className={styles.upload} onUploadSuccess={handleUploadSuccess} format={["png", "jpg", "jpeg"]}>
           {formData.inputImage ? (
             <div className={styles.input__image}>
               <img src={formData.inputImage} />
@@ -251,22 +240,12 @@ const OperationArea: React.FC<PanelProps> = ({ type }) => {
       {type === "image" && (
         <div className={styles.options__item}>
           <span className={styles.label}>关键词</span>
-          <Input
-            size={"large"}
-            value={formData.keyword}
-            onChange={evt => handleChangeFormData(evt.target.value, "keyword")}
-          />
+          <Input size={"large"} value={formData.keyword} onChange={evt => handleChangeFormData(evt.target.value, "keyword")} />
         </div>
       )}
       <div className={styles.options__item} style={{ marginTop: "auto" }}>
         <span className={styles.label}>生成张数</span>
-        <InputNumber
-          size={"large"}
-          min={1}
-          max={4}
-          value={formData.imageNum}
-          onChange={value => handleChangeFormData(value, "imageNum")}
-        />
+        <InputNumber size={"large"} min={1} max={4} value={formData.imageNum} onChange={value => handleChangeFormData(value, "imageNum")} />
       </div>
       <Button
         type="primary"

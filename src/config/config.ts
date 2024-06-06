@@ -7,7 +7,7 @@ const config = {
   appName: "t8t-vh-pc",
   serviceUrl: "https://apigw.to8to.com/cgi",
   accountRole: "",
-  // chatServiceUrl: "http://10.4.42.81:8001"
+  localChatServiceUrl: "http://10.4.42.74:8006", //"http://10.4.43.44:8001"
   chatServiceUrl: "https://chat-api.to8to.com:6443",
   gptServiceUrl: "https://www.to8to.com/api/seo/gpt.php",
 };

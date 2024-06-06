@@ -146,6 +146,9 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+  .scrollbar();
 
   .draw__styles__item {
     cursor: pointer;
@@ -174,25 +177,7 @@
   flex: 1;
   overflow-y: auto;
   user-select: none;
-
-  &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  &::-webkit-scrollbar-track {
-    width: 6px;
-    background-color: #f1f1f1;
-    background-clip: content-box;
-    border: 0px solid transparent;
-    border-radius: 7px;
-  }
-  &::-webkit-scrollbar-thumb {
-    width: 6px;
-    background-color: #c1c1c1;
-    background-clip: content-box;
-    border: 0px solid transparent;
-    border-radius: 7px;
-  }
+  .scrollbar();
 
   .thumb__wrapper {
     padding-left: 30px;

@@ -21,17 +21,46 @@
   background-repeat: no-repeat;
   background-size: @size;
 }
+
 .one-text-ellipsis() {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .select-mixin() {
   border: 2px solid transparent;
   &.active {
     border-color: rgba(58,142,240,1);
   }
 }
+
+.scrollbar() {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    width: 6px;
+    background-color: #f1f1f1;
+    background-clip: content-box;
+    border: 0px solid transparent;
+    border-radius: 7px;
+  }
+  &::-webkit-scrollbar-thumb {
+    width: 6px;
+    background-color: #c1c1c1;
+    background-clip: content-box;
+    border: 0px solid transparent;
+    border-radius: 7px;
+  }
+}
+.one-text-ellipsis() {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .material-area-second-tabs() {
   :global {
     height: 100%;

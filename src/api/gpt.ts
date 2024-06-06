@@ -47,3 +47,14 @@ export const getAnswer = async (id: string): Promise<any> => {
     return JSON.parse(res.data);
   }
 };
+
+/**
+ * 获取模型语言列表
+ */
+export async function getGPTModelList() {
+  const res = await http.post("wxs/image/text/gptModelList");
+  if (res.status === 200) {
+    return res.result.map((item: Record<string, any>) => ({ label: item.name, value: item.value }));
+  }
+  return [];
+}
