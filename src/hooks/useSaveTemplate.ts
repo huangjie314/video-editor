@@ -1,5 +1,5 @@
 import { ACCESS_TYPE, BIZ_ID_TYPE } from "@to8to/oss-uploader";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { saveTemplate } from "src/api/template";
 import { postObject } from "src/components/t8t-upload/api";
 import { RootState } from "src/store";
@@ -8,33 +8,32 @@ import { dataURLtoFile } from "src/utils/utils";
 import { synthesisData } from "src/view/video/playerDataUtil";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import PubSub from "pubsub-js";
-import { ITemplateInfo } from "src/types/api";
 
-export function useSaveTemplate(): [
-  ITemplateInfo,
-  (templateName: string) => Promise<string | undefined>,
-] {
+export function useSaveTemplate() {
   const materialMap = useAppSelector((state: RootState) => state.player.materialMap);
   const instanceMap = useAppSelector((state: RootState) => state.player.instanceMap);
-  const templateInfo = useAppSelector((state: RootState) => state.player.templateInfo);
   const templateId = useAppSelector((state: RootState) => state.player.templateId);
   const currentRate = useAppSelector((state: RootState) => state.player.rate);
-
+  const currentSpeedObj = useAppSelector((state: RootState) => state.player.speed);
   const dispatch = useAppDispatch();
 
-  const setSaveTemplate = useCallback(
+  const [isSaving, setIsSaving] = useState(false);
+
+  const saveTemplateFunc = useCallback(
     async (templateName: string) => {
+      setIsSaving(true);
+
       const canvas = document.getElementsByClassName("video-player-canvas")[0] as any;
       const imgBase64 = canvas.toDataURL("image/jpg", 1);
       const uploadRes = await postObject({
-        file: dataURLtoFile(imgBase64, "nihao.jpg"),
+        file: dataURLtoFile(imgBase64, "cover.jpg"),
         accessType: ACCESS_TYPE.PUBLIC,
         customPath: "draft",
-        bizId: BIZ_ID_TYPE.TC,
+        bizId: BIZ_ID_TYPE.VIDEO,
       });
       if (uploadRes && uploadRes.status === 200) {
         const url = uploadRes.result.url;
-        const sendData = synthesisData(materialMap, instanceMap, currentRate);
+        const sendData = synthesisData(materialMap, instanceMap, currentRate, currentSpeedObj.value);
         const { result } = (await saveTemplate({
           ...sendData,
           templateId: templateId,
@@ -47,11 +46,11 @@ export function useSaveTemplate(): [
 
         // 通知update draft's list
         PubSub.publish("updateTemplateList");
-        return url;
+        setIsSaving(false);
       }
     },
-    [templateId, materialMap, instanceMap, currentRate, dispatch],
+    [templateId, materialMap, instanceMap, currentRate, currentSpeedObj.value, dispatch],
   );
 
-  return [templateInfo, setSaveTemplate];
+  return { saveTemplate: saveTemplateFunc, isSaving };
 }

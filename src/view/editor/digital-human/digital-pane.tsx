@@ -48,7 +48,7 @@ const DigitalPane: React.FC = () => {
                   })}
                   onClick={() => handleChooseDigital(item)}
                 >
-                  <img src={item.anchorHeadImg} />
+                  <img src={item.previewUrl + "?x-oss-process=image/resize,w_600"} />
                   <span className={styles.digital__items__nickname}>{item.anchorName}</span>
                 </div>
               </Col>

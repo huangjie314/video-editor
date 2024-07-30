@@ -79,13 +79,7 @@ const WorksButton: React.FC<{
         loading={downloading}
         disabled={status === EVideoStatus.PENDING}
         danger={status === EVideoStatus.FAILURE}
-        icon={
-          status === EVideoStatus.FAILURE ? (
-            <ReloadOutlined spin={retryLoading} />
-          ) : (
-            <DownloadOutlined />
-          )
-        }
+        icon={status === EVideoStatus.FAILURE ? <ReloadOutlined spin={retryLoading} /> : <DownloadOutlined />}
         onClick={handleClickBtn}
       >
         {btnText}
@@ -93,18 +87,8 @@ const WorksButton: React.FC<{
       {status === EVideoStatus.SUCCESS ? (
         <>
           {contextHolder}
-          <Button
-            className="mt-10"
-            style={{ backgroundColor: "#ffffff" }}
-            shape="round"
-            type="link"
-            onClick={event => event.stopPropagation()}
-          >
-            <Clipboard
-              component="span"
-              data-clipboard-text={videoUrl}
-              onSuccess={handleCopySuccess}
-            >
+          <Button className="mt-10" style={{ backgroundColor: "#ffffff" }} shape="round" type="link" onClick={event => event.stopPropagation()}>
+            <Clipboard component="span" data-clipboard-text={videoUrl} onSuccess={handleCopySuccess}>
               复制链接
             </Clipboard>
           </Button>
@@ -174,12 +158,7 @@ const WorksPane: React.FC = () => {
                 </>
               }
             />
-            <MemoizedWorksButton
-              status={item.videoStatus}
-              videoId={item.videoId}
-              videoUrl={item.videoUrl}
-              videoName={item.videoName}
-            />
+            <MemoizedWorksButton status={item.videoStatus} videoId={item.videoId} videoUrl={item.videoUrl} videoName={item.videoName} />
           </List.Item>
         )}
       />

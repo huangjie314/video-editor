@@ -50,18 +50,14 @@ export default () => {
           format={["jpeg", "jpg", "png", "gif"]}
           accept="image/*"
           onUploadSuccess={handleUploadSuccess}
-          bizId={BIZ_ID_TYPE.TC}
+          bizId={BIZ_ID_TYPE.VIDEO}
         />
       </div>
       <div className={styles.list}>
         <Row gutter={7}>
           <Col span={4}>
             <div className={styles.item}>
-              <div
-                className={styles.thumb}
-                onClick={() => handleChoose()}
-                style={{ background: "#1E1E1E" }}
-              >
+              <div className={styles.thumb} onClick={() => handleChoose()} style={{ background: "#1E1E1E" }}>
                 <StopOutlined style={{ fontSize: 28 }} rotate={90} />
               </div>
               <span className={styles.name}>无背景</span>
@@ -78,7 +74,9 @@ export default () => {
                 >
                   <img src={row.contentUrl} loading="lazy" />
                 </div>
-                <span className={styles.name} title={row.contentName}>{row.contentName}</span>
+                <span className={styles.name} title={row.contentName}>
+                  {row.contentName}
+                </span>
               </div>
             </Col>
           ))}

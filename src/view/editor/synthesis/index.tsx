@@ -54,9 +54,7 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
     setConsumeTimeStr(timeStr);
     if (res) {
       const { durationTotalResidualNumStr, timesTotalResidualNumStr } = res.equityInformation;
-      setRemainingStr(
-        `当前数字人剩余可用${durationTotalResidualNumStr}，剩余音色使用次数${timesTotalResidualNumStr}`,
-      );
+      setRemainingStr(`当前数字人剩余可用${durationTotalResidualNumStr}，剩余音色使用次数${timesTotalResidualNumStr}`);
       setIsShowExpendTip(true);
     }
     console.log("values:", values);
@@ -82,18 +80,11 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
       file: dataURLtoFile(imgBase64, "nihao.jpg"),
       accessType: ACCESS_TYPE.PUBLIC,
       customPath: "draft",
-      bizId: BIZ_ID_TYPE.TC,
+      bizId: BIZ_ID_TYPE.VIDEO,
     });
     if (uploadRes && uploadRes.status === 200) {
       const url = uploadRes.result.url;
-      const sendData = synthesisData(
-        materialMap,
-        instanceMap,
-        currentRate,
-        currentSpeedObj.value,
-        fieldValues,
-        second,
-      );
+      const sendData = synthesisData(materialMap, instanceMap, currentRate, currentSpeedObj.value, fieldValues, second);
       fetchSynthesis({ ...sendData, videoCover: url }).then(() => {
         setLoading(false);
         form.resetFields();
@@ -108,13 +99,7 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
   };
   return (
     <>
-      <Modal
-        className="header-synthesis-pop"
-        width={426}
-        title="合成设置"
-        open={attribute.isShowSynthesisPop}
-        footer={null}
-      >
+      <Modal className="header-synthesis-pop" width={426} title="合成设置" open={attribute.isShowSynthesisPop} footer={null}>
         <div className="header-line"></div>
         <Form
           name="basic"
@@ -127,27 +112,13 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
           onFinishFailed={onFinishFailed}
           autoComplete="off"
         >
-          <Form.Item
-            label="名称"
-            name="videoName"
-            rules={[{ required: true, message: "请输入名称" }]}
-          >
+          <Form.Item label="名称" name="videoName" rules={[{ required: true, message: "请输入名称" }]}>
             <Input placeholder="请输入名称" maxLength={32} />
           </Form.Item>
           <Form.Item name="format" label="格式" rules={[{ required: true, message: "请选择格式" }]}>
-            <Select
-              className="select"
-              placeholder="请选择格式"
-              disabled
-              allowClear
-              options={[{ value: "mp4", label: "MP4" }]}
-            ></Select>
+            <Select className="select" placeholder="请选择格式" disabled allowClear options={[{ value: "mp4", label: "MP4" }]}></Select>
           </Form.Item>
-          <Form.Item
-            name="resolution"
-            label="分辨率"
-            rules={[{ required: true, message: "请选择分辨率" }]}
-          >
+          <Form.Item name="resolution" label="分辨率" rules={[{ required: true, message: "请选择分辨率" }]}>
             <Select
               placeholder="请选择分辨率"
               className="rate-select select"
@@ -180,9 +151,7 @@ export default function SynthesisPop({ attribute, onShowSynthesisPop }: ISynthes
         onCancel={handleExpendTipHide}
         confirmLoading={loading}
       >
-        <div className="header-expend-content">
-          本次合成预计使用数字人{consumeTimeStr}(按每15秒整数计算)
-        </div>
+        <div className="header-expend-content">本次合成预计使用数字人{consumeTimeStr}(按每15秒整数计算)</div>
         <div className="header-expend-content">{remainingStr}</div>
         <div className="header-line"></div>
       </Modal>

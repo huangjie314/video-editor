@@ -5,9 +5,9 @@ import { useLogin } from "src/hooks/useLogin";
 import { useLocation } from "react-router";
 
 function getRedirectUrlFromSearch(search: string): string | null {
-  if (!search) return null
-  const params = new URLSearchParams(search)
-  return params.get("redirect")
+  if (!search) return null;
+  const params = new URLSearchParams(search);
+  return params.get("redirect");
 }
 
 export default function Login() {
@@ -17,7 +17,7 @@ export default function Login() {
   const location = useLocation();
 
   const onFinish = (values: any) => {
-    const redirectUrl = getRedirectUrlFromSearch(location.search)
+    const redirectUrl = getRedirectUrlFromSearch(location.search);
     doLogin(
       {
         phone: values.phone,
@@ -43,7 +43,7 @@ export default function Login() {
           imgCode: values.graphCode,
         });
       })
-      .catch(() => { });
+      .catch(() => {});
   };
 
   return (
@@ -80,20 +80,12 @@ export default function Login() {
             },
           ]}
         >
-          <Input
-            placeholder="请输入图形验证码"
-            className="input-item"
-            suffix={<img onClick={refreshGraphCode} src={graphCode.img} />}
-          />
+          <Input placeholder="请输入图形验证码" className="input-item" suffix={<img onClick={refreshGraphCode} src={graphCode.img} />} />
         </Form.Item>
       ) : null}
 
       <Form.Item name="code" rules={[{ required: true, message: "请输入验证码！" }]}>
-        <Input
-          placeholder="请输入验证码"
-          className="input-item"
-          suffix={<VerifyCode countdown={countdown} onClick={onSendVerifyCode} />}
-        />
+        <Input placeholder="请输入验证码" className="input-item" suffix={<VerifyCode countdown={countdown} onClick={onSendVerifyCode} />} />
       </Form.Item>
 
       <Form.Item>

@@ -1,13 +1,5 @@
 import { defaultRateType } from "src/config/playerInfo";
-import {
-  IAnchorMask,
-  ICoreParams,
-  IFontEffect,
-  IStickerList,
-  ISynthesis,
-  TPicResource,
-  TTemplateParams,
-} from "src/types/api";
+import { IAnchorMask, ICoreParams, IFontEffect, IStickerList, ISynthesis, TPicResource, TTemplateParams } from "src/types/api";
 import { EDriveMode, ERequestNeedMaterialType, ESubtitlesMode } from "src/types/enum";
 import {
   EMaterialType,
@@ -21,7 +13,7 @@ import {
   TMaterialInstance,
 } from "src/types/materialType";
 import { IRateType } from "src/types/playerInfo";
-import { getImageSize, uuid } from "src/utils/utils";
+import { uuid } from "src/utils/utils";
 import Background from "./mateiral/background";
 import DigitalMan from "./mateiral/digitalMan";
 import { ISpeedType } from "src/types/playerInfo";
@@ -42,9 +34,7 @@ export const synthesisData = (
   let drivingMode = EDriveMode.TEXT;
   let enableSubtitle = 1;
   let textAudioUrl = "";
-  const digitalManVoiceMaterial = materialMap.get(
-    EMaterialType.DIGITALMANVOICE,
-  ) as IDigitalManVoice[];
+  const digitalManVoiceMaterial = materialMap.get(EMaterialType.DIGITALMANVOICE) as IDigitalManVoice[];
   if (digitalManVoiceMaterial && digitalManVoiceMaterial.length > 0) {
     const {
       drivingInput: drivingInputTemp = "",
@@ -72,18 +62,12 @@ export const synthesisData = (
 };
 
 // 保存模板
-export const templateData = (
-  materialMap: Map<EMaterialType, TMateirals[]>,
-  instanceMap: Map<EMaterialType, TMaterialInstance[]>,
-) => {
+export const templateData = (materialMap: Map<EMaterialType, TMateirals[]>, instanceMap: Map<EMaterialType, TMaterialInstance[]>) => {
   return coreData(materialMap, instanceMap);
 };
 
 // 素材核心数据
-export const coreData = (
-  materialMap: Map<EMaterialType, TMateirals[]>,
-  instanceMap: Map<EMaterialType, TMaterialInstance[]>,
-): ICoreParams => {
+export const coreData = (materialMap: Map<EMaterialType, TMateirals[]>, instanceMap: Map<EMaterialType, TMaterialInstance[]>): ICoreParams => {
   // 背景图片
   let pictureResourceList: TPicResource[] = [];
   const backgroundMaterial = instanceMap.get(EMaterialType.BACKGROUND) as Background[];
@@ -92,9 +76,7 @@ export const coreData = (
   }
   // 背景音乐
   let backgroundMusicParam: ICoreParams["backgroundMusicParam"] = null;
-  const backgroundMusicMaterial = materialMap.get(
-    EMaterialType.BACKGROUNDMUSIC,
-  ) as IBackgroundMusic[];
+  const backgroundMusicMaterial = materialMap.get(EMaterialType.BACKGROUNDMUSIC) as IBackgroundMusic[];
   if (backgroundMusicMaterial && backgroundMusicMaterial.length > 0) {
     const { id, url: resourceUrl } = backgroundMusicMaterial[0];
     backgroundMusicParam = {
@@ -112,16 +94,9 @@ export const coreData = (
   }
   // 数字人声音音色
   let speechSynthesisParam: ICoreParams["speechSynthesisParam"] = null;
-  const digitalManVoiceMaterial = materialMap.get(
-    EMaterialType.DIGITALMANVOICE,
-  ) as IDigitalManVoice[];
+  const digitalManVoiceMaterial = materialMap.get(EMaterialType.DIGITALMANVOICE) as IDigitalManVoice[];
   if (digitalManVoiceMaterial && digitalManVoiceMaterial.length > 0) {
-    const {
-      styleId = "1",
-      styleType = "1",
-      timbreId = 1,
-      toneId = "yaxin-female",
-    } = digitalManVoiceMaterial[0];
+    const { styleId = "1", styleType = "1", timbreId = 1, toneId = "yaxin-female" } = digitalManVoiceMaterial[0];
     speechSynthesisParam = {
       styleId,
       styleType,
@@ -160,10 +135,7 @@ export const coreData = (
 };
 
 // 解析数据
-export const analyzeData = (
-  draft: ISynthesis | TTemplateParams,
-  rateInfo: IRateType = defaultRateType,
-): Map<EMaterialType, TMateirals[]> => {
+export const analyzeData = (draft: ISynthesis | TTemplateParams, rateInfo: IRateType = defaultRateType): Map<EMaterialType, TMateirals[]> => {
   const materialMap = new Map<EMaterialType, TMateirals[]>();
   const { pictureResourceList, material, videoSynthesisParam, backgroundMusicParam } = draft;
   const { anchorMask, materialList = [] } = material || {};
@@ -195,16 +167,7 @@ export const analyzeData = (
   }
   // 数字人
   if (videoSynthesisParam) {
-    const {
-      anchorId,
-      apparelId,
-      colorId,
-      digitalHumanId,
-      positionHorizontal = 0,
-      positionVertical = 0,
-      postureId,
-      zoom = 1,
-    } = videoSynthesisParam;
+    const { anchorId, apparelId, colorId, digitalHumanId, positionHorizontal = 0, positionVertical = 0, postureId, zoom = 1 } = videoSynthesisParam;
     const digitalMan: IDigitalMan[] = [
       {
         anchorId, // 主播表id
@@ -259,23 +222,4 @@ export const analyzeData = (
   materialMap.set(EMaterialType.PICTURE, pictureData);
   materialMap.set(EMaterialType.TEXT, textData as IText[]);
   return materialMap;
-};
-
-export const setDigitalManPositionInfo = async (
-  digitalMan: IDigitalMan,
-  currentRate: IRateType,
-) => {
-  const { width, height } = await getImageSize(digitalMan.url);
-  const scale = currentRate.height / height;
-  const tempCanvasOffsetLeft = (currentRate.width - width * scale) / 2;
-  digitalMan = {
-    ...digitalMan,
-    offsetX: tempCanvasOffsetLeft,
-    offsetY: 0,
-    originScale: scale,
-    height: height,
-    width: width,
-    isControl: true,
-  };
-  return digitalMan;
 };

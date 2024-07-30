@@ -30,27 +30,15 @@ export const EndMessage: React.FC<{ len: number; customize?: boolean }> = ({ len
       <NoData />
     )
   ) : (
-    <p style={{ textAlign: "center", color: "#636161", fontSize: "12px", padding: "10px 0" }}>
-      没有更多数据了~~
-    </p>
+    <p style={{ textAlign: "center", color: "#636161", fontSize: "12px", padding: "10px 0" }}>没有更多数据了~~</p>
   );
 };
 
-export const NoData: React.FC<TCustomize> = ({
-  image = new URL("src/assets/image/no-data.png", import.meta.url).href,
-  description = "暂无数据",
-}) => {
-  return (
-    <Empty style={{ marginBottom: 32, marginTop: 100 }} image={image} description={description} />
-  );
+export const NoData: React.FC<TCustomize> = ({ image = new URL("src/assets/image/no-data.png", import.meta.url).href, description = "暂无数据" }) => {
+  return <Empty style={{ marginBottom: 32, marginTop: 100 }} image={image} description={description} />;
 };
 
-const Customize: React.FC<TCustomize> = ({
-  style,
-  image,
-  description = "您还没有数字人哦",
-  children,
-}) => {
+const Customize: React.FC<TCustomize> = ({ style, image, description = "您还没有数字人哦", children }) => {
   const [state, { toggle }] = useToggle();
   const [qrcode, setQrcode] = useState<string>();
 
@@ -74,15 +62,7 @@ const Customize: React.FC<TCustomize> = ({
           }
         />
       )}
-      <Modal
-        width={700}
-        centered
-        closable={false}
-        open={state}
-        onCancel={toggle}
-        className={styles.modal}
-        footer={null}
-      >
+      <Modal width={700} centered closable={false} open={state} onCancel={toggle} className={styles.modal} footer={null}>
         <div className={styles.content}>
           <div className={styles.title}>定制专属于你的数字人形象</div>
           <div className={styles.intro}>

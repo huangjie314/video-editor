@@ -22,10 +22,9 @@ export default function Header({ onShowSynthesisPop }: IHeaderProp) {
   const [editState, setEditState] = useEditState();
   const isChecked = useCheckSynthesis();
   const [isShowTip, setIsShowTip] = useState<boolean>(false);
-  const [, saveDraft] = useSaveDraft();
-  const [, saveTemplate] = useSaveTemplate();
+  const { saveDraft, isSaving: isSavingDraft } = useSaveDraft();
+  const { saveTemplate, isSaving: isSavingTemplate } = useSaveTemplate();
   const [isShowTemplatePop, setIsShowTemplatePop] = useState(false);
-  const [loading, setLoading] = useState(false);
   const optRef = useRef<string>();
 
   useHotkeys("ctrl+s", e => cutImageByCanvas(e));
@@ -33,6 +32,7 @@ export default function Header({ onShowSynthesisPop }: IHeaderProp) {
   const cutImageByCanvas = async (event: Event) => {
     event.stopPropagation();
     event.preventDefault();
+    if (editState !== EEditState.EDIT) return;
     saveDraft();
   };
 
@@ -52,16 +52,12 @@ export default function Header({ onShowSynthesisPop }: IHeaderProp) {
     setIsShowTemplatePop(true);
   };
 
-  const handleSaveDraft = async () => {
-    setLoading(true);
-    await saveDraft();
-    setLoading(false);
+  const handleSaveDraft = () => {
+    saveDraft();
   };
 
   const onFinish = async (values: any) => {
-    setLoading(true);
     await saveTemplate(values.videoName);
-    setLoading(false);
     setIsShowTip(false);
     setIsShowTemplatePop(false);
     if (optRef.current === "quit") {
@@ -85,6 +81,7 @@ export default function Header({ onShowSynthesisPop }: IHeaderProp) {
               onClick={() => {
                 setIsShowTemplatePop(true);
               }}
+              loading={isSavingTemplate}
             >
               保存模板
             </Button>
@@ -93,9 +90,10 @@ export default function Header({ onShowSynthesisPop }: IHeaderProp) {
             </Button>
           </div>
         )}
+
         {editState === EEditState.EDIT && (
           <div className="header-frame-editor">
-            <Button className="header-opt-btn" onClick={handleSaveDraft} loading={loading}>
+            <Button className="header-opt-btn" onClick={handleSaveDraft} loading={isSavingDraft}>
               保存草稿
             </Button>
             <Button
@@ -114,13 +112,8 @@ export default function Header({ onShowSynthesisPop }: IHeaderProp) {
           </div>
         )}
       </div>
-      <Modal
-        className="header-synthesis-pop"
-        width={426}
-        title="模板设置"
-        open={isShowTemplatePop}
-        footer={null}
-      >
+
+      <Modal className="header-synthesis-pop" width={426} title="模板设置" open={isShowTemplatePop} footer={null}>
         <div className="header-line"></div>
         <Form
           name="basic"
@@ -131,11 +124,7 @@ export default function Header({ onShowSynthesisPop }: IHeaderProp) {
           onFinish={onFinish}
           autoComplete="off"
         >
-          <Form.Item
-            label="名称"
-            name="videoName"
-            rules={[{ required: true, message: "请输入名称" }]}
-          >
+          <Form.Item label="名称" name="videoName" rules={[{ required: true, message: "请输入名称" }]}>
             <Input placeholder="请输入名称" maxLength={32} />
           </Form.Item>
           <div className="header-line"></div>
@@ -143,21 +132,14 @@ export default function Header({ onShowSynthesisPop }: IHeaderProp) {
             <Button type="primary" className="header-floor-cancel" onClick={handleCancel}>
               取消
             </Button>
-            <Button type="primary" htmlType="submit" loading={loading}>
+            <Button type="primary" htmlType="submit" loading={isSavingTemplate}>
               保存
             </Button>
           </Form.Item>
         </Form>
       </Modal>
-      <Modal
-        className="header-expend-tip"
-        width={426}
-        title="提示"
-        open={isShowTip}
-        onOk={handleTipModalOk}
-        onCancel={handleCancel}
-        confirmLoading={loading}
-      >
+
+      <Modal className="header-expend-tip" width={426} title="提示" open={isShowTip} onOk={handleTipModalOk} onCancel={handleCancel}>
         <div className="header-expend-content">是否保存当前模板</div>
       </Modal>
     </>

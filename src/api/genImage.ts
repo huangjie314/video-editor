@@ -48,9 +48,7 @@ export const getResult = async (taskId: number): Promise<ITaskResult | void> => 
   }
 };
 
-export const fetchList = async (
-  params: IPageParams,
-): Promise<IListResult<ITaskResult["resultImgUrlList"][0]> | void> => {
+export const fetchList = async (params: IPageParams): Promise<IListResult<ITaskResult["resultImgUrlList"][0]> | void> => {
   const res = await http.post("/vms/ai/image/generate/list", params);
   if (res.status === 200) {
     return res.result;

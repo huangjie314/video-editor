@@ -109,11 +109,7 @@ export const timeToMS = (frame: number): number => {
   return second + ms;
 };
 
-export const classNames = (
-  ...args: Array<
-    string | Record<string, boolean> | Array<string | null | undefined | Record<string, boolean>>
-  >
-): string => {
+export const classNames = (...args: Array<string | Record<string, boolean> | Array<string | null | undefined | Record<string, boolean>>>): string => {
   const classess = [];
   for (let i = 0, len = args.length; i < len; i++) {
     const value = args[i];
@@ -164,9 +160,7 @@ export const getImageSize = async (url: string): Promise<{ width: number; height
 };
 
 // 获取视频的宽高
-export const getVideoInfo = (
-  url: string,
-): Promise<{ width: number; height: number; duration: number }> => {
+export const getVideoInfo = (url: string): Promise<{ width: number; height: number; duration: number }> => {
   return new Promise(resolve => {
     const videoObj: HTMLVideoElement = document.createElement("video");
     videoObj.preload = "metadata";

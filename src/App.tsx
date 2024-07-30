@@ -24,21 +24,14 @@ const WithGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }, [pathname, navigate]);
 
   return (
-    <Suspense
-      fallback={
-        <Spin
-          size="large"
-          style={{ position: "absolute", top: "40%", left: "50%", transform: "translate(-50%)" }}
-        />
-      }
-    >
+    <Suspense fallback={<Spin size="large" style={{ position: "absolute", top: "40%", left: "50%", transform: "translate(-50%)" }} />}>
       {children}
     </Suspense>
   );
 };
 
 const App: React.FC = () => {
-  const [messageApi, contextHolder] = message.useMessage()
+  const [messageApi, contextHolder] = message.useMessage();
   return (
     <>
       {contextHolder}
@@ -60,9 +53,9 @@ const App: React.FC = () => {
               },
               components: {
                 Input: {
-                  colorBgContainer: "rgba(255, 255, 255)"
-                }
-              }
+                  colorBgContainer: "rgba(255, 255, 255)",
+                },
+              },
             }}
           >
             <BrowserRouter>
