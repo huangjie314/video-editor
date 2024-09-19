@@ -19,9 +19,6 @@ import { RootState } from "src/store";
 import KeepAlive, { AliveScope } from "react-activation";
 import { EMaterialType } from "src/types/materialType";
 
-// @ts-ignore
-window._t8t_symlink = true;
-
 const headerStyle: React.CSSProperties = {
   position: "relative",
   backgroundColor: "#333533",
