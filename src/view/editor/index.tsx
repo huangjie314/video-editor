@@ -19,6 +19,9 @@ import { RootState } from "src/store";
 import KeepAlive, { AliveScope } from "react-activation";
 import { EMaterialType } from "src/types/materialType";
 
+// @ts-ignore
+window._t8t_symlink = true;
+
 const headerStyle: React.CSSProperties = {
   position: "relative",
   backgroundColor: "#333533",
@@ -84,13 +87,7 @@ const Component: React.FC = () => {
           <Layout.Content className={styles.content__layout}>
             <DraftContext.Provider value={{ draftData, setDraftData }}>
               <div className={styles.material__area}>
-                <AliveScope>
-                  {menuItem?.cache ? (
-                    <KeepAlive id={menuItem.key}>{menuItem.element}</KeepAlive>
-                  ) : (
-                    menuItem?.element
-                  )}
-                </AliveScope>
+                <AliveScope>{menuItem?.cache ? <KeepAlive id={menuItem.key}>{menuItem.element}</KeepAlive> : menuItem?.element}</AliveScope>
               </div>
             </DraftContext.Provider>
             <div className={styles.preview__area}>
