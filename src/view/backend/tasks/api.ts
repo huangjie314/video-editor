@@ -1,0 +1,49 @@
+import { AnyObject } from "antd/es/_util/type";
+import http from "src/utils/http";
+
+export async function fetchList(params: AnyObject) {
+  const res = await http.post("/vms/user/ad/material/human/template/list", params);
+  if (res.status === 200) {
+    return res.result;
+  }
+  return { rows: [], total: 0 };
+}
+
+/**
+ * 获取任务详情
+ * @param id
+ * @returns
+ */
+export function getTaskDetail(id: number) {
+  return http.post("/vms/user/ad/material/human/system/template/detail", { id });
+}
+
+/**
+ * 查看更多素材
+ */
+export async function fetchMoreMaterial(keyFrameId: number) {
+  return http.post("/vms/human/template/material/more/material", {
+    keyFrameId,
+  });
+}
+
+/**
+ * 打标注
+ * @param params
+ * @returns
+ */
+export function postLabels(params: AnyObject) {
+  return http.post("/vms/user/ad/material/human/template/label", params);
+}
+
+export async function fetchAnchorList(params = {}) {
+  const res = await http.post("vms/anchor/list", {
+    page: 1,
+    size: 200,
+    ...params,
+  });
+  if (res.status === 200) {
+    return res.result.rows || [];
+  }
+  return [];
+}

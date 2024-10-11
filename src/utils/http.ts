@@ -15,7 +15,7 @@ function getLoginQueryString() {
   return `uid=${uid}&ticket=${ticket}&appName=${Config.appName}`;
 }
 
-function composeUrl(url: string, needLogin = true): string {
+export function composeUrl(url: string, needLogin = true): string {
   if (needLogin) {
     const spliceStr = url.indexOf("?") === -1 ? "?" : "&";
     return `${url}${spliceStr}${getLoginQueryString()}`;

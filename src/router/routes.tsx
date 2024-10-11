@@ -33,6 +33,14 @@ const routes: RouteObject[] = [
     element: lazyLoad(() => import("src/view/ai-inspiration/generate-image/index")),
   },
   {
+    path: "/backend/tasks",
+    element: lazyLoad(() => import("src/view/backend/tasks/index")),
+    meta: {
+      title: "任务列表",
+      auth: ["admin"],
+    },
+  },
+  {
     path: "/",
     element: <Home />,
   },

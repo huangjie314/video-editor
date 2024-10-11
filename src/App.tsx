@@ -32,32 +32,37 @@ const WithGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 const App: React.FC = () => {
   const [messageApi, contextHolder] = message.useMessage();
+
+  const { pathname, search } = window.location;
+
+  const theme =
+    pathname === "/backend/tasks" || search.includes("?redirect=/backend/tasks")
+      ? undefined
+      : {
+          token: {
+            colorPrimary: "#3A8EF0",
+            colorBgContainer: "rgba(0,0,0,1)",
+            colorTextPlaceholder: "#5e5d5d",
+            controlOutline: "transparnt",
+            colorBorder: "rgba(217, 217, 217, 0.5)",
+            borderRadius: 4,
+            borderRadiusLG: 6,
+            colorText: "#979997",
+            colorFillSecondary: "rgba(30, 30, 30, 1)",
+          },
+          components: {
+            Input: {
+              colorBgContainer: "rgba(255, 255, 255)",
+            },
+          },
+        };
+
   return (
     <>
       {contextHolder}
       <Provider store={store}>
         <StyleProvider hashPriority="high" transformers={[legacyLogicalPropertiesTransformer]}>
-          <ConfigProvider
-            locale={locale}
-            theme={{
-              token: {
-                colorPrimary: "#3A8EF0",
-                colorBgContainer: "rgba(0,0,0,1)",
-                colorTextPlaceholder: "#5e5d5d",
-                controlOutline: "transparnt",
-                colorBorder: "rgba(217, 217, 217, 0.5)",
-                borderRadius: 4,
-                borderRadiusLG: 6,
-                colorText: "#979997",
-                colorFillSecondary: "rgba(30, 30, 30, 1)",
-              },
-              components: {
-                Input: {
-                  colorBgContainer: "rgba(255, 255, 255)",
-                },
-              },
-            }}
-          >
+          <ConfigProvider locale={locale} theme={theme}>
             <BrowserRouter>
               <WithGuard>
                 <MessageContext.Provider value={messageApi}>
