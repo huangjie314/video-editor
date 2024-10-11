@@ -29,6 +29,7 @@ const ImageOrVideo: React.FC<{ src: string }> = ({ src = "" }) => {
 // ai素材弹窗
 const AiMaterialModal: React.FC<{
   keyFrameId: number;
+  userLabelMaterialList: number[];
   onOk: (keyFrameId: number, materialIdList: number[]) => void;
   onCancel: () => void;
 }> = props => {
@@ -38,13 +39,21 @@ const AiMaterialModal: React.FC<{
   const [fileUrl, setFileUrl] = useState("");
   const [materialFileDescription, setMaterialFileDescription] = useState("");
 
+  const applyRecord = (list: AnyObject[]) => {
+    if (props.userLabelMaterialList.length === 0) return list;
+    return list.map(item => {
+      item.choiceStatus = props.userLabelMaterialList.includes(item.aiMaterialId);
+      return item;
+    });
+  };
+
   useMount(() => {
     fetchMoreMaterial(props.keyFrameId).then(res => {
       if (res.status === 200) {
         const { smallRedBookMaterialList = [], baiDuMaterialList = [], customUploadMaterialList = [], fileUrl, materialFileDescription } = res.result;
-        setSmallRedBookMaterialList(smallRedBookMaterialList);
-        setBaiDuMaterialList(baiDuMaterialList);
-        setCustomUploadMaterialList(customUploadMaterialList);
+        setSmallRedBookMaterialList(applyRecord(smallRedBookMaterialList));
+        setBaiDuMaterialList(applyRecord(baiDuMaterialList));
+        setCustomUploadMaterialList(applyRecord(customUploadMaterialList));
         setFileUrl(fileUrl);
         setMaterialFileDescription(materialFileDescription);
       }
@@ -234,6 +243,8 @@ const TaskContentModal: React.FC<{
     setAiMaterialModalV(false);
   };
 
+  const userLabelMaterialList = keyFrameList.find(item => item.id === keyFrameId)?.userLabelMaterialList || [];
+
   return (
     <Modal
       title="编辑模板"
@@ -246,7 +257,12 @@ const TaskContentModal: React.FC<{
     >
       <KeyFrameTable data={keyFrameList} onCheckMore={handleCheckMore} />
       {aiMaterialModalV ? (
-        <AiMaterialModal keyFrameId={keyFrameId} onOk={handleAiMaterialModalOk} onCancel={() => setAiMaterialModalV(false)} />
+        <AiMaterialModal
+          keyFrameId={keyFrameId}
+          userLabelMaterialList={userLabelMaterialList}
+          onOk={handleAiMaterialModalOk}
+          onCancel={() => setAiMaterialModalV(false)}
+        />
       ) : null}
     </Modal>
   );

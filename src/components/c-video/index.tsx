@@ -1,5 +1,4 @@
 import React from "react";
-import ReactPlayer from "react-player";
 
 const CVideo: React.FC<{
   src: string;
@@ -7,14 +6,9 @@ const CVideo: React.FC<{
 }> = ({ src, poster }) => {
   return (
     <div className="player-wrapper">
-      <ReactPlayer
-        className="react-player"
-        url={src}
-        poster={poster}
-        width="100%" // 设置宽度
-        height="200px" // 设置高度
-        controls={true} // 显示播放控制按钮
-      />
+      <video controls poster={poster} preload="metadata" width="100%" height="200px">
+        <source src={src} type="video/mp4" />
+      </video>
     </div>
   );
 };
