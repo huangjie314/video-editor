@@ -1,10 +1,12 @@
 import { useMount } from "ahooks";
-import { Button, Image, Modal, Table } from "antd";
-import React, { useState } from "react";
-import { fetchMoreMaterial, getTaskDetail, postLabels } from "../api";
+import { Button, Image, Modal, Table, Form, Input, Col, Row, Select, message } from "antd";
+
+import React, { useRef, useState } from "react";
+import { fetchMoreMaterial, getTaskDetail, postLabels, submitTemplate } from "../api";
 import styles from "../style.module.less";
 import { classNames } from "src/utils/utils";
 import { AnyObject } from "antd/es/_util/type";
+import type { TableColumnsType } from "antd";
 
 const ImageOrVideo: React.FC<{ src: string }> = ({ src = "" }) => {
   const isVideo = src.endsWith(".mp4");
@@ -28,9 +30,9 @@ const ImageOrVideo: React.FC<{ src: string }> = ({ src = "" }) => {
 
 // ai素材弹窗
 const AiMaterialModal: React.FC<{
+  templateId: number;
   keyFrameId: number;
-  userLabelMaterialList: number[];
-  onOk: (keyFrameId: number, materialIdList: number[]) => void;
+  tagId: number;
   onCancel: () => void;
 }> = props => {
   const [smallRedBookMaterialList, setSmallRedBookMaterialList] = useState<AnyObject[]>([]);
@@ -39,21 +41,13 @@ const AiMaterialModal: React.FC<{
   const [fileUrl, setFileUrl] = useState("");
   const [materialFileDescription, setMaterialFileDescription] = useState("");
 
-  const applyRecord = (list: AnyObject[]) => {
-    if (props.userLabelMaterialList.length === 0) return list;
-    return list.map(item => {
-      item.choiceStatus = props.userLabelMaterialList.includes(item.aiMaterialId);
-      return item;
-    });
-  };
-
   useMount(() => {
     fetchMoreMaterial(props.keyFrameId).then(res => {
       if (res.status === 200) {
         const { smallRedBookMaterialList = [], baiDuMaterialList = [], customUploadMaterialList = [], fileUrl, materialFileDescription } = res.result;
-        setSmallRedBookMaterialList(applyRecord(smallRedBookMaterialList));
-        setBaiDuMaterialList(applyRecord(baiDuMaterialList));
-        setCustomUploadMaterialList(applyRecord(customUploadMaterialList));
+        setSmallRedBookMaterialList(smallRedBookMaterialList);
+        setBaiDuMaterialList(baiDuMaterialList);
+        setCustomUploadMaterialList(customUploadMaterialList);
         setFileUrl(fileUrl);
         setMaterialFileDescription(materialFileDescription);
       }
@@ -67,7 +61,17 @@ const AiMaterialModal: React.FC<{
         materialIdList.push(item.aiMaterialId);
       }
     });
-    props.onOk(props.keyFrameId, materialIdList);
+
+    postLabels({
+      id: props.templateId,
+      keyFrameList: {
+        id: props.keyFrameId,
+        tagId: props.tagId,
+        userLabelMaterialList: materialIdList,
+      },
+    });
+
+    props.onCancel();
   };
 
   const handleCancel = () => {
@@ -133,8 +137,8 @@ const AiMaterialModal: React.FC<{
 };
 
 // 关键帧table
-const KeyFrameTable: React.FC<{ data: any[]; onCheckMore: (keyFrameId: number) => void }> = props => {
-  const columns = [
+const KeyFrameTable: React.FC<{ data: any[]; onCheckMore: (keyFrameId: number, tagId: number) => void }> = props => {
+  const columns: TableColumnsType<AnyObject> = [
     {
       title: "ID",
       key: "id",
@@ -145,27 +149,26 @@ const KeyFrameTable: React.FC<{ data: any[]; onCheckMore: (keyFrameId: number) =
       title: "关键词/关键句",
       key: "keySentence",
       dataIndex: "keySentence",
-      minWidth: 260,
+      width: 400,
     },
     {
       title: "标签",
       key: "tagName",
       dataIndex: "tagName",
-      width: 200,
-      slot: "tagName",
+      width: 300,
     },
     {
       title: "tagId",
       key: "tagId",
       dataIndex: "tagId",
-      width: 150,
+      width: 300,
     },
     {
       title: "素材",
       key: "materials",
       dataIndex: "materials",
       width: 320,
-      render: (_: any, row: AnyObject) => {
+      render: (_, row) => {
         const { aiMaterialList = [] } = row;
         return (
           <>
@@ -190,39 +193,46 @@ const KeyFrameTable: React.FC<{ data: any[]; onCheckMore: (keyFrameId: number) =
   ];
 
   const handleCheckMore = (item: AnyObject) => {
-    props.onCheckMore(item.id);
+    props.onCheckMore(item.id, item.tagId);
   };
 
-  return <Table bordered dataSource={props.data} size={"small"} columns={columns} pagination={false} />;
+  return <Table bordered dataSource={props.data} size={"small"} scroll={{ x: "100%" }} columns={columns} pagination={false} />;
 };
 
 const TaskContentModal: React.FC<{
   id: number;
+  videoTopicList: AnyObject[];
+  anchorList: AnyObject[];
   onOk: () => void;
   onCancel: () => void;
 }> = props => {
   const [keyFrameList, setKeyFrameList] = useState<AnyObject[]>([]);
   const [keyFrameId, setKeyFrameId] = useState(0);
+  const [tagId, setTagId] = useState(0);
   const [aiMaterialModalV, setAiMaterialModalV] = useState(false);
+
+  const detailInfo = useRef<AnyObject>({});
 
   useMount(() => {
     getTaskDetail(props.id).then(res => {
       if (res.status === 200) {
         const { keyFrameList = [] } = res.result;
         setKeyFrameList(keyFrameList);
+        detailInfo.current = res.result;
       }
     });
   });
 
   const handleOk = () => {
-    props.onOk();
-    postLabels({
-      id: props.id,
-      keyFrameList: keyFrameList.map(item => ({
-        id: item.id,
-        tagId: item.tagId,
-        userLabelMaterialList: item.userLabelMaterialList,
-      })),
+    // 提交模板
+    submitTemplate(props.id).then(res => {
+      console.log(res);
+      if (res.status === 200) {
+        message.success("提交成功");
+        props.onOk();
+      } else {
+        message.error(res.message);
+      }
     });
   };
 
@@ -230,20 +240,18 @@ const TaskContentModal: React.FC<{
     props.onCancel();
   };
 
-  const handleCheckMore = (keyFrameId: number) => {
+  const handleCheckMore = (keyFrameId: number, tagId: number) => {
     setAiMaterialModalV(true);
     setKeyFrameId(keyFrameId);
+    setTagId(tagId);
   };
 
-  const handleAiMaterialModalOk = (keyFrameId: number, materialIdList: number[]) => {
-    const keyFrameObj = keyFrameList.find(item => item.id === keyFrameId);
-    if (keyFrameObj) {
-      keyFrameObj.userLabelMaterialList = materialIdList;
-    }
+  const handleAiMaterialModalCancel = () => {
     setAiMaterialModalV(false);
   };
 
-  const userLabelMaterialList = keyFrameList.find(item => item.id === keyFrameId)?.userLabelMaterialList || [];
+  const scriptContent = detailInfo.current?.gptScriptContent || detailInfo.current?.scriptContent;
+  const { templateExt, humanUserId, templateName, themeName } = detailInfo.current;
 
   return (
     <Modal
@@ -255,14 +263,51 @@ const TaskContentModal: React.FC<{
       width="100vw"
       style={{ top: 0, padding: 0, margin: 0, height: "100%", maxWidth: "100%" }}
     >
-      <KeyFrameTable data={keyFrameList} onCheckMore={handleCheckMore} />
+      <Form labelCol={{ style: { width: "100px" } }}>
+        {/* <Row>
+          <Col span="10">
+            <Form.Item label="参考视频">
+              <CVideo src={referenceVideoUrl}></CVideo>
+            </Form.Item>
+          </Col>
+          <Col span="10">
+            <Form.Item label="系统视频">
+              <CVideo src={previewVideoUrl}></CVideo>
+            </Form.Item>
+          </Col>
+        </Row> */}
+        <Row>
+          <Col span="6">
+            <Form.Item label="选题类型">
+              <Select value={templateExt?.videoTopicType} options={props.videoTopicList} disabled></Select>
+            </Form.Item>
+          </Col>
+          <Col span="6">
+            <Form.Item label="数字人">
+              <Select value={humanUserId} options={props.anchorList} disabled></Select>
+            </Form.Item>
+          </Col>
+          <Col span="6">
+            <Form.Item label="模板名称">
+              <Input value={templateName} placeholder="请输入模板名称" readOnly />
+            </Form.Item>
+          </Col>
+          <Col span="6">
+            <Form.Item label="主题">
+              <Input value={themeName} placeholder="请输入主题" readOnly />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Form.Item label="脚本">
+          <Input.TextArea rows={6} value={scriptContent} readOnly />
+        </Form.Item>
+        <Form.Item label="关键帧">
+          <KeyFrameTable data={keyFrameList} onCheckMore={handleCheckMore} />
+        </Form.Item>
+      </Form>
+
       {aiMaterialModalV ? (
-        <AiMaterialModal
-          keyFrameId={keyFrameId}
-          userLabelMaterialList={userLabelMaterialList}
-          onOk={handleAiMaterialModalOk}
-          onCancel={() => setAiMaterialModalV(false)}
-        />
+        <AiMaterialModal templateId={props.id} keyFrameId={keyFrameId} tagId={tagId} onCancel={handleAiMaterialModalCancel} />
       ) : null}
     </Modal>
   );

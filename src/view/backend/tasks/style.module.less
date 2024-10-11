@@ -50,16 +50,20 @@
 }
 
 .thumb_box {
+  position: relative;
   width: 100%;
   min-height: 80px;
+  padding-right: 80px;
   display: flex;
+  overflow: hidden;
   overflow-x: auto;
   .scrollbar();
   .more_btn {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: 0px;
+    right: 0px;
     height: 100%;
+    font-size: 12px;
   }
 }
 

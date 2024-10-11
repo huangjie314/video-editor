@@ -15,7 +15,7 @@ const Tasks: React.FC = () => {
   const [rowId, setRowId] = useState<number>(0);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [anchorList, setAnchorList] = useState<any>([]);
-  const [videoTopicList, setVideoTopicList] = useState<AnyObject>([]);
+  const [videoTopicList, setVideoTopicList] = useState<any>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [tableData, setTableData] = useState<Record<string, any>[][]>([]);
   const [pagination, setPagination] = useState<AnyObject>({
@@ -177,7 +177,7 @@ const Tasks: React.FC = () => {
       title: "操作",
       key: "operation",
       fixed: "right",
-      width: 150,
+      width: 100,
       render: (_, row) => (
         <Space size="middle">
           <Button type="primary" onClick={() => handleEdit(row)}>
@@ -250,7 +250,9 @@ const Tasks: React.FC = () => {
         />
       </div>
 
-      {modalOpen ? <TaskContentModal id={rowId} onCancel={handleModalCancel} onOk={handleModalOk} /> : null}
+      {modalOpen ? (
+        <TaskContentModal id={rowId} videoTopicList={videoTopicList} anchorList={anchorList} onCancel={handleModalCancel} onOk={handleModalOk} />
+      ) : null}
     </div>
   );
 };

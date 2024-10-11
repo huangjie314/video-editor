@@ -33,7 +33,16 @@ export async function fetchMoreMaterial(keyFrameId: number) {
  * @returns
  */
 export function postLabels(params: AnyObject) {
-  return http.post("/vms/user/ad/material/human/template/label", params);
+  return http.post("/vms/ad/material/human/template/label", params);
+}
+
+/**
+ * 模板提交
+ * @param params
+ * @returns
+ */
+export function submitTemplate(id: number) {
+  return http.post("/vms/user/ad/material/human/template/label/submit", { id });
 }
 
 export async function fetchAnchorList(params = {}) {
