@@ -2,13 +2,7 @@ import Background from "src/view/video/mateiral/background";
 import DigitalMan from "src/view/video/mateiral/digitalMan";
 import Text from "src/view/video/mateiral/text";
 import Picture from "src/view/video/mateiral/picture";
-import {
-  EDriveMode,
-  ESubtitlesMode,
-  ETextAlign,
-  ETextEnterAnimationType,
-  ETextOutAnimationType,
-} from "./enum";
+import { EDriveMode, ESubtitlesMode, ETextAlign, ETextEnterAnimationType, ETextOutAnimationType } from "./enum";
 import { IRateType, ISpeedType } from "./playerInfo";
 import { ITextTween } from "./api";
 
@@ -101,8 +95,8 @@ export interface IBackground extends IControlBase {
 }
 // 数字人声音和音色
 export interface IDigitalManVoice {
-  drivingMode: EDriveMode; // 驱动模式
-  drivingInput: string; // 文本驱动的文本、音频驱动的音频链接都放在drivingInput字段
+  drivingMode?: EDriveMode; // 驱动模式
+  drivingInput?: string; // 文本驱动的文本、音频驱动的音频链接都放在drivingInput字段
   textAudioUrl?: string; // 文本驱动生成的音频链接单独放在textAudioUrl字段
   enableSubtitle?: ESubtitlesMode; // 字幕是否开启
   styleId?: string; // 风格id
@@ -116,15 +110,7 @@ export interface IBackgroundMusic {
   id: number;
 }
 
-export type TMateirals =
-  | IBackground
-  | IDigitalMan
-  | IDigitalManVoice
-  | IBackgroundMusic
-  | IVideo
-  | IAudio
-  | IPicture
-  | IText;
+export type TMateirals = IBackground | IDigitalMan | IDigitalManVoice | IBackgroundMusic | IVideo | IAudio | IPicture | IText;
 
 export type TViewMaterial = IBackground | IDigitalMan | IPicture | IText;
 export type TMaterialInstance = DigitalMan | Background | Picture | Text;

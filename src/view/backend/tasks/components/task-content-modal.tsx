@@ -7,6 +7,7 @@ import styles from "../style.module.less";
 import { classNames } from "src/utils/utils";
 import { AnyObject } from "antd/es/_util/type";
 import type { TableColumnsType } from "antd";
+import CVideo from "src/components/c-video";
 
 const ImageOrVideo: React.FC<{ src: string }> = ({ src = "" }) => {
   const isVideo = src.endsWith(".mp4");
@@ -251,7 +252,7 @@ const TaskContentModal: React.FC<{
   };
 
   const scriptContent = detailInfo.current?.gptScriptContent || detailInfo.current?.scriptContent;
-  const { templateExt, humanUserId, templateName, themeName } = detailInfo.current;
+  const { referenceVideoUrl, previewVideoUrl, templateExt, humanUserId, templateName, themeName } = detailInfo.current;
 
   return (
     <Modal
@@ -264,18 +265,14 @@ const TaskContentModal: React.FC<{
       style={{ top: 0, padding: 0, margin: 0, height: "100%", maxWidth: "100%" }}
     >
       <Form labelCol={{ style: { width: "100px" } }}>
-        {/* <Row>
-          <Col span="10">
-            <Form.Item label="参考视频">
-              <CVideo src={referenceVideoUrl}></CVideo>
-            </Form.Item>
+        <Row>
+          <Col span="6">
+            <Form.Item label="参考视频">{referenceVideoUrl ? <CVideo src={referenceVideoUrl}></CVideo> : null}</Form.Item>
           </Col>
-          <Col span="10">
-            <Form.Item label="系统视频">
-              <CVideo src={previewVideoUrl}></CVideo>
-            </Form.Item>
+          <Col span="6">
+            <Form.Item label="系统视频">{previewVideoUrl ? <CVideo src={previewVideoUrl}></CVideo> : null}</Form.Item>
           </Col>
-        </Row> */}
+        </Row>
         <Row>
           <Col span="6">
             <Form.Item label="选题类型">

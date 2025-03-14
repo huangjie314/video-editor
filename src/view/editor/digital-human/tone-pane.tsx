@@ -7,6 +7,7 @@ import { useWatchDraftData } from "src/hooks/useDraft";
 import AudioPlayer from "../music-edit/audio";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useFetchList } from "src/hooks/useFetchList";
+import { useDigitalManVoice } from "src/hooks/useMaterialMap";
 import { EndMessage, Loading } from "src/components/customize";
 import type { TToneItem } from "src/types/api";
 
@@ -17,6 +18,7 @@ type TTonePane = {
 const TonePane: React.FC<TTonePane> = props => {
   const [activeKey, setActiveKey] = useState<number>();
   const [timbreUrl, setTimbreUrl] = useState<TToneItem["timbreUrl"]>();
+  const [, setDigitalManVoice] = useDigitalManVoice();
 
   const { rows, total, next } = useFetchList<TToneItem>(fetchDubList, {
     page: 1,
@@ -33,6 +35,10 @@ const TonePane: React.FC<TTonePane> = props => {
     setActiveKey(item.timbreId);
     setTimbreUrl(item.timbreUrl);
     props.onSelectTone && props.onSelectTone(item);
+    setDigitalManVoice({
+      timbreId: item?.timbreId,
+      toneId: item?.toneId,
+    });
   };
 
   return (
@@ -51,10 +57,7 @@ const TonePane: React.FC<TTonePane> = props => {
             {rows.map(item => (
               <Col className="gutter-row" span={8} key={item.timbreId}>
                 <div
-                  className={classNames([
-                    styles.tone__items,
-                    activeKey === item.timbreId ? styles.active : null,
-                  ])}
+                  className={classNames([styles.tone__items, activeKey === item.timbreId ? styles.active : null])}
                   onClick={() => onChooseTone(item)}
                 >
                   <img src={item.timbreLogoImg} />

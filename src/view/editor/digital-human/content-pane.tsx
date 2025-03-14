@@ -216,8 +216,6 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
           drivingMode: contentData.driveMode,
           drivingInput: contentData.textarea,
           textAudioUrl: data.audioUrl,
-          timbreId: tone?.timbreId,
-          toneId: tone?.toneId,
         });
         updateContentData({
           genLoading: false,
@@ -274,20 +272,10 @@ const ContentPane: React.FC<TContentPane> = ({ tone }) => {
         />
         {contentData.driveMode === EDriveMode.TEXT ? (
           <>
-            <Checkbox
-              onChange={onShowSubtitles}
-              className={styles.checkbox}
-              checked={contentData.showSubtitles}
-            >
+            <Checkbox onChange={onShowSubtitles} className={styles.checkbox} checked={contentData.showSubtitles}>
               显示字幕
             </Checkbox>
-            <Button
-              className={styles.save__btn}
-              type="primary"
-              shape="round"
-              loading={contentData.genLoading}
-              onClick={onGenAudio}
-            >
+            <Button className={styles.save__btn} type="primary" shape="round" loading={contentData.genLoading} onClick={onGenAudio}>
               保存并生成音频
             </Button>
           </>
