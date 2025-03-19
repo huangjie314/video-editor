@@ -36,7 +36,7 @@ const App: React.FC = () => {
   const { pathname, search } = window.location;
 
   const theme =
-    pathname === "/backend/tasks" || search.includes("?redirect=/backend/tasks")
+    pathname.includes("/backend/") || search.includes("?redirect=/backend/")
       ? undefined
       : {
           token: {

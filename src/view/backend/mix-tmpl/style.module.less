@@ -1,0 +1,82 @@
+
+
+.fullscreen_modal {
+  :global {
+    .ant-modal-content {
+      height: 100%;
+      border-radius: 0;
+      padding: 0;
+      overflow: hidden;      
+      display: flex;
+      flex-direction: column;
+      .ant-modal-header {
+        padding: 14px 16px;
+        border-bottom: 1px solid #e9e9e9;
+      }
+      .ant-modal-footer {
+        padding: 14px 16px;
+        border-top: 1px solid #e9e9e9;
+      }
+      .ant-modal-body {
+        flex: 1;
+        overflow: auto;
+        padding: 16px;
+      }
+    }
+  }
+}
+
+.content_layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  .form_wrapper {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    :global {
+      .ant-form-inline  .ant-form-item {
+        margin-bottom: 24px !important;
+      }
+    }
+  }
+  .table_wrapper {
+    padding-left: 16px;
+    padding-bottom: 16px;
+    flex: 1;
+    overflow: hidden;
+    padding: 0 16px;
+  }
+}
+
+.preview_viewport {
+  position: relative;
+  width: 375px;
+  height: 667px;
+  background-color: #3a3939;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  .render_area {
+    position: relative;
+    overflow: hidden;
+    line-height: 0;
+    max-height: 100%;
+  }
+  .mark_box {
+    position: absolute;
+    border: 2px solid blue;
+  }
+  .handle_box {
+    position: absolute;
+    border: 2px solid red;
+  }
+}
+
+.attrs_panel {
+  height: 100%;
+  overflow: auto;
+  border: 1px solid #c9c9c9;
+  padding: 15px 15px 15px 0;
+  .scrollbar();
+}

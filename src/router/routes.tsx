@@ -41,6 +41,14 @@ const routes: RouteObject[] = [
     },
   },
   {
+    path: "/backend/mix-tmpl",
+    element: lazyLoad(() => import("src/view/backend/mix-tmpl/index")),
+    meta: {
+      title: "混剪视频列表",
+      auth: ["admin"],
+    },
+  },
+  {
     path: "/",
     element: <Home />,
   },

@@ -7,6 +7,7 @@ declare module "*.tsx" {
 }
 
 declare module "js-cookie";
+
 declare module "lodash";
 declare module "@to8to/signature" {
   export interface ISignatureParams {
@@ -20,6 +21,20 @@ declare module "@to8to/signature" {
   }
   export default class Signature {
     createSign(p: ISignatureParams): ISignatureResult;
+  }
+}
+
+declare module "utils/PollingTask" {
+  export default class PollingTask {
+    static TASK_EXECUTE_ENUM = { PENDING: 0, SUCCESS: 1, FAIL: 2, CANCEL: 3 };
+    constructor(options: {
+      submitJob: () => Promise<{ jobId: string; jobType: string } | undefined>;
+      checkJob: (submitJobResponse: any) => Promise<number>;
+      cancelJob: () => void;
+    });
+    start(): Promise<void>;
+    running: boolean;
+    cancel(): void;
   }
 }
 

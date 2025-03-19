@@ -1,0 +1,64 @@
+.attachment {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  border: 2px solid #ccc;
+  .resize_box {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background-color: #ccc;
+    border-radius: 50%;
+    &.w-resize {
+      top: 50%;
+      left: 0;
+      transform: translate(-50%, -50%);
+      cursor: w-resize;
+    }
+    &.e-resize {
+      top: 50%;
+      right: 0;
+      transform: translate(50%, -50%);
+      cursor: e-resize;
+    }
+    &.n-resize {
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      cursor: n-resize;
+    }
+    &.s-resize {
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 50%);
+      cursor: s-resize;
+    }
+    &.ne-resize {
+      right: 0;
+      top: 0;
+      transform: translate(50%, -50%);
+      cursor: ne-resize;
+    }
+    &.se-resize {
+      right: 0;
+      bottom: 0;
+      transform: translate(50%, 50%);
+      cursor: se-resize;
+    }
+    &.sw-resize {
+      left: 0;
+      bottom: 0;
+      transform: translate(-50%, 50%);
+      cursor: sw-resize;
+    }
+    &.nw-resize {
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -50%);
+      cursor: nw-resize;
+    }
+  }
+}

@@ -10,7 +10,7 @@ import { useFetchList } from "src/hooks/useFetchList";
 import InfiniteScroll from "react-infinite-scroll-component";
 
 const DigitalPane: React.FC = () => {
-  const [activeKey, setActiveKey] = useState<string>();
+  const [activeKey, setActiveKey] = useState<number>();
   const [, setDigitalMan] = useDigitalMan();
   const { rows, total, next } = useFetchList(fetchDigitalHumanList, {
     page: 1,
@@ -18,12 +18,12 @@ const DigitalPane: React.FC = () => {
 
   useWatchDraftData(newVal => {
     if (newVal && newVal.videoSynthesisParam) {
-      setActiveKey(newVal.videoSynthesisParam.digitalHumanId);
+      setActiveKey(newVal.videoSynthesisParam.anchorId);
     }
   });
 
   const handleChooseDigital = (item: any) => {
-    setActiveKey(item.digitalHumanId);
+    setActiveKey(item.anchorId);
     setDigitalMan(item);
   };
 
@@ -41,10 +41,10 @@ const DigitalPane: React.FC = () => {
         {rows.length ? (
           <Row gutter={8}>
             {rows.map(item => (
-              <Col className="gutter-row" span={6} key={item.digitalHumanId}>
+              <Col className="gutter-row" span={6} key={item.anchorId}>
                 <div
                   className={classNames(styles.digital__items, {
-                    [styles.active]: activeKey === item.digitalHumanId,
+                    [styles.active]: activeKey === item.anchorId,
                   })}
                   onClick={() => handleChooseDigital(item)}
                 >

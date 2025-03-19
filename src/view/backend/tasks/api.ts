@@ -3,10 +3,7 @@ import http from "src/utils/http";
 
 export async function fetchList(params: AnyObject) {
   const res = await http.post("/vms/user/ad/material/human/template/list", params);
-  if (res.status === 200) {
-    return res.result;
-  }
-  return { rows: [], total: 0 };
+  return res.status === 200 ? res.result : { rows: [], total: 0 };
 }
 
 /**
@@ -45,14 +42,16 @@ export function submitTemplate(id: number) {
   return http.post("/vms/user/ad/material/human/template/label/submit", { id });
 }
 
+/**
+ * 获取数字人列表
+ * @param params
+ * @returns
+ */
 export async function fetchAnchorList(params = {}) {
   const res = await http.post("vms/anchor/list", {
     page: 1,
     size: 200,
     ...params,
   });
-  if (res.status === 200) {
-    return res.result.rows || [];
-  }
-  return [];
+  return res.status === 200 ? res.result?.rows || [] : [];
 }
